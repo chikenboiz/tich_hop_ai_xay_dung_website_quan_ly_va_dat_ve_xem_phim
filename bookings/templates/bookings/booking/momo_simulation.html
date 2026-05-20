@@ -1,0 +1,211 @@
+{% extends 'bookings/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    :root {
+        --momo-pink: #a50064;
+        --momo-pink-soft: rgba(165, 0, 100, 0.1);
+    }
+
+    .momo-wrapper {
+        background: linear-gradient(135deg, #1e0012 0%, #3d0025 100%);
+        min-height: calc(100vh - 70px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 20px;
+    }
+
+    .momo-card {
+        background: white;
+        color: #333;
+        width: 100%;
+        max-width: 420px;
+        border-radius: 24px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.6s var(--ease);
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .momo-header {
+        background: var(--momo-pink);
+        color: white;
+        padding: 30px 20px;
+        text-align: center;
+        position: relative;
+    }
+
+    .momo-logo {
+        width: 70px;
+        height: 70px;
+        background: white;
+        border-radius: 18px;
+        padding: 10px;
+        margin: 0 auto 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 8px 20px rgba(165, 0, 100, 0.3);
+    }
+
+    .momo-header h2 {
+        margin: 0;
+        font-size: 1.4rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .momo-body {
+        padding: 30px;
+    }
+
+    .order-summary {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 16px;
+        border: 1px dashed #ddd;
+        margin-bottom: 25px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .total-amount {
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #eee;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .total-val {
+        color: var(--momo-pink);
+        font-size: 1.5rem;
+        font-weight: 900;
+    }
+
+    .qr-section {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .qr-container {
+        display: inline-block;
+        padding: 15px;
+        background: white;
+        border-radius: 12px;
+        border: 2px solid #eee;
+        margin-bottom: 15px;
+        transition: all 0.3s;
+    }
+
+    .qr-container:hover {
+        border-color: var(--momo-pink);
+        transform: scale(1.02);
+    }
+
+    .btn-momo-pay {
+        display: block;
+        width: 100%;
+        background: var(--momo-pink);
+        color: white;
+        border: none;
+        padding: 16px;
+        border-radius: var(--radius-pill, 50px);
+        font-size: 1.1rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.3s var(--ease);
+        box-shadow: 0 8px 25px rgba(165, 0, 100, 0.4);
+        margin-bottom: 12px;
+    }
+
+    .btn-momo-pay:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 35px rgba(165, 0, 100, 0.55);
+    }
+
+    .btn-momo-cancel {
+        display: block;
+        width: 100%;
+        background: transparent;
+        color: #777;
+        border: none;
+        padding: 10px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: underline;
+    }
+
+    .error-msg {
+        background: #fff0f0;
+        color: #d32f2f;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+    }
+</style>
+
+<div class="momo-wrapper">
+    <div class="momo-card">
+        <div class="momo-header">
+            <div class="momo-logo">
+                <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" alt="MoMo" style="width: 100%;">
+            </div>
+            <h2>CỔNG THANH TOÁN MOMO</h2>
+            <p style="margin: 5px 0 0; opacity: 0.8; font-size: 0.85rem;">Trình giả lập CinemaPro</p>
+        </div>
+
+        <div class="momo-body">
+            {% if booking_id %}
+            <div class="order-summary">
+                <div class="summary-row">
+                    <span>Nhà cung cấp</span>
+                    <span style="font-weight: 600;">CinemaPro Cinema</span>
+                </div>
+                <div class="summary-row">
+                    <span>Mô tả</span>
+                    <span style="font-weight: 600; text-align: right;">{{ order_info }}</span>
+                </div>
+                <div class="total-amount">
+                    <span style="font-weight: 700;">TỔNG THANH TOÁN</span>
+                    <span class="total-val">{{ amount|floatformat:0 }} đ</span>
+                </div>
+            </div>
+
+            <div class="qr-section">
+                <div class="qr-container">
+                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ qr_data }}" alt="QR MoMo">
+                </div>
+                <p style="font-size: 0.85rem; color: #888;">Quét mã bằng ứng dụng <strong>Ví MoMo</strong> để trải nghiệm</p>
+            </div>
+
+            <form action="{% url 'booking_success' booking_id %}" method="get">
+                <button type="submit" class="btn-momo-pay">XÁC NHẬN THANH TOÁN</button>
+            </form>
+            <a href="{% url 'home' %}" class="btn-momo-cancel">Hủy bỏ giao dịch</a>
+            {% else %}
+            <div class="error-msg">
+                <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                <h4 style="margin: 0 0 10px;">Thiếu dữ liệu đơn hàng</h4>
+                <p style="font-size: 0.85rem; margin: 0;">Vui lòng quay lại quy trình đặt vé và thử lại.</p>
+                <a href="{% url 'home' %}" class="btn-momo-pay" style="display: block; margin-top: 20px; text-decoration: none; text-align: center;">VỀ TRANG CHỦ</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

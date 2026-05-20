@@ -1,0 +1,379 @@
+{% load static %}
+{% load vn_filters %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS System - Khách Hàng & Combo</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f0f13;
+            --bg-panel: #1a1a21;
+            --bg-card: #25252f;
+            --primary-blue: #2563eb;
+            --primary-blue-hover: #1d4ed8;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+            --accent-orange: #f59e0b;
+            --danger-red: #ef4444;
+            --success-green: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; font-size: 15px; }
+
+        body { background-color: var(--bg-dark); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* ===== MAIN LAYOUT ===== */
+        .main-container { display: flex; flex: 1; overflow: hidden; }
+        .content-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg-dark); }
+        
+        /* Sidebar Cart */
+        .sidebar { width: 340px; background-color: var(--bg-panel); border-left: 1px solid var(--border-color); display: flex; flex-direction: column; flex-shrink: 0; }
+
+        /* ===== TAB HEADER ===== */
+        .tab-header {
+            display: flex; background: var(--bg-panel); border-bottom: 1px solid var(--border-color); padding: 0 30px;
+        }
+        .tab-btn {
+            padding: 20px 30px; font-size: 1.15rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border-bottom: 3px solid transparent; transition: 0.2s;
+        }
+        .tab-btn.active { color: var(--primary-blue); border-bottom-color: var(--primary-blue); }
+        .tab-btn:hover:not(.active) { color: white; }
+
+        /* ===== TAB CONTENT ===== */
+        .tab-content { display: none; flex: 1; overflow-y: auto; padding: 30px; }
+        .tab-content.active { display: block; }
+
+        /* --- TAB 1: CUSTOMER --- */
+        .search-box {
+            position: relative; margin-bottom: 40px;
+        }
+        .search-box input {
+            width: 100%; padding: 20px 20px 20px 60px; font-size: 1.2rem; background: var(--bg-panel); border: 2px solid var(--border-color); border-radius: 12px; color: white; outline: none; transition: 0.2s;
+        }
+        .search-box input:focus { border-color: var(--primary-blue); }
+        .search-box i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); font-size: 1.5rem; color: var(--text-muted); }
+
+        .customer-card {
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-panel)); border: 1px solid var(--border-color); border-radius: 16px; padding: 30px; display: flex; gap: 24px; align-items: center; margin-bottom: 40px;
+        }
+        .customer-avatar { width: 80px; height: 80px; background: var(--primary-blue); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: bold; color: white; }
+        .customer-info h2 { font-size: 1.6rem; margin-bottom: 8px; }
+        .customer-stats { display: flex; gap: 20px; margin-top: 15px; }
+        .stat-badge { background: rgba(255,255,255,0.05); padding: 8px 16px; border-radius: 8px; border: 1px solid var(--border-color); font-weight: 600; }
+        .stat-badge.vip { border-color: var(--accent-orange); color: var(--accent-orange); }
+
+        .form-section { background: var(--bg-panel); padding: 30px; border-radius: 16px; border: 1px solid var(--border-color); }
+        .form-section h3 { margin-bottom: 20px; font-size: 1.2rem; color: var(--accent-orange); }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .form-group { display: flex; flex-direction: column; gap: 8px; }
+        .form-group label { font-weight: 600; color: var(--text-muted); }
+        .form-group input { padding: 14px; background: var(--bg-dark); border: 1px solid var(--border-color); border-radius: 8px; color: white; outline: none; }
+        .form-group input:focus { border-color: var(--primary-blue); }
+        
+        .radio-group { display: flex; gap: 20px; height: 100%; align-items: center; }
+        .radio-group label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal; color: white; }
+
+        .btn-skip { margin-top: 40px; background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 16px; border-radius: 10px; font-weight: 600; cursor: pointer; width: 100%; font-size: 1.1rem; transition: 0.2s; }
+        .btn-skip:hover { background: var(--bg-card); color: white; }
+
+        /* --- TAB 2: COMBO --- */
+        .category-tabs { display: flex; gap: 15px; margin-bottom: 30px; }
+        .cat-btn { padding: 12px 24px; border-radius: 30px; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-muted); cursor: pointer; font-weight: 600; transition: 0.2s; }
+        .cat-btn.active { background: var(--primary-blue); color: white; border-color: var(--primary-blue); }
+
+        .combo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .combo-card { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+        .combo-img { width: 100%; height: 150px; background: #333; object-fit: cover; }
+        .combo-details { padding: 16px; display: flex; flex-direction: column; flex: 1; }
+        .combo-name { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+        .combo-desc { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px; flex: 1; }
+        .combo-price { font-size: 1.3rem; font-weight: 700; color: var(--accent-orange); margin-bottom: 15px; }
+        
+        .qty-controls { display: flex; align-items: center; justify-content: space-between; background: var(--bg-dark); border-radius: 8px; border: 1px solid var(--border-color); overflow: hidden; }
+        .qty-btn { width: 45px; height: 45px; background: transparent; border: none; color: white; font-size: 1.2rem; cursor: pointer; transition: 0.2s; }
+        .qty-btn:hover { background: var(--bg-card); color: var(--primary-blue); }
+        .qty-value { font-weight: 700; font-size: 1.2rem; width: 40px; text-align: center; }
+
+        /* ===== SIDEBAR CART ===== */
+        .sidebar-header { padding: 20px; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 1.2rem; }
+        .cart-list { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; }
+        
+        .cart-section h4 { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .cart-item { background: var(--bg-card); border: 1px solid var(--border-color); padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; margin-bottom: 10px; }
+        .item-name { font-weight: bold; margin-bottom: 4px; color: white; }
+        .item-sub { font-size: 0.8rem; color: var(--text-muted); }
+        .item-price { font-weight: 600; text-align: right; }
+
+        .cart-summary { padding: 20px; background: var(--bg-dark); border-top: 1px solid var(--border-color); }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; color: var(--text-muted); }
+        .summary-total { display: flex; justify-content: space-between; font-size: 1.5rem; font-weight: 700; color: var(--accent-orange); margin-top: 15px; padding-top: 15px; border-top: 1px dashed var(--border-color); margin-bottom: 20px; }
+        
+        .btn-continue { width: 100%; background: var(--success-green); color: white; border: none; padding: 18px; border-radius: 10px; font-size: 1.2rem; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; gap: 10px; transition: 0.2s; }
+        .btn-continue:hover { background: #059669; }
+
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        
+        <div class="content-area">
+            <!-- TAB HEADER -->
+            <div class="tab-header">
+                <a href="{% url 'pos_select_seat' showtime.id %}" style="display: flex; align-items: center; text-decoration: none; color: var(--text-muted); margin-right: 30px; font-weight: 600; gap: 8px; transition: 0.2s;" onmouseover="this.style.color='white'" onmouseout="this.style.color='var(--text-muted)'">
+                    <i class="fas fa-arrow-left"></i> QUAY LẠI
+                </a>
+                <div class="tab-btn active" onclick="showTab('customer', this)"><i class="fas fa-user"></i> Khách Hàng</div>
+                <div class="tab-btn" onclick="showTab('combo', this)"><i class="fas fa-popcorn"></i> Combo (Bắp Nước)</div>
+            </div>
+
+            <!-- TAB 1: CUSTOMER -->
+            <div id="tab-customer" class="tab-content active">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="phone-input" placeholder="Nhập SĐT, Tên KH, Email để tra cứu...">
+                    <button class="btn-continue" style="position:absolute; right:10px; top:10px; padding:10px 20px; width:auto; border-radius:8px;" onclick="searchCustomer()">Tra cứu</button>
+                </div>
+
+                <!-- Case 1: Found Customer (Hidden by default) -->
+                <div class="customer-card" id="customer-result" style="display: none;">
+                    <div class="customer-avatar" id="c-avatar">NV</div>
+                    <div class="customer-info">
+                        <h2 id="c-name">Tên Khách Hàng</h2>
+                        <div style="color: var(--text-muted);"><i class="fas fa-phone"></i> <span id="c-phone">0901234567</span></div>
+                        <div class="customer-stats">
+                            <div class="stat-badge vip"><i class="fas fa-crown"></i> <span id="c-tier">Hạng</span></div>
+                            <div class="stat-badge"><i class="fas fa-star"></i> <span id="c-points">0</span> Điểm tích lũy</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Case 2: Create New Customer (Hidden by default) -->
+                <div class="form-section" id="customer-not-found" style="display: none;">
+                    <h3><i class="fas fa-user-plus"></i> Khách hàng chưa có tài khoản</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 20px;">Bạn có thể mời khách tạo tài khoản hoặc tiếp tục giao dịch với tư cách khách vãng lai.</p>
+                </div>
+
+                <button class="btn-skip" onclick="showTab('combo', document.querySelectorAll('.tab-btn')[1])">Tiếp tục chọn Bắp Nước <i class="fas fa-arrow-right"></i></button>
+            </div>
+
+            <!-- TAB 2: COMBO -->
+            <div id="tab-combo" class="tab-content">
+                <div class="category-tabs">
+                    <div class="cat-btn active" onclick="filterCombo('all', this)">Tất cả</div>
+                    <div class="cat-btn" onclick="filterCombo('SET', this)">Set Combo</div>
+                    <div class="cat-btn" onclick="filterCombo('BAP', this)">Bắp rang</div>
+                    <div class="cat-btn" onclick="filterCombo('NUOC', this)">Nước uống</div>
+                </div>
+
+                <div class="combo-grid">
+                    {% for service in services %}
+                    <div class="combo-card" data-category="{{ service.category }}">
+                        <img src="{% if service.image %}{{ service.image.url }}{% else %}https://media.istockphoto.com/id/1152737667/vi/vec-to/h%E1%BB%99p-b%E1%BA%AFp-rang-b%C6%A1-s%E1%BB%8Dc-%C4%91%E1%BB%8F-v%C3%A0-tr%E1%BA%AFng-l%E1%BB%9Bn-c%E1%BB%A7a-phim-thi%E1%BA%BFt-k%E1%BA%BF-ph%E1%BA%B3ng.jpg?s=612x612&w=0&k=20&c=p-bZfN90i9oR6a661s2c-Vb47a9d0n3cZzY45y3m84Q={% endif %}" alt="{{ service.name }}" class="combo-img" style="cursor: pointer;" onclick="document.getElementById('control-{{ service.id }}').querySelector('.inc-btn').click()">
+                        <div class="combo-details">
+                            <div class="combo-name">{{ service.name }}</div>
+                            <div class="combo-desc">{{ service.description|default:"Combo thơm ngon" }}</div>
+                            <div class="combo-price">{{ service.price|vn_currency }}VNĐ</div>
+                            <div class="qty-controls" id="control-{{ service.id }}"
+                                 data-id="{{ service.id }}"
+                                 data-name="{{ service.name }}"
+                                 data-price="{{ service.price|stringformat:'.0f' }}">
+                                <button class="qty-btn dec-btn">-</button>
+                                <div class="qty-value" id="qty-{{ service.id }}">0</div>
+                                <button class="qty-btn inc-btn">+</button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SIDEBAR (CART SUMMARY) -->
+        <aside class="sidebar">
+            <div class="sidebar-header">Tóm Tắt Đơn Hàng</div>
+            
+            <div class="cart-list">
+                
+                <!-- Tickets -->
+                <div class="cart-section">
+                    <h4><i class="fas fa-ticket-alt"></i> Vé xem phim</h4>
+                    {% for seat in seats_info %}
+                    <div class="cart-item">
+                        <div>
+                            <div class="item-name">Ghế {{ seat.id }} ({{ seat.type }})</div>
+                            <div class="item-sub">{{ showtime.movie.title }}</div>
+                        </div>
+                        <div class="item-price">{{ seat.price|vn_currency }}VNĐ</div>
+                    </div>
+                    {% empty %}
+                    <div style="color: var(--text-muted); font-size: 0.9rem;">Chưa có ghế nào.</div>
+                    {% endfor %}
+                </div>
+
+                <!-- Combos -->
+                <div class="cart-section">
+                    <h4><i class="fas fa-popcorn"></i> Combo & Bắp nước</h4>
+                    <div id="cart-combos">
+                        <div style="color: var(--text-muted); font-size: 0.9rem;">Chưa chọn bắp nước</div>
+                    </div>
+                </div>
+                
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Tổng tiền vé:</span>
+                    <span style="color: white; font-weight: 600;">{{ seat_total|vn_currency }}VNĐ</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tổng bắp nước:</span>
+                    <span style="color: white; font-weight: 600;" id="combo-total-display">0VNĐ</span>
+                </div>
+                <div class="summary-total">
+                    <span>THANH TOÁN:</span>
+                    <span id="final-total">{{ seat_total|vn_currency }}VNĐ</span>
+                </div>
+                
+                <form method="POST" action="{% url 'pos_payment' showtime.id %}" id="checkout-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="user_id" id="checkout-user-id" value="">
+                    <input type="hidden" name="combo_data" id="checkout-combo-data" value="{}">
+                    <button type="submit" class="btn-continue">
+                        CHUYỂN THANH TOÁN <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+    </div>
+
+    <script>
+        const SEAT_TOTAL = Number("{{ seat_total|stringformat:'.0f'|default:0 }}");
+        const selectedCombos = {};
+
+        function formatVND(amount) {
+            return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+        }
+
+        function showTab(tabId, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById('tab-' + tabId).classList.add('active');
+        }
+
+        function searchCustomer() {
+            const phone = document.getElementById('phone-input').value;
+            if (phone.length < 2) return;
+            
+            fetch(`/pos/api/find-user/?phone=${phone}`)
+                .then(res => res.json())
+                .then(data => {
+                    if(data.status === 'success') {
+                        document.getElementById('customer-result').style.display = 'flex';
+                        document.getElementById('customer-not-found').style.display = 'none';
+                        document.getElementById('c-name').innerText = data.user.name;
+                        document.getElementById('c-phone').innerText = data.user.phone;
+                        document.getElementById('c-points').innerText = data.user.points;
+                        document.getElementById('c-tier').innerText = data.user.tier;
+                        document.getElementById('c-avatar').innerText = data.user.name.substring(0, 2).toUpperCase();
+                        document.getElementById('checkout-user-id').value = data.user.id;
+                    } else {
+                        document.getElementById('customer-result').style.display = 'none';
+                        document.getElementById('customer-not-found').style.display = 'block';
+                        document.getElementById('checkout-user-id').value = '';
+                    }
+                });
+        }
+
+        // Gắn sự kiện cho tất cả nút +/- qua data attributes (tránh xung đột quote)
+        document.querySelectorAll('.qty-controls').forEach(function(ctrl) {
+            const id    = ctrl.dataset.id;
+            const name  = ctrl.dataset.name;
+            const price = parseInt(ctrl.dataset.price, 10);
+
+            ctrl.querySelector('.dec-btn').addEventListener('click', function() { updateQty(id, name, price, -1); });
+            ctrl.querySelector('.inc-btn').addEventListener('click', function() { updateQty(id, name, price,  1); });
+        });
+
+        function updateQty(id, name, price, delta) {
+            if (!selectedCombos[id]) {
+                selectedCombos[id] = {name, price, qty: 0};
+            }
+
+            let current = selectedCombos[id].qty + delta;
+            if (current < 0) current = 0;
+
+            selectedCombos[id].qty = current;
+            document.getElementById('qty-' + id).innerText = current;
+
+            const ctrl = document.getElementById('control-' + id);
+            if (current > 0) {
+                ctrl.style.borderColor = 'var(--primary-blue)';
+                document.getElementById('qty-' + id).style.color = 'var(--primary-blue)';
+            } else {
+                ctrl.style.borderColor = 'var(--border-color)';
+                document.getElementById('qty-' + id).style.color = 'white';
+            }
+
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cart-combos');
+            const dataInput = document.getElementById('checkout-combo-data');
+            container.innerHTML = '';
+            
+            let comboTotal = 0;
+            let count = 0;
+
+            for (let id in selectedCombos) {
+                const item = selectedCombos[id];
+                if (item.qty > 0) {
+                    count++;
+                    const itemTotal = item.qty * item.price;
+                    comboTotal += itemTotal;
+                    
+                    container.innerHTML += `
+                    <div class="cart-item">
+                        <div>
+                            <div class="item-name">${item.qty}x ${item.name}</div>
+                        </div>
+                        <div class="item-price">${formatVND(itemTotal)}VNĐ</div>
+                    </div>`;
+                }
+            }
+
+            if (count === 0) {
+                container.innerHTML = '<div style="color: var(--text-muted); font-size: 0.9rem;">Chưa chọn bắp nước</div>';
+            }
+
+            document.getElementById('combo-total-display').innerText = formatVND(comboTotal) + 'VNĐ';
+            document.getElementById('final-total').innerText = formatVND(SEAT_TOTAL + comboTotal) + 'VNĐ';
+            dataInput.value = JSON.stringify(selectedCombos);
+        }
+
+        function filterCombo(cat, btn) {
+            document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const items = document.querySelectorAll('.combo-card');
+            items.forEach(item => {
+                if (cat === 'all' || item.dataset.category === cat) {
+                    item.style.display = 'flex';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

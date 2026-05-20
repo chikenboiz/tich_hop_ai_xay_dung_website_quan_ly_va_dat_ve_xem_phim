@@ -1,0 +1,60 @@
+{% if showtimes %}
+    {# Group by date in template — collect dates first #}
+    {% regroup showtimes by start_time|date:"Y-m-d" as showtime_days %}
+    
+    <!-- Date Tabs -->
+    <div class="qb-date-tabs" style="display: flex; gap: 10px; margin-bottom: 25px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none;">
+        {% for day in showtime_days %}
+        <button class="qb-date-tab {% if forloop.first %}active{% endif %}" 
+                onclick="switchQuickBookDate('{{ day.grouper }}', this)"
+                style="padding: 10px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: white; cursor: pointer; white-space: nowrap; transition: all 0.2s;">
+            <div style="font-size: 0.7rem; opacity: 0.6; text-transform: uppercase;">{{ day.list.0.start_time|date:"D" }}</div>
+            <div style="font-size: 1rem; font-weight: 800;">{{ day.list.0.start_time|date:"d/m" }}</div>
+        </button>
+        {% endfor %}
+    </div>
+
+    <!-- Showtimes Containers -->
+    {% for day in showtime_days %}
+    <div class="qb-date-content qb-day-{{ day.grouper }}" {% if not forloop.first %}style="display: none;"{% endif %}>
+        <div class="qb-slots" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px;">
+            {% for st in day.list %}
+            <a href="{% url 'select_seat' st.id %}" class="qb-slot" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 12px 8px; text-align: center; text-decoration: none; color: white; transition: all 0.2s;">
+                <span class="qb-slot-time" style="display: block; font-size: 1.1rem; font-weight: 800;">{{ st.start_time|date:"H:i" }}</span>
+                <span class="qb-slot-meta" style="display: block; font-size: 0.7rem; opacity: 0.6;">{{ st.format_type }}</span>
+                <span class="qb-slot-meta" style="display: block; font-size: 0.7rem; opacity: 0.6;">{{ st.room.name }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <style>
+        .qb-date-tab.active {
+            background: var(--primary) !important;
+            border-color: var(--primary) !important;
+            box-shadow: 0 4px 12px rgba(229,9,20,0.3);
+        }
+        .qb-slot:hover {
+            background: var(--primary) !important;
+            border-color: var(--primary) !important;
+            transform: translateY(-3px);
+        }
+    </style>
+
+    <script>
+        function switchQuickBookDate(dateStr, btn) {
+            // Update tabs
+            const container = btn.closest('.qb-modal, #qb-modal-body-home');
+            container.querySelectorAll('.qb-date-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+
+            // Update contents
+            container.querySelectorAll('.qb-date-content').forEach(c => c.style.display = 'none');
+            const target = container.querySelector('.qb-day-' + dateStr);
+            if(target) target.style.display = 'block';
+        }
+    </script>
+{% else %}
+    <p class="qb-empty" style="text-align: center; padding: 40px; color: #aaa; font-style: italic;">Hiện chưa có suất chiếu nào cho bộ phim này.</p>
+{% endif %}

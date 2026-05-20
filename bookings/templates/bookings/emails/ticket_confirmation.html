@@ -1,0 +1,61 @@
+{% load humanize %}
+{% load vn_filters %}
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .container { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; }
+        .header { background: #e50914; color: white; padding: 20px; text-align: center; }
+        .content { padding: 30px; }
+        .ticket-info { margin-bottom: 20px; border-bottom: 1px dashed #ccc; padding-bottom: 20px; }
+        .label { color: #888; font-size: 14px; }
+        .value { font-weight: bold; font-size: 18px; margin-bottom: 10px; }
+        .qr-section { text-align: center; margin-top: 20px; }
+        .qr-code { width: 200px; height: 200px; }
+        .footer { background: #f9f9f9; padding: 15px; text-align: center; font-size: 12px; color: #777; }
+        .booking-code { font-size: 24px; color: #e50914; font-weight: bold; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>CinemaPro</h1>
+            <p>Xác nhận đặt vé thành công</p>
+        </div>
+        <div class="content">
+            <p>Xin chào <strong>{{ booking.customer_name|default:booking.user.get_full_name|default:booking.user.username }}</strong>,</p>
+            <p>Cảm ơn bạn đã lựa chọn CinemaPro. Dưới đây là thông tin vé của bạn:</p>
+            
+            <div class="ticket-info">
+                <div class="label">Phim</div>
+                <div class="value">{{ movie.title }}</div>
+                
+                <div class="label">Thời gian</div>
+                <div class="value">{{ showtime.start_time|date:"H:i - l, d/m/Y" }}</div>
+                
+                <div class="label">Phòng chiếu</div>
+                <div class="value">{{ showtime.room.name }}</div>
+                
+                <div class="label">Số ghế</div>
+                <div class="value">{{ booking.seats }}</div>
+                
+                <div class="label">Tổng tiền</div>
+                <div class="value">{{ booking.total_price|vn_currency }}Đ</div>
+            </div>
+
+            <div class="qr-section">
+                <p>Mã đặt vé của bạn:</p>
+                <div class="booking-code">[{{ booking.booking_code }}]</div>
+                {% if booking.qr_code %}
+                <img src="cid:qrcode" class="qr-code" alt="QR Code">
+                <p style="font-size: 14px; color: #555;">Dùng mã QR này để check-in tại rạp</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="footer">
+            <p>Đây là email tự động, vui lòng không phản hồi.</p>
+            <p>&copy; 2026 CinemaPro System</p>
+        </div>
+    </div>
+</body>
+</html>

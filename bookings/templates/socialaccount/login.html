@@ -1,0 +1,120 @@
+{% extends 'bookings/base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Sign In" %} – CinemaPro{% endblock %}
+
+{% block content %}
+<style>
+    .auth-container {
+        max-width: 500px;
+        margin: 80px auto;
+        padding: 50px;
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+        text-align: center;
+        animation: slideUpFade 0.6s ease-out;
+    }
+
+    .auth-icon {
+        font-size: 3.5rem;
+        margin-bottom: 25px;
+        background: var(--gradient-brand);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+    }
+
+    .auth-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 15px;
+        color: white;
+    }
+
+    .auth-subtitle {
+        color: #aaa;
+        font-size: 1.1rem;
+        margin-bottom: 35px;
+        line-height: 1.6;
+    }
+
+    .auth-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .btn-continue {
+        width: 100%;
+        padding: 16px;
+        background: var(--gradient-brand);
+        color: white;
+        border: none;
+        border-radius: var(--radius-pill);
+        font-size: 1.1rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.3s var(--ease-bounce);
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        box-shadow: 0 10px 20px rgba(229,9,20,0.3);
+    }
+
+    .btn-continue:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .btn-cancel {
+        color: #888;
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+
+    .btn-cancel:hover {
+        color: white;
+    }
+
+    .google-branding {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 30px;
+        padding: 10px 20px;
+        background: rgba(255,255,255,0.05);
+        border-radius: var(--radius-md);
+        width: fit-content;
+        margin-left: auto;
+        margin-right: auto;
+    }
+</style>
+
+<div class="auth-container">
+    <div class="google-branding">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" width="24">
+        <span style="color: white; font-weight: 600;">Google Account</span>
+    </div>
+    
+    <h2 class="auth-title">Xác nhận đăng nhập</h2>
+    
+    <p class="auth-subtitle">
+        Bạn đang thực hiện đăng nhập vào <strong>CinemaPro</strong> thông qua tài khoản Google. Vui lòng nhấn tiếp tục để hoàn tất.
+    </p>
+
+    <form method="post" class="auth-form">
+        {% csrf_token %}
+        <button type="submit" class="btn-continue">Tiếp tục</button>
+    </form>
+    
+    <div style="margin-top: 25px;">
+        <a href="{% url 'login' %}" class="btn-cancel">Hủy bỏ và quay lại</a>
+    </div>
+</div>
+{% endblock %}

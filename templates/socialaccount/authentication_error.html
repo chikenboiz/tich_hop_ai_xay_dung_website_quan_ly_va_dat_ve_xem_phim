@@ -1,0 +1,79 @@
+{% extends 'bookings/base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Social Network Login Failure" %} – CinemaPro{% endblock %}
+
+{% block content %}
+<style>
+    .error-container {
+        max-width: 550px;
+        margin: 100px auto;
+        padding: 50px;
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(229, 9, 20, 0.2);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+        text-align: center;
+        animation: shake 0.5s ease-in-out;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+
+    .error-icon {
+        font-size: 4rem;
+        color: var(--primary);
+        margin-bottom: 25px;
+    }
+
+    .error-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 20px;
+        color: white;
+    }
+
+    .error-message {
+        color: #aaa;
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 35px;
+    }
+
+    .btn-retry {
+        display: inline-block;
+        padding: 14px 40px;
+        background: var(--gradient-brand);
+        color: white;
+        text-decoration: none;
+        border-radius: var(--radius-pill);
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s var(--ease);
+    }
+
+    .btn-retry:hover {
+        transform: scale(1.05);
+        box-shadow: var(--shadow-glow);
+    }
+</style>
+
+<div class="error-container">
+    <div class="error-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+    </div>
+    
+    <h2 class="error-title">Lỗi xác thực</h2>
+    
+    <p class="error-message">
+        Đã có lỗi xảy ra trong quá trình đăng nhập bằng tài khoản mạng xã hội. Điều này có thể do bạn đã hủy yêu cầu hoặc có sự cố kết nối với Google.
+    </p>
+
+    <a href="{% url 'login' %}" class="btn-retry">Thử lại</a>
+</div>
+{% endblock %}

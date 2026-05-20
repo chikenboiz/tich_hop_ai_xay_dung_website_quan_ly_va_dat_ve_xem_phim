@@ -1,0 +1,131 @@
+{% extends 'bookings/base.html' %}
+{% load i18n %}
+
+{% block title %}{% trans "Sign Up" %} – CinemaPro{% endblock %}
+
+{% block content %}
+<style>
+    .auth-container {
+        max-width: 500px;
+        margin: 60px auto;
+        padding: 50px;
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+        animation: slideUpFade 0.6s ease-out;
+    }
+
+    .auth-title {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+        text-align: center;
+        background: var(--gradient-brand);
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+
+    .auth-subtitle {
+        text-align: center;
+        color: #aaa;
+        margin-bottom: 35px;
+        font-size: 1rem;
+    }
+
+    .auth-form p {
+        margin-bottom: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .auth-form label {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #ddd;
+    }
+
+    .auth-form input {
+        width: 100%;
+        padding: 12px 16px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: var(--radius-md);
+        color: white;
+        font-size: 1rem;
+        transition: all 0.3s var(--ease);
+    }
+
+    .auth-form input:focus {
+        background: rgba(255,255,255,0.08);
+        border-color: var(--primary);
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(229,9,20,0.15);
+    }
+
+    .btn-auth {
+        width: 100%;
+        padding: 16px;
+        background: var(--gradient-brand);
+        color: white;
+        border: none;
+        border-radius: var(--radius-pill);
+        font-size: 1.1rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all 0.3s var(--ease-bounce);
+        margin-top: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .btn-auth:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .social-info {
+        background: rgba(255,255,255,0.05);
+        padding: 15px;
+        border-radius: var(--radius-md);
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        border-left: 4px solid var(--primary);
+    }
+
+    .social-info img {
+        border-radius: 50%;
+    }
+
+    .social-info-text {
+        font-size: 0.9rem;
+        color: #ccc;
+    }
+</style>
+
+<div class="auth-container">
+    <h2 class="auth-title">Hoàn tất đăng ký</h2>
+    <p class="auth-subtitle">Bạn sắp kết nối tài khoản Google của mình với CinemaPro.</p>
+
+    <div class="social-info">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" width="32" alt="Google">
+        <div class="social-info-text">
+            Sử dụng thông tin từ Google để tạo tài khoản mới trên hệ thống của chúng tôi.
+        </div>
+    </div>
+
+    <form class="signup auth-form" id="signup_form" method="post" action="{% url 'socialaccount_signup' %}">
+        {% csrf_token %}
+        {{ form.as_p }}
+        {% if redirect_field_value %}
+        <input type="hidden" name="{{ redirect_field_name }}" value="{{ redirect_field_value }}" />
+        {% endif %}
+        <button type="submit" class="btn-auth">Tạo tài khoản</button>
+    </form>
+</div>
+{% endblock %}

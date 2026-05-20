@@ -1,0 +1,342 @@
+{% extends 'bookings/base.html' %}
+{% load static %}
+{% load humanize %}
+{% load vn_filters %}
+
+{% block title %}Xác Minh Vé — {{ booking_code }} | CinemaPro{% endblock %}
+
+{% block content %}
+<style>
+    .verify-wrapper {
+        min-height: calc(100vh - 70px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 40px 20px;
+        background: radial-gradient(ellipse at top, #0d0d1a 0%, #000 100%);
+    }
+
+    .verify-card {
+        width: 100%;
+        max-width: 480px;
+        border-radius: 28px;
+        overflow: hidden;
+        box-shadow: 0 30px 80px rgba(0,0,0,0.7);
+        animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+        from { opacity: 0; transform: translateY(40px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== VALID STATE ===== */
+    .verify-header.valid {
+        background: linear-gradient(135deg, #00b09b, #096c53);
+        padding: 35px 30px;
+        text-align: center;
+        color: white;
+        position: relative;
+    }
+
+    /* ===== INVALID STATE ===== */
+    .verify-header.invalid {
+        background: linear-gradient(135deg, #c0392b, #7b241c);
+        padding: 35px 30px;
+        text-align: center;
+        color: white;
+    }
+
+    .verify-header.not-found {
+        background: linear-gradient(135deg, #636e72, #2d3436);
+        padding: 35px 30px;
+        text-align: center;
+        color: white;
+    }
+
+    .status-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        margin: 0 auto 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.2rem;
+    }
+
+    .status-icon.valid {
+        background: rgba(255,255,255,0.2);
+        border: 3px solid rgba(255,255,255,0.5);
+        animation: pulse-valid 2s infinite;
+    }
+
+    @keyframes pulse-valid {
+        0%   { box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
+        70%  { box-shadow: 0 0 0 15px rgba(255,255,255,0); }
+        100% { box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+    }
+
+    .status-icon.invalid {
+        background: rgba(255,255,255,0.15);
+        border: 3px solid rgba(255,255,255,0.3);
+    }
+
+    .verify-header h2 {
+        margin: 0 0 6px;
+        font-size: 1.6rem;
+        font-weight: 900;
+        letter-spacing: 1px;
+    }
+
+    .verify-header .code-badge {
+        background: rgba(255,255,255,0.2);
+        border-radius: 50px;
+        padding: 6px 18px;
+        font-size: 1rem;
+        font-weight: 700;
+        display: inline-block;
+        margin-top: 8px;
+        letter-spacing: 2px;
+    }
+
+    /* ===== TICKET BODY ===== */
+    .verify-body {
+        background: #ffffff;
+        color: #222;
+        padding: 30px;
+    }
+
+    .movie-title-vf {
+        font-size: 1.35rem;
+        font-weight: 900;
+        color: #1a1a2e;
+        text-align: center;
+        margin-bottom: 22px;
+        line-height: 1.3;
+    }
+
+    .info-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 20px;
+    }
+
+    .info-table tr td {
+        padding: 10px 0;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 0.9rem;
+        vertical-align: top;
+    }
+
+    .info-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .info-table td:first-child {
+        color: #999;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        width: 40%;
+        padding-top: 12px;
+    }
+
+    .info-table td:last-child {
+        font-weight: 700;
+        color: #1a1a2e;
+        text-align: right;
+    }
+
+    .seats-highlight {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 14px 20px;
+        border-radius: 14px;
+        text-align: center;
+        margin: 18px 0;
+    }
+
+    .seats-highlight .label-sm {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        opacity: 0.8;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+
+    .seats-highlight .seat-val {
+        font-size: 1.3rem;
+        font-weight: 900;
+        letter-spacing: 2px;
+    }
+
+    .total-box {
+        background: #f8f9fa;
+        border-radius: 14px;
+        padding: 16px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .total-box .label-sm {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: #999;
+        font-weight: 700;
+    }
+
+    .total-box .amount {
+        font-size: 1.5rem;
+        font-weight: 900;
+        color: #00b09b;
+    }
+
+    /* ===== DASHED DIVIDER ===== */
+    .dashed-div {
+        border: none;
+        border-top: 2px dashed #ddd;
+        margin: 0 -30px 20px;
+    }
+
+    /* ===== ERROR BODY ===== */
+    .verify-body.error-body {
+        background: #fff;
+        padding: 30px;
+        text-align: center;
+        color: #555;
+    }
+
+    .verify-body.error-body p {
+        font-size: 0.95rem;
+        line-height: 1.6;
+        margin-bottom: 20px;
+    }
+
+    /* ===== FOOTER BUTTON ===== */
+    .verify-footer {
+        background: #f8f9fa;
+        padding: 20px 30px;
+        text-align: center;
+        border-top: 1px solid #eee;
+    }
+
+    .btn-verify-home {
+        display: inline-block;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 12px 30px;
+        border-radius: 50px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .btn-verify-home:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+        color: white;
+    }
+
+    .scan-time {
+        font-size: 0.75rem;
+        color: #aaa;
+        margin-top: 10px;
+    }
+</style>
+
+<div class="verify-wrapper">
+    <div class="verify-card">
+
+        {% if not booking %}
+        {# ===== VÉ KHÔNG TỒN TẠI ===== #}
+        <div class="verify-header not-found">
+            <div class="status-icon invalid">
+                <i class="fas fa-question"></i>
+            </div>
+            <h2>KHÔNG TÌM THẤY VÉ</h2>
+            <div class="code-badge">{{ booking_code }}</div>
+        </div>
+        <div class="verify-body error-body">
+            <p>Mã vé <strong>{{ booking_code }}</strong> không tồn tại trong hệ thống CinemaPro.</p>
+            <p>Vui lòng kiểm tra lại mã QR hoặc liên hệ nhân viên hỗ trợ.</p>
+        </div>
+
+        {% elif not is_valid %}
+        {# ===== VÉ KHÔNG HỢP LỆ ===== #}
+        <div class="verify-header invalid">
+            <div class="status-icon invalid">
+                <i class="fas fa-times"></i>
+            </div>
+            <h2>VÉ KHÔNG HỢP LỆ</h2>
+            <div class="code-badge">{{ booking.booking_code }}</div>
+        </div>
+        <div class="verify-body error-body">
+            <p>Vé này chưa được thanh toán hoặc đã bị hủy.<br>
+            Trạng thái hiện tại: <strong>{{ booking.get_status_display|default:booking.status }}</strong></p>
+            <p>Vui lòng liên hệ quầy vé để được hỗ trợ.</p>
+        </div>
+
+        {% else %}
+        {# ===== VÉ HỢP LỆ ===== #}
+        <div class="verify-header valid">
+            <div class="status-icon valid">
+                <i class="fas fa-check"></i>
+            </div>
+            <h2>VÉ HỢP LỆ ✓</h2>
+            <div class="code-badge">{{ booking.booking_code }}</div>
+        </div>
+
+        <div class="verify-body">
+            <h3 class="movie-title-vf">{{ booking.showtime.movie.title }}</h3>
+
+            <table class="info-table">
+                <tr>
+                    <td>Suất chiếu</td>
+                    <td>{{ booking.showtime.start_time|date:"H:i" }} — {{ booking.showtime.start_time|date:"d/m/Y" }}</td>
+                </tr>
+                <tr>
+                    <td>Phòng chiếu</td>
+                    <td>{{ booking.showtime.room.name }}</td>
+                </tr>
+                <tr>
+                    <td>Định dạng</td>
+                    <td>{{ booking.showtime.format_type }} • {{ booking.showtime.subtitle_type }}</td>
+                </tr>
+                <tr>
+                    <td>Khách hàng</td>
+                    <td>{{ booking.customer_name|default:booking.user.get_full_name|default:booking.user.username }}</td>
+                </tr>
+            </table>
+
+            <div class="seats-highlight">
+                <div class="label-sm">Ghế ngồi</div>
+                <div class="seat-val">{{ booking.seats }}</div>
+            </div>
+
+            <hr class="dashed-div">
+
+            <div class="total-box">
+                <div>
+                    <div class="label-sm">Tổng thanh toán</div>
+                </div>
+                <div class="amount">{{ booking.total_price|vn_currency }}Đ</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="verify-footer">
+            <a href="{% url 'home' %}" class="btn-verify-home">
+                <i class="fas fa-home"></i> Về Trang Chủ
+            </a>
+            <div class="scan-time">
+                Xác minh lúc: {% now "H:i — d/m/Y" %}
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,729 @@
+{% extends 'bookings/base.html' %}
+{% load custom_filters %}
+
+{% block content %}
+<!-- Store Django template data in HTML data attributes for JavaScript -->
+<div id="page-data" data-is-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}"
+    data-login-url="{% url 'login' %}" data-toggle-favorite-url="{% url 'toggle_favorite' movie.id %}"
+    data-csrf-token="{{ csrf_token }}" style="display: none;"></div>
+<style>
+    /* ===== MOVIE DETAIL: Premium Glassmorphism ===== */
+    .movie-detail-hero {
+        position: relative;
+        min-height: 500px;
+        border-radius: 20px;
+        overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+        background-color: #1a1a1a;
+        background-image: linear-gradient(to top, rgba(0, 0, 0, 0.9), transparent);
+        background-position: center;
+        background-size: cover;
+        background-repeat: no-repeat;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        margin-bottom: 40px;
+    }
+
+    .backdrop-blur {
+        position: absolute;
+        inset: 0;
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 1;
+    }
+
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        gap: 40px;
+        padding: 40px;
+        width: 100%;
+        align-items: flex-end;
+    }
+
+    .poster-card {
+        width: 240px;
+        flex-shrink: 0;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255,255,255,0.08);
+        transition: transform 0.35s var(--ease-bounce), box-shadow 0.35s var(--ease);
+    }
+
+    .poster-card:hover {
+        transform: scale(1.03) translateY(-4px);
+        box-shadow: 0 28px 60px rgba(0,0,0,0.7), var(--shadow-glow);
+    }
+
+    .poster-card img {
+        width: 100%;
+        display: block;
+    }
+
+    .movie-info-primary {
+        flex: 1;
+    }
+
+    .movie-title {
+        font-size: 3.5rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        color: #fff;
+        /* Placeholder for gradient text if desired later */
+    }
+
+    .meta-badges {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+        align-items: center;
+    }
+
+    .meta-badge {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(5px);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .age-badge {
+        font-weight: bold;
+    }
+
+    .age-P {
+        background: #2ecc71;
+        color: white;
+        border: none;
+    }
+
+    .age-K {
+        background: #3498db;
+        color: white;
+        border: none;
+    }
+
+    .age-C13 {
+        background: #e67e22;
+        color: white;
+        border: none;
+    }
+
+    .age-C16 {
+        background: #e74c3c;
+        color: white;
+        border: none;
+    }
+
+    .age-C18 {
+        background: #c0392b;
+        color: white;
+        border: none;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 25px;
+    }
+
+    .btn-action {
+        padding: 11px 24px;
+        border-radius: var(--radius-pill);
+        font-weight: 700;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: all var(--t-normal) var(--ease-bounce);
+        border: none;
+        letter-spacing: 0.4px;
+    }
+
+    .btn-fav {
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(8px);
+    }
+
+    .btn-fav.active {
+        background: rgba(231,76,60,0.25);
+        border-color: #e74c3c;
+        box-shadow: 0 0 20px rgba(231, 76, 60, 0.45);
+        color: #ff8080;
+    }
+
+    .btn-fav:hover {
+        transform: translateY(-3px) scale(1.04);
+        border-color: rgba(255,255,255,0.3);
+    }
+
+    .btn-share {
+        background: rgba(255, 255, 255, 0.08);
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        backdrop-filter: blur(8px);
+    }
+
+    .btn-share:hover {
+        background: rgba(255, 255, 255, 0.16);
+        transform: translateY(-3px) scale(1.04);
+    }
+
+    a.btn-action {
+        background: var(--gradient-brand);
+        color: white;
+        box-shadow: 0 4px 14px rgba(229,9,20,0.4);
+    }
+
+    a.btn-action:hover {
+        transform: translateY(-3px) scale(1.04);
+        box-shadow: var(--shadow-glow), var(--shadow-md);
+        color: white;
+    }
+
+    /* Tabs / Sections */
+    .content-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 40px;
+        margin-top: 40px;
+    }
+
+    .section-card {
+        background: var(--glass-bg);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-radius: var(--radius-lg);
+        padding: 26px;
+        border: 1px solid var(--glass-border);
+        margin-bottom: 28px;
+        transition: border-color var(--t-normal) var(--ease);
+    }
+
+    .section-card:hover {
+        border-color: rgba(255,255,255,0.14);
+    }
+
+    .section-card .section-title {
+        font-size: 1.2rem;
+        margin-bottom: 20px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        color: var(--text-primary);
+    }
+
+    .showtime-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(108px, 1fr));
+        gap: 12px;
+    }
+
+    .showtime-card {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-md);
+        padding: 12px 8px;
+        text-align: center;
+        text-decoration: none;
+        color: var(--text-primary);
+        transition: all var(--t-normal) var(--ease);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .showtime-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: var(--radius-md);
+        background: var(--gradient-brand);
+        opacity: 0;
+        transition: opacity var(--t-normal) var(--ease);
+    }
+
+    .showtime-card > * { position: relative; z-index: 1; }
+
+    .showtime-card:hover::before { opacity: 1; }
+    .showtime-card:hover {
+        transform: translateY(-5px) scale(1.03);
+        border-color: var(--primary);
+        box-shadow: 0 8px 20px rgba(229,9,20,0.45);
+    }
+
+    .showtime-time {
+        font-size: 1.2rem;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+    }
+
+    .showtime-date {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        margin-top: 2px;
+        opacity: 0.8;
+    }
+
+    .showtime-card:hover .showtime-date {
+        color: white;
+    }
+
+    /* Trailer */
+    .trailer-frame {
+        width: 100%;
+        aspect-ratio: 16/9;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+
+    /* Reviews */
+    .user-review-box {
+        background: var(--glass-bg);
+        padding: 20px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--glass-border);
+        margin-bottom: 20px;
+    }
+
+    .review-item {
+        border-bottom: 1px solid rgba(255,255,255,0.06);
+        padding: 14px 0;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .review-item:last-child {
+        border-bottom: none;
+    }
+
+    .review-item-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background: var(--gradient-brand);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.82rem;
+        font-weight: 800;
+        color: white;
+        flex-shrink: 0;
+    }
+
+    /* Star Rating Widget */
+    .rating-container {
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .rating-label {
+        margin-right: 15px;
+        color: #ccc;
+    }
+
+    .star-widget {
+        direction: rtl;
+        display: inline-flex;
+    }
+
+    .star-widget input {
+        display: none;
+    }
+
+    .star-widget label {
+        font-size: 25px;
+        color: #444;
+        padding: 5px;
+        float: right;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .star-widget input:not(:checked)~label:hover,
+    .star-widget input:not(:checked)~label:hover~label {
+        color: #fd4;
+    }
+
+    .star-widget input:checked~label {
+        color: #fd4;
+    }
+
+    .star-widget label:hover {
+        transform: scale(1.1);
+    }
+
+    /* ===== QUICK-BOOK MODAL ===== */
+</style>
+
+<div class="movie-detail-hero" data-poster="{% if movie.poster %}{{ movie.poster.url }}{% else %}https://placehold.co/1200x600/0d0d0d/444?text={{ movie.title|urlencode }}{% endif %}">
+    <script>
+        (function(){
+            var el = document.currentScript.parentElement;
+            var poster = el.getAttribute('data-poster');
+            var grad = 'linear-gradient(to top, rgba(0,0,0,0.9), transparent)';
+            el.style.backgroundImage = poster ? grad + ', url(' + poster + ')' : grad;
+        })();
+    </script>
+    <div class="backdrop-blur"></div>
+    <div class="hero-content">
+        <div class="poster-card">
+            {% if movie.poster %}
+            <img src="{{ movie.poster.url }}" alt="{{ movie.title }}">
+            {% else %}
+            <img src="https://placehold.co/600x900?text={{ movie.title|urlencode }}" alt="{{ movie.title }}" style="width:100%; height:360px; object-fit:cover;">
+            {% endif %}
+        </div>
+        <div class="movie-info-primary">
+            <h1 class="movie-title">{{ movie.title }}</h1>
+
+            <div class="meta-badges">
+                <span class="meta-badge age-badge age-{{ movie.age_limit }}">{{ movie.get_age_limit_display }}</span>
+                <span class="meta-badge">⭐ {{ movie.vote_average }}/5</span>
+                <span class="meta-badge">🕒 {{ movie.duration }} phút</span>
+                <span class="meta-badge">📅 {{ movie.release_date|date:"d/m/Y" }}</span>
+            </div>
+
+            <p style="font-size: 1.1rem; line-height: 1.6; color: #ddd; max-width: 800px;">
+                {{ movie.description|truncatewords:50 }}
+            </p>
+
+            <div class="action-buttons">
+                <button id="btn-favorite" class="btn-action btn-fav {% if is_favorited %}active{% endif %}"
+                    data-movie-id="{{ movie.id }}">
+                    <span class="icon">{% if is_favorited %}❤️{% else %}🤍{% endif %}</span>
+                    <span class="text">{% if is_favorited %}Đã thích{% else %}Yêu thích{% endif %}</span>
+                </button>
+                <button class="btn-action btn-share" onclick="shareMovie()">
+                    🔗 Chia sẻ
+                </button>
+                <button id="btn-book-now" class="btn-action" style="background: #e50914; color: white; border: none; cursor: pointer;" onclick="openQuickBook()">
+                    🎟️ Đặt vé ngay
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content-grid">
+    <!-- Left: Showtimes & Detail -->
+    <div>
+        <div id="showtimes" class="section-card">
+            <h3 class="section-title">Lịch Chiếu Hôm Nay</h3>
+            {% if today_showtimes %}
+            <div class="showtime-grid">
+                {% for showtime in today_showtimes %}
+                <a href="{% url 'select_seat' showtime.id %}" class="showtime-card">
+                    <div class="showtime-time">{{ showtime.start_time|date:"H:i" }}</div>
+                    <div class="showtime-date">{{ showtime.start_time|date:"d/m" }}</div>
+                    <div style="font-size: 0.7rem; margin-top: 5px; opacity: 0.8;">
+                        {{ showtime.format_type }} • {{ showtime.room.name }}
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p style="color: #aaa; font-style: italic;">Hôm nay hiện chưa có suất chiếu. Nhấn <strong>Đặt vé ngay</strong> để xem lịch các ngày khác.</p>
+            {% endif %}
+        </div>
+
+        <div class="section-card">
+            <h3 class="section-title">Thông Tin Chi Tiết</h3>
+            <p><strong>Thể loại:</strong> 
+                {% for genre in movie.genres.all %}
+                <span style="background: rgba(229, 9, 20, 0.1); padding: 2px 10px; border-radius: 12px; font-size: 0.85rem; color: #ff5f5f; border: 1px solid rgba(229, 9, 20, 0.2); margin-right: 5px;">{{ genre.name }}</span>
+                {% empty %}
+                Đang cập nhật
+                {% endfor %}
+            </p>
+            <p><strong>Đạo diễn:</strong> {{ movie.director|default:"Đang cập nhật" }}</p>
+            <p><strong>Diễn viên:</strong> {{ movie.cast|default:"Đang cập nhật" }}</p>
+            <p><strong>Nội dung đầy đủ:</strong></p>
+            <p style="line-height: 1.6; color: #ccc;">{{ movie.description }}</p>
+        </div>
+
+        <div class="section-card">
+            <h3 class="section-title">Trailer</h3>
+            {% if movie.trailer_url %}
+            <iframe class="trailer-frame" src="{{ movie.trailer_url|youtube_embed }}" title="Trailer" frameborder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen referrerpolicy="strict-origin-when-cross-origin">
+            </iframe>
+            {% else %}
+            <p>Chưa có trailer.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right: Reviews -->
+    <div>
+        <div class="section-card">
+            <h3 class="section-title">Đánh Giá</h3>
+
+            {% if user.is_authenticated %}
+            <div class="user-review-box">
+                {% if user_review %}
+                <h4>Bạn đã đánh giá</h4>
+                <div style="font-size: 1.5rem; color: #f1c40f; margin: 10px 0;">
+                    {{ user_review.rating }}/5 ★
+                </div>
+                <p><em>"{{ user_review.comment }}"</em></p>
+                {% else %}
+                <h4>Viết đánh giá</h4>
+                <form method="post" id="rating-form">
+                    {% csrf_token %}
+
+                    <div class="rating-container">
+                        <span class="rating-label">Chất lượng phim:</span>
+                        <div class="star-widget">
+                            <input type="radio" name="rating" id="rate-5" value="5">
+                            <label for="rate-5" class="fas fa-star" title="Tuyệt vời"></label>
+
+                            <input type="radio" name="rating" id="rate-4" value="4">
+                            <label for="rate-4" class="fas fa-star" title="Rất hay"></label>
+
+                            <input type="radio" name="rating" id="rate-3" value="3">
+                            <label for="rate-3" class="fas fa-star" title="Bình thường"></label>
+
+                            <input type="radio" name="rating" id="rate-2" value="2">
+                            <label for="rate-2" class="fas fa-star" title="Tệ"></label>
+
+                            <input type="radio" name="rating" id="rate-1" value="1">
+                            <label for="rate-1" class="fas fa-star" title="Rất tệ"></label>
+                        </div>
+                        <span id="rating-text"
+                            style="color: #f1c40f; font-weight: bold; margin-left: 10px; min-width: 100px;"></span>
+                    </div>
+
+                    <textarea name="comment" rows="3"
+                        placeholder="Chia sẻ cảm nghĩ của bạn về bộ phim này... (Không bắt buộc)"
+                        style="width: 100%; padding: 10px; background: #333; color: white; border: 1px solid #555; border-radius: 5px;"></textarea>
+                    <button type="submit"
+                        style="background: #e50914; color: white; border: none; padding: 10px 20px; border-radius: 5px; margin-top: 10px; cursor: pointer; width: 100%;">Gửi
+                        Đánh Giá</button>
+                </form>
+                {% endif %}
+            </div>
+            {% else %}
+            <p><a href="{% url 'login' %}" style="color: #e50914;">Đăng nhập</a> để viết đánh giá.</p>
+            {% endif %}
+
+            <div class="reviews-list">
+                {% for review in reviews %}
+                <div class="review-item">
+                    <div class="review-item-avatar">{{ review.user.username|slice:":1"|upper }}</div>
+                    <div style="flex:1; min-width:0;">
+                        <div style="display: flex; justify-content: space-between; align-items:center; margin-bottom: 6px;">
+                            <strong style="color: var(--text-primary); font-size:0.9rem;">{{ review.user.username }}</strong>
+                            <span style="color: var(--accent-gold); font-size: 0.85rem; letter-spacing:1px;">
+                                {% for i in "12345" %}{% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}{% endfor %}
+                            </span>
+                        </div>
+                        <p style="color: var(--text-secondary); font-size: 0.88rem; line-height:1.6; margin: 0 0 6px;">{{ review.comment }}</p>
+                        <small style="color: var(--text-muted); font-size:0.78rem;">{{ review.created_at|date:"d/m/Y" }}</small>
+                    </div>
+                </div>
+                {% empty %}
+                <p style="color: var(--text-muted); font-style:italic; text-align:center; padding: 20px 0;">Chưa có bình luận nào. Hãy là người đầu tiên đánh giá!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Read configuration from HTML data attributes (no Django template syntax in JS)
+    const pageDataEl = document.getElementById('page-data');
+    const PAGE_DATA = {
+        isAuthenticated: pageDataEl.getAttribute('data-is-authenticated') === 'true',
+        loginUrl: pageDataEl.getAttribute('data-login-url'),
+        toggleFavoriteUrl: pageDataEl.getAttribute('data-toggle-favorite-url'),
+        csrfToken: pageDataEl.getAttribute('data-csrf-token')
+    };
+
+    // Attach event listener when DOM is ready
+    document.addEventListener('DOMContentLoaded', function () {
+        const favoriteBtn = document.getElementById('btn-favorite');
+        if (favoriteBtn) {
+            favoriteBtn.addEventListener('click', function () {
+                const movieId = this.getAttribute('data-movie-id');
+                toggleFavorite(movieId);
+            });
+        }
+    });
+
+    // Favorite Logic
+    function toggleFavorite(movieId) {
+        if (!PAGE_DATA.isAuthenticated) {
+            alert("Vui lòng đăng nhập để sử dụng tính năng này!");
+            window.location.href = PAGE_DATA.loginUrl;
+            return;
+        }
+
+        fetch(PAGE_DATA.toggleFavoriteUrl, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': PAGE_DATA.csrfToken,
+                'Content-Type': 'application/json'
+            }
+        })
+            .then(response => response.json())
+            .then(data => {
+                const btn = document.getElementById('btn-favorite');
+                const icon = btn.querySelector('.icon');
+                const text = btn.querySelector('.text');
+
+                if (data.status === 'added') {
+                    btn.classList.add('active');
+                    icon.textContent = "❤️";
+                    text.textContent = "Đã thích";
+                } else if (data.status === 'removed') {
+                    btn.classList.remove('active');
+                    icon.textContent = "🤍";
+                    text.textContent = "Yêu thích";
+                }
+            })
+            .catch(err => console.error('Error:', err));
+    }
+
+    // Share Logic
+    function shareMovie() {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+            alert("Đã sao chép liên kết vào bộ nhớ tạm!");
+        }).catch(err => {
+            console.error('Failed to copy: ', err);
+        });
+    }
+
+    // Star Rating Logic
+    const labels = document.querySelectorAll('.star-widget label');
+    const ratingText = document.getElementById('rating-text');
+    const titles = {
+        'rate-5': 'Tuyệt vời 😍',
+        'rate-4': 'Rất hay 😃',
+        'rate-3': 'Bình thường 😐',
+        'rate-2': 'Tệ 😞',
+        'rate-1': 'Rất tệ 😡'
+    };
+
+    if (labels) {
+        labels.forEach(label => {
+            label.addEventListener('mouseenter', () => {
+                const inputId = label.getAttribute('for');
+                ratingText.innerText = titles[inputId];
+                ratingText.style.opacity = '0.7';
+            });
+            label.addEventListener('mouseleave', () => {
+                const checked = document.querySelector('.star-widget input:checked');
+                if (checked) {
+                    ratingText.innerText = titles[checked.id];
+                    ratingText.style.opacity = '1';
+                } else {
+                    ratingText.innerText = '';
+                }
+            });
+            label.addEventListener('click', () => {
+                const inputId = label.getAttribute('for');
+                // Small delay to ensure click registers
+                setTimeout(() => {
+                    ratingText.innerText = titles[inputId];
+                    ratingText.style.opacity = '1';
+                }, 10);
+            });
+        });
+    }
+</script>
+
+<!-- ===== QUICK-BOOK MODAL ===== -->
+<div id="qb-overlay" class="qb-overlay" onclick="handleOverlayClick(event)">
+    <div class="qb-modal" role="dialog" aria-modal="true" aria-labelledby="qb-modal-title">
+        <button class="qb-close" onclick="closeQuickBook()" aria-label="Đóng">✕</button>
+        <p class="qb-title">🎟️ Chọn suất chiếu — <span>{{ movie.title }}</span></p>
+
+        {% if showtimes %}
+            {# Group by date in template — collect dates first #}
+            {% regroup showtimes by start_time|date:"Y-m-d" as showtime_days %}
+            
+            <!-- Date Tabs -->
+            <div class="qb-date-tabs" style="display: flex; gap: 10px; margin-bottom: 25px; overflow-x: auto; padding-bottom: 10px; scrollbar-width: none;">
+                {% for day in showtime_days %}
+                <button class="qb-date-tab {% if forloop.first %}active{% endif %}" 
+                        onclick="switchQuickBookDate('{{ day.grouper }}', this)"
+                        style="padding: 10px 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.05); color: white; cursor: pointer; white-space: nowrap; transition: all 0.2s;">
+                    <div style="font-size: 0.7rem; opacity: 0.6; text-transform: uppercase;">{{ day.list.0.start_time|date:"D" }}</div>
+                    <div style="font-size: 1rem; font-weight: 800;">{{ day.list.0.start_time|date:"d/m" }}</div>
+                </button>
+                {% endfor %}
+            </div>
+
+            <!-- Showtimes Containers -->
+            {% for day in showtime_days %}
+            <div class="qb-date-content qb-day-{{ day.grouper }}" {% if not forloop.first %}style="display: none;"{% endif %}>
+                <div class="qb-slots" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px;">
+                    {% for st in day.list %}
+                    <a href="{% url 'select_seat' st.id %}" class="qb-slot" style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; padding: 12px 8px; text-align: center; text-decoration: none; color: white; transition: all 0.2s;">
+                        <span class="qb-slot-time" style="display: block; font-size: 1.1rem; font-weight: 800;">{{ st.start_time|date:"H:i" }}</span>
+                        <span class="qb-slot-meta" style="display: block; font-size: 0.7rem; opacity: 0.6;">{{ st.format_type }}</span>
+                        <span class="qb-slot-meta" style="display: block; font-size: 0.7rem; opacity: 0.6;">{{ st.room.name }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+
+            <style>
+                .qb-date-tab.active { background: var(--primary) !important; border-color: var(--primary) !important; box-shadow: 0 4px 12px rgba(229,9,20,0.3); }
+                .qb-slot:hover { background: var(--primary) !important; border-color: var(--primary) !important; transform: translateY(-3px); }
+            </style>
+
+            <script>
+                function switchQuickBookDate(dateStr, btn) {
+                    const modal = btn.closest('.qb-modal');
+                    modal.querySelectorAll('.qb-date-tab').forEach(t => t.classList.remove('active'));
+                    btn.classList.add('active');
+                    modal.querySelectorAll('.qb-date-content').forEach(c => c.style.display = 'none');
+                    const target = modal.querySelector('.qb-day-' + dateStr);
+                    if(target) target.style.display = 'block';
+                }
+            </script>
+        {% else %}
+            <p class="qb-empty" style="text-align: center; padding: 40px; color: #aaa; font-style: italic;">Hiện chưa có suất chiếu nào cho bộ phim này.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Move overlay to <body> so position:fixed is always relative to viewport
+    document.addEventListener('DOMContentLoaded', function () {
+        var overlay = document.getElementById('qb-overlay');
+        if (overlay) document.body.appendChild(overlay);
+    });
+
+    function openQuickBook() {
+        document.getElementById('qb-overlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+    function closeQuickBook() {
+        document.getElementById('qb-overlay').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+    function handleOverlayClick(e) {
+        if (e.target === document.getElementById('qb-overlay')) closeQuickBook();
+    }
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') closeQuickBook();
+    });
+</script>
+{% endblock %}

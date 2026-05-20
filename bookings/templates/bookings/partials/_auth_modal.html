@@ -1,0 +1,104 @@
+<div id="auth-modal-overlay" class="qb-overlay" onclick="handleAuthOverlayClick(event)">
+    <div class="qb-modal" style="max-width: 450px; padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: 90vh;">
+        <button class="qb-close" onclick="closeAuthModal()" style="z-index: 10;">✕</button>
+        
+        <!-- Tabs -->
+        <div style="display: flex; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.08); flex-shrink: 0;">
+            <button id="tab-login" onclick="switchAuthTab('login')" style="flex: 1; padding: 18px; background: none; border: none; color: white; cursor: pointer; font-weight: 800; font-size: 0.95rem; border-bottom: 3px solid var(--primary); transition: all 0.3s; letter-spacing: 1px;">ĐĂNG NHẬP</button>
+            <button id="tab-register" onclick="switchAuthTab('register')" style="flex: 1; padding: 18px; background: none; border: none; color: rgba(255,255,255,0.4); cursor: pointer; font-weight: 800; font-size: 0.95rem; border-bottom: 3px solid transparent; transition: all 0.3s; letter-spacing: 1px;">ĐĂNG KÝ</button>
+        </div>
+
+        <div style="padding: 40px; overflow-y: auto; flex: 1;">
+            <!-- Login Form -->
+            <div id="auth-login-section">
+                <h3 style="margin-top: 0; margin-bottom: 30px; font-size: 1.8rem; text-align: center; font-weight: 800; background: var(--gradient-brand); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Chào mừng trở lại</h3>
+                <form action="{% url 'login' %}" method="post" class="auth-form" style="background: none; border: none; padding: 0; box-shadow: none; max-width: 100%; margin: 0;">
+                    {% csrf_token %}
+                    <p>
+                        <label for="id_username">Tên đăng nhập</label>
+                        <input type="text" name="username" required id="id_username" placeholder="Nhập tên người dùng">
+                    </p>
+                    <p>
+                        <label for="id_password">Mật khẩu</label>
+                        <input type="password" name="password" required id="id_password" placeholder="Nhập mật khẩu">
+                    </p>
+                    <button type="submit" class="btn-auth">Đăng nhập</button>
+                </form>
+                
+                <div class="social-divider" style="margin: 35px 0;">
+                    <span style="background: #16161e;">HOẶC</span>
+                </div>
+                
+                <a href="{% url 'socialaccount_signup' %}" onclick="window.location.href='/accounts/google/login/?prompt=select_account'; return false;" class="btn-google" style="height: 50px;">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" width="22">
+                    Tiếp tục với Google
+                </a>
+            </div>
+<br>
+            <!-- Register Form -->
+            <div id="auth-register-section" style="display: none;">
+                <h3 style="margin-top: 0; margin-bottom: 30px; font-size: 1.8rem; text-align: center; font-weight: 800; background: var(--gradient-brand); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">Tạo tài khoản mới</h3>
+                <form action="{% url 'register' %}" method="post" class="auth-form" style="background: none; border: none; padding: 0; box-shadow: none; max-width: 100%; margin: 0;">
+                    {% csrf_token %}
+                    <p>
+                        <label>Tên đăng nhập</label>
+                        <input type="text" name="username" required placeholder="Nhập tên đăng nhập">
+                    </p>
+                    <p>
+                        <label>Email</label>
+                        <input type="email" name="email" required placeholder="your@email.com">
+                    </p>
+                    <p>
+                        <label>Mật khẩu</label>
+                        <input type="password" name="password" required placeholder="Nhập mật khẩu">
+                    </p>
+                    <p>
+                        <label>Xác nhận mật khẩu</label>
+                        <input type="password" name="password_confirm" required placeholder="Nhập lại mật khẩu">
+                    </p>
+                    <button type="submit" class="btn-auth">Đăng ký</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openAuthModal(tab = 'login') {
+        document.getElementById('auth-modal-overlay').classList.add('open');
+        document.body.style.overflow = 'hidden';
+        switchAuthTab(tab);
+    }
+
+    function closeAuthModal() {
+        document.getElementById('auth-modal-overlay').classList.remove('open');
+        document.body.style.overflow = '';
+    }
+
+    function handleAuthOverlayClick(e) {
+        if (e.target === document.getElementById('auth-modal-overlay')) closeAuthModal();
+    }
+
+    function switchAuthTab(tab) {
+        const loginSection = document.getElementById('auth-login-section');
+        const registerSection = document.getElementById('auth-register-section');
+        const loginTab = document.getElementById('tab-login');
+        const registerTab = document.getElementById('tab-register');
+
+        if (tab === 'login') {
+            loginSection.style.display = 'block';
+            registerSection.style.display = 'none';
+            loginTab.style.color = 'white';
+            loginTab.style.borderBottomColor = 'var(--primary)';
+            registerTab.style.color = 'rgba(255,255,255,0.5)';
+            registerTab.style.borderBottomColor = 'transparent';
+        } else {
+            loginSection.style.display = 'none';
+            registerSection.style.display = 'block';
+            registerTab.style.color = 'white';
+            registerTab.style.borderBottomColor = 'var(--primary)';
+            loginTab.style.color = 'rgba(255,255,255,0.5)';
+            loginTab.style.borderBottomColor = 'transparent';
+        }
+    }
+</script>

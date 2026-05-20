@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+{% load vn_filters %}
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS System - Chọn Suất Chiếu</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f0f13;
+            --bg-panel: #1a1a21;
+            --bg-card: #25252f;
+            --primary-blue: #2563eb;
+            --primary-blue-hover: #1d4ed8;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+            --accent-orange: #f59e0b;
+            --danger-red: #ef4444;
+            --success-green: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px; /* Base font size 15px as requested */
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            height: 60px;
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 24px;
+            flex-shrink: 0;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            letter-spacing: 1px;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .realtime-clock {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent-orange);
+            letter-spacing: 1px;
+        }
+
+        .staff-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+        }
+
+        .staff-avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--primary-blue);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 320px;
+            background-color: var(--bg-panel);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header input {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: white;
+            outline: none;
+        }
+
+        .sidebar-header input:focus {
+            border-color: var(--primary-blue);
+        }
+
+        .movie-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 10px; }
+
+        .movie-item {
+            display: flex;
+            gap: 15px;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 5px;
+            border: 1px solid transparent;
+        }
+
+        .movie-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .movie-item.active {
+            background: rgba(37, 99, 235, 0.15);
+            border-color: var(--primary-blue);
+        }
+
+        .movie-poster {
+            width: 65px;
+            height: 95px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: #333;
+        }
+
+        .movie-info {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .movie-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .movie-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .age-badge {
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            color: white;
+        }
+        .age-C18 { background: var(--danger-red); }
+        .age-C16 { background: var(--accent-orange); }
+        .age-P { background: var(--success-green); }
+
+        /* ===== SHOWTIMES AREA ===== */
+        .showtimes-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--bg-dark);
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .selected-movie-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 30px;
+            flex-shrink: 0;
+        }
+
+        .selected-movie-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .selected-movie-details {
+            color: var(--text-muted);
+            display: flex;
+            gap: 20px;
+        }
+
+        /* Tabs */
+        .date-tabs {
+            display: flex;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+            overflow-x: auto;
+            flex-wrap: nowrap;
+            flex-shrink: 0;
+        }
+
+        .date-tab {
+            padding: 12px 24px;
+            border-radius: 8px;
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+            min-width: 100px;
+            flex-shrink: 0;
+        }
+
+        .date-tab.active {
+            background: var(--primary-blue);
+            color: white;
+            border-color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        .date-tab:hover:not(.active) {
+            background: var(--bg-card);
+            color: white;
+        }
+
+        .tab-day { font-size: 0.85rem; margin-bottom: 4px; }
+        .tab-date { font-size: 1.1rem; font-weight: 600; }
+
+        /* Showtime Grid */
+        .format-group {
+            margin-bottom: 30px;
+        }
+
+        .format-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .format-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .slots-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .slot-card {
+            background: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: transform 0.1s, border-color 0.2s;
+        }
+
+        .slot-card:not(.disabled):hover {
+            border-color: var(--primary-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .slot-time {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: white;
+        }
+
+        .slot-info {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            font-size: 0.9rem;
+        }
+
+        .slot-seats {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .btn-select {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn-select:hover {
+            background: var(--primary-blue-hover);
+        }
+
+        /* Statuses */
+        .status-badge {
+            position: absolute;
+            top: -10px;
+            right: 15px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.5);
+        }
+
+        .badge-warning {
+            background: var(--accent-orange);
+            color: #000;
+        }
+
+        .slot-card.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            background: #111;
+        }
+
+        .slot-card.disabled .btn-select {
+            background: #333;
+            color: #666;
+        }
+
+        .badge-full {
+            background: var(--danger-red);
+            color: white;
+        }
+
+        /* Utility Classes */
+        .d-none { display: none !important; }
+        .text-danger { color: var(--danger-red) !important; }
+        .text-warning { color: var(--accent-orange) !important; }
+        .text-success { color: var(--success-green) !important; }
+
+        .format-imax { background: linear-gradient(45deg, #2563eb, #8b5cf6); }
+        .format-std { background: #333; }
+
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-left">
+            <div class="logo"><i class="fas fa-ticket-alt"></i> CINEMA POS</div>
+        </div>
+        <div class="header-right">
+            <div class="realtime-clock" id="clock">18:45:22</div>
+            <div class="staff-info">
+                <div class="staff-avatar" id="staff-initial">{{ request.user.first_name|default:request.user.username|make_list|first|upper }}</div>
+                <div>
+                    <div style="font-weight: 600;" id="staff-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+                    <div style="font-size: 0.8rem; color: var(--text-muted);" id="staff-shift">Ca Tối (18h - 24h)</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN -->
+    <div class="main-container">
+        
+        <!-- SIDEBAR: MOVIE LIST -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <input type="text" id="movie-search" placeholder="🔍 Tìm kiếm phim đang chiếu..." onkeyup="searchMovie()">
+            </div>
+            <div class="movie-list">
+                {% for movie in movies %}
+                <div class="movie-item {% if selected_movie and movie.id == selected_movie.id %}active{% endif %}" onclick="window.location.href='?movie_id={{ movie.id }}'">
+                    {% if movie.poster %}
+                    <img src="{{ movie.poster.url }}" class="movie-poster" alt="{{ movie.title }}">
+                    {% else %}
+                    <div class="movie-poster" style="display:flex; align-items:center; justify-content:center; text-align:center; font-size:10px;">No Image</div>
+                    {% endif %}
+                    <div class="movie-info">
+                        <div class="movie-title">{{ movie.title }}</div>
+                        <div class="movie-meta">
+                            <span class="age-badge age-{{ movie.age_limit }}">{{ movie.age_limit }}</span>
+                            <span>{{ movie.duration }} phút</span>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div style="padding: 20px; color: var(--text-muted);">Không có phim nào đang chiếu.</div>
+                {% endfor %}
+            </div>
+        </aside>
+
+        <!-- MAIN AREA: SHOWTIMES -->
+        <main class="showtimes-area">
+            {% if selected_movie %}
+            <div class="selected-movie-header">
+                <div>
+                    <h1 class="selected-movie-title">{{ selected_movie.title }}</h1>
+                    <div class="selected-movie-details">
+                        <span><i class="fas fa-tags"></i> {% for genre in selected_movie.genres.all %}{{ genre.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                        <span>|</span>
+                        <span><i class="fas fa-clock"></i> {{ selected_movie.duration }} phút</span>
+                        <span>|</span>
+                        <span style="color: var(--accent-orange); font-weight: 600;">{{ selected_movie.get_age_limit_display }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Date Tabs -->
+            <div class="date-tabs">
+                {% for date_str, data in grouped_showtimes.items %}
+                <div class="date-tab {% if forloop.first %}active{% endif %}" onclick="switchDateTab('{{ date_str }}', this)">
+                    <div class="tab-day">{{ data.date_obj|date:"l" }}</div>
+                    <div class="tab-date">{{ data.date_obj|date:"d/m" }}</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Showtime Grids per date -->
+            <div id="showtimes-container">
+                {% for date_str, data in grouped_showtimes.items %}
+                <div id="date-{{ date_str }}" class="date-content {% if not forloop.first %}d-none{% endif %}">
+                    
+                    {% for format, slots in data.formats.items %}
+                    <div class="format-group">
+                        <div class="format-title">
+                            <span class="{% if format == 'IMAX' %}format-imax{% else %}format-std{% endif %}" style="padding: 4px 10px; border-radius: 4px; color: white; font-weight: bold; letter-spacing: 1px;">{{ format }}</span>
+                        </div>
+                        <div class="slots-grid">
+                            {% for slot in slots %}
+                            <div class="slot-card {% if slot.is_full %}disabled{% endif %}">
+                                {% if slot.is_full %}
+                                <div class="status-badge badge-full">Đã đầy</div>
+                                {% elif slot.almost_full %}
+                                <div class="status-badge badge-warning">Sắp hết</div>
+                                {% endif %}
+                                
+                                <div class="slot-time">{{ slot.time }}</div>
+                                <div class="slot-info">
+                                    <span><i class="fas fa-door-open"></i> {{ slot.room }}</span>
+                                    <span class="slot-seats {% if slot.is_full %}text-danger{% elif slot.almost_full %}text-warning{% else %}text-success{% endif %}">{{ slot.available }} / {{ slot.total }} ghế</span>
+                                </div>
+                                {% if slot.is_full %}
+                                <button class="btn-select"><i class="fas fa-ban"></i> HẾT VÉ</button>
+                                {% else %}
+                                <button class="btn-select" data-url="{% url 'pos_select_seat' slot.id %}" onclick="window.location.href=this.dataset.url">Chọn Suất</button>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div style="display:flex; justify-content:center; align-items:center; height:100%; color: var(--text-muted); font-size:1.5rem;">
+                Vui lòng chọn một bộ phim ở danh sách bên trái.
+            </div>
+            {% endif %}
+        </main>
+    </div>
+
+    <script>
+        // Realtime clock
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            document.getElementById('clock').textContent = timeString;
+            
+            const hour = now.getHours();
+            let shiftName = '';
+            if (hour >= 6 && hour < 14) shiftName = 'Ca Sáng (06h - 14h)';
+            else if (hour >= 14 && hour < 22) shiftName = 'Ca Chiều (14h - 22h)';
+            else shiftName = 'Ca Đêm (22h - 06h)';
+            
+            const staffShiftEl = document.getElementById('staff-shift');
+            if(staffShiftEl) staffShiftEl.textContent = shiftName;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        function searchMovie() {
+            const query = document.getElementById('movie-search').value.toLowerCase();
+            const movies = document.querySelectorAll('.movie-item');
+            movies.forEach(movie => {
+                const title = movie.querySelector('.movie-title').textContent.toLowerCase();
+                if (title.includes(query)) {
+                    movie.style.display = 'flex';
+                } else {
+                    movie.style.display = 'none';
+                }
+            });
+        }
+
+        function switchDateTab(dateStr, btn) {
+            document.querySelectorAll('.date-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            
+            document.querySelectorAll('.date-content').forEach(c => c.classList.add('d-none'));
+            const target = document.getElementById('date-' + dateStr);
+            if(target) target.classList.remove('d-none');
+        }
+    </script>
+</body>
+</html>

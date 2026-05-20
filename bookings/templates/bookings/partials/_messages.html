@@ -1,0 +1,35 @@
+<style>
+.toast-message {
+    padding: 14px 20px;
+    border-radius: var(--radius-md);
+    margin-bottom: 10px;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: slideUpFade 0.4s ease both;
+    background: rgba(0,212,170,0.15);
+    border: 1px solid rgba(0,212,170,0.3);
+}
+.toast-message .toast-icon {
+    color: var(--accent-teal);
+}
+.toast-message.toast-error {
+    background: rgba(229,9,20,0.18);
+    border: 1px solid rgba(229,9,20,0.4);
+}
+.toast-message.toast-error .toast-icon {
+    color: var(--primary);
+}
+</style>
+
+{% if messages %}
+<div class="messages-container" style="margin-bottom: 20px;">
+    {% for message in messages %}
+    <div class="toast-message toast-{{ message.tags }}">
+        <i class="toast-icon fas {% if 'error' in message.tags %}fa-exclamation-circle{% else %}fa-check-circle{% endif %}"></i>
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

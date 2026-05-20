@@ -1,0 +1,69 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="CinemaPro - Đặt vé xem phim trực tuyến cực nhanh, chọn chỗ ngồi đẹp nhất.">
+    <meta property="og:title" content="CinemaPro - Nơi Tận Hưởng Phim Rạp">
+    <meta property="og:description" content="Hệ thống rạp chiếu phim đỉnh cao, ưu đãi mỗi ngày.">
+    <meta property="og:type" content="website">
+    <title>{% block title %}CinemaPro - Rạp Chiếu Phim{% endblock %}</title>
+    <!-- Google Fonts: Be Vietnam Pro -->
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="{% static 'bookings/css/style.css' %}?v=3">
+    {% block extra_css %}{% endblock %}
+</head>
+
+<body>
+    <!-- ===== NAVBAR ===== -->
+    {% include 'bookings/partials/_header.html' %}
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main>
+        {% include 'bookings/partials/_messages.html' %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    {% include 'bookings/partials/_footer.html' %}
+
+    {% block extra_js %}{% endblock %}
+
+    <!-- ===== CHATBOT ===== -->
+    {% include 'chatbot/widget.html' %}
+
+    <!-- ===== AUTH MODAL ===== -->
+    {% include 'bookings/partials/_auth_modal.html' %}
+
+    <script>
+        // Theme Toggle Logic
+        document.addEventListener('DOMContentLoaded', () => {
+            const themeBtn = document.getElementById('theme-toggle');
+            if(themeBtn) {
+                // Check localStorage or System Preference
+                let currentTheme = localStorage.getItem('theme') || 'dark';
+                document.documentElement.setAttribute('data-theme', currentTheme);
+                updateThemeIcon(currentTheme);
+
+                themeBtn.addEventListener('click', () => {
+                    currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', currentTheme);
+                    localStorage.setItem('theme', currentTheme);
+                    updateThemeIcon(currentTheme);
+                });
+
+                function updateThemeIcon(theme) {
+                    themeBtn.innerHTML = theme === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

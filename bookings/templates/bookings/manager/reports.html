@@ -1,0 +1,218 @@
+{% extends 'bookings/manager/manager_base.html' %}
+{% load static %}
+
+{% block page_title %}Báo Cáo Doanh Thu{% endblock %}
+
+{% block content %}
+<div class="reports-container">
+    <!-- Top Bar -->
+    <div class="glass-panel reports-topbar">
+        <div class="filters">
+            <div class="filter-group">
+                <label>Từ ngày</label>
+                <input type="date" class="form-control" value="2026-05-01">
+            </div>
+            <div class="filter-group">
+                <label>Đến ngày</label>
+                <input type="date" class="form-control" value="2026-05-31">
+            </div>
+            <button class="btn btn-outline" style="margin-top: 22px;"><i class="fas fa-filter"></i> Lọc</button>
+        </div>
+        <button class="btn btn-primary"><i class="fas fa-file-pdf"></i> Xuất PDF / Excel</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="reports-tabs">
+        <button class="tab-btn active">Theo Phim</button>
+        <button class="tab-btn">Theo Suất Chiếu</button>
+        <button class="tab-btn">Theo Nhân Viên</button>
+        <button class="tab-btn">Phương Thức Thanh Toán</button>
+    </div>
+
+    <!-- Content Layout -->
+    <div class="reports-content">
+        <!-- Table Side -->
+        <div class="glass-panel table-side">
+            <h4 style="margin-top:0;">Dữ liệu chi tiết</h4>
+            <div class="table-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Tên Phim</th>
+                            <th>Số vé bán</th>
+                            <th>Combo</th>
+                            <th>Tổng doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- MOCK DATA -->
+                        <tr>
+                            <td>Dune: Hành Tinh Cát 2</td>
+                            <td>1,245</td>
+                            <td>520</td>
+                            <td class="text-success">145.000.000 đ</td>
+                        </tr>
+                        <tr>
+                            <td>Mai</td>
+                            <td>980</td>
+                            <td>410</td>
+                            <td class="text-success">112.500.000 đ</td>
+                        </tr>
+                        <tr>
+                            <td>Kung Fu Panda 4</td>
+                            <td>850</td>
+                            <td>600</td>
+                            <td class="text-success">98.000.000 đ</td>
+                        </tr>
+                        <tr>
+                            <td>Godzilla x Kong</td>
+                            <td>720</td>
+                            <td>310</td>
+                            <td class="text-success">85.000.000 đ</td>
+                        </tr>
+                        <tr>
+                            <td>Exhuma</td>
+                            <td>450</td>
+                            <td>120</td>
+                            <td class="text-success">52.000.000 đ</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Chart Side -->
+        <div class="glass-panel chart-side">
+            <h4 style="margin-top:0; margin-bottom: 20px;">Trực quan hóa</h4>
+            <div style="height: 300px; margin-bottom: 30px;">
+                <canvas id="barChart"></canvas>
+            </div>
+            <div style="height: 250px; display: flex; justify-content: center;">
+                <canvas id="pieChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .reports-topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding: 15px 25px;
+    }
+    .filters {
+        display: flex;
+        gap: 15px;
+    }
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+    .filter-group label {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        margin-bottom: 5px;
+    }
+    .form-control {
+        background: rgba(0,0,0,0.3);
+        border: 1px solid var(--border-color);
+        color: white;
+        padding: 10px;
+        border-radius: 6px;
+        font-family: inherit;
+    }
+    
+    .reports-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+    .tab-btn {
+        background: var(--bg-panel);
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+        padding: 12px 25px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+    .tab-btn.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+    
+    .reports-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+    }
+    
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .data-table th, .data-table td {
+        padding: 15px;
+        text-align: left;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .data-table th {
+        color: var(--text-muted);
+        font-weight: 600;
+    }
+    .text-success { color: var(--success); font-weight: bold; }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // MOCK DATA FOR CHARTS
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    new Chart(barCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Dune 2', 'Mai', 'Kung Fu Panda', 'Godzilla', 'Exhuma'],
+            datasets: [{
+                label: 'Doanh thu (VNĐ)',
+                data: [145, 112.5, 98, 85, 52],
+                backgroundColor: '#e50914',
+                borderRadius: 4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9ca3af' } },
+                x: { grid: { display: false }, ticks: { color: '#9ca3af' } }
+            }
+        }
+    });
+
+    const pieCtx = document.getElementById('pieChart').getContext('2d');
+    new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Vé', 'Combo'],
+            datasets: [{
+                data: [70, 30],
+                backgroundColor: ['#e50914', '#f59e0b'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'right', labels: { color: '#fff' } }
+            }
+        }
+    });
+</script>
+{% endblock %}

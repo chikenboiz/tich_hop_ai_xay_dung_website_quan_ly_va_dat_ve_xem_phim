@@ -1,0 +1,286 @@
+{% extends 'bookings/manager/manager_base.html' %}
+{% load static %}
+
+{% block page_title %}Thông Báo Nội Bộ{% endblock %}
+
+{% block content %}
+<div class="notifications-layout">
+    <!-- Left: History -->
+    <div class="glass-panel history-panel">
+        <div class="panel-header">
+            <h3 style="margin: 0;">Lịch sử thông báo</h3>
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Tìm kiếm...">
+            </div>
+        </div>
+        
+        <div class="notification-list">
+            <!-- MOCK DATA -->
+            <div class="noti-item">
+                <div class="noti-header">
+                    <span class="badge badge-danger">Khẩn cấp</span>
+                    <span class="noti-time">10:30 - Hôm nay</span>
+                </div>
+                <h4 class="noti-title">Hệ thống thanh toán MoMo đang bảo trì</h4>
+                <p class="noti-desc">Nhân viên POS vui lòng hướng dẫn khách thanh toán tiền mặt hoặc thẻ ngân hàng cho đến khi có thông báo mới.</p>
+                <div class="noti-meta">
+                    <span><i class="fas fa-user-circle"></i> Gửi đến: Toàn bộ nhân viên</span>
+                </div>
+            </div>
+            
+            <div class="noti-item">
+                <div class="noti-header">
+                    <span class="badge badge-warning">Quan trọng</span>
+                    <span class="noti-time">08:00 - Hôm qua</span>
+                </div>
+                <h4 class="noti-title">Cập nhật chính sách hoàn vé mới</h4>
+                <p class="noti-desc">Khách hàng chỉ được hoàn vé trước 2 tiếng so với giờ chiếu. Vui lòng nắm rõ để giải thích cho khách.</p>
+                <div class="noti-meta">
+                    <span><i class="fas fa-user-circle"></i> Gửi đến: Toàn bộ nhân viên</span>
+                </div>
+            </div>
+            
+            <div class="noti-item">
+                <div class="noti-header">
+                    <span class="badge badge-success">Thông thường</span>
+                    <span class="noti-time">14:00 - 05/05/2026</span>
+                </div>
+                <h4 class="noti-title">Lịch dọn vệ sinh rạp cuối ngày</h4>
+                <p class="noti-desc">Ca tối chú ý xịt khử khuẩn phòng chiếu 1 và 2 sau suất chiếu cuối.</p>
+                <div class="noti-meta">
+                    <span><i class="fas fa-user-circle"></i> Gửi đến: Ca Tối</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Compose -->
+    <div class="glass-panel compose-panel">
+        <h3 style="margin-top: 0; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">Soạn thông báo mới</h3>
+        
+        <form>
+            <div class="form-group">
+                <label>Tiêu đề thông báo</label>
+                <input type="text" class="form-control" placeholder="Nhập tiêu đề ngắn gọn...">
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Đối tượng nhận</label>
+                    <select class="form-control">
+                        <option>Toàn bộ nhân viên</option>
+                        <option>Chỉ Ca Sáng</option>
+                        <option>Chỉ Ca Trưa</option>
+                        <option>Chỉ Ca Tối</option>
+                        <option>Chọn cá nhân cụ thể...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Mức độ</label>
+                    <select class="form-control">
+                        <option value="normal">Thông thường</option>
+                        <option value="important">Quan trọng (Màu vàng)</option>
+                        <option value="urgent">Khẩn cấp (Màu đỏ)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Nội dung chi tiết</label>
+                <!-- Fake Rich Text Editor Toolbar -->
+                <div class="editor-toolbar">
+                    <button type="button"><i class="fas fa-bold"></i></button>
+                    <button type="button"><i class="fas fa-italic"></i></button>
+                    <button type="button"><i class="fas fa-underline"></i></button>
+                    <button type="button"><i class="fas fa-list-ul"></i></button>
+                    <button type="button"><i class="fas fa-link"></i></button>
+                </div>
+                <textarea class="form-control editor-area" rows="10" placeholder="Viết nội dung thông báo vào đây..."></textarea>
+            </div>
+            
+            <div class="form-actions">
+                <label class="schedule-checkbox">
+                    <input type="checkbox"> Lên lịch gửi sau
+                </label>
+                <button type="button" class="btn btn-primary btn-lg"><i class="fas fa-paper-plane"></i> GỬI THÔNG BÁO</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .notifications-layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        height: calc(100vh - 130px);
+    }
+    
+    .history-panel, .compose-panel {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+    
+    .panel-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .search-box {
+        position: relative;
+    }
+    .search-box i {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+    }
+    .search-box input {
+        background: rgba(0,0,0,0.3);
+        border: 1px solid var(--border-color);
+        color: white;
+        padding: 8px 10px 8px 30px;
+        border-radius: 20px;
+        outline: none;
+    }
+    
+    .notification-list {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding-right: 10px;
+    }
+    .noti-item {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        transition: 0.3s;
+    }
+    .noti-item:hover {
+        background: rgba(255,255,255,0.05);
+    }
+    .noti-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+    .noti-time {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+    .noti-title {
+        margin: 0 0 10px 0;
+        font-size: 1.1rem;
+    }
+    .noti-desc {
+        margin: 0 0 15px 0;
+        color: #d1d5db;
+        font-size: 0.9rem;
+        line-height: 1.5;
+    }
+    .noti-meta {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        border-top: 1px dashed var(--border-color);
+        padding-top: 10px;
+    }
+    
+    .compose-panel form {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+    }
+    .form-control {
+        width: 100%;
+        background: rgba(0,0,0,0.3);
+        border: 1px solid var(--border-color);
+        color: white;
+        padding: 12px;
+        border-radius: 8px;
+        font-family: inherit;
+        outline: none;
+        transition: 0.3s;
+    }
+    .form-control:focus {
+        border-color: var(--primary);
+        background: rgba(255,255,255,0.05);
+    }
+    select.form-control {
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 10px center;
+        background-size: 1em;
+    }
+    
+    .editor-toolbar {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid var(--border-color);
+        border-bottom: none;
+        border-radius: 8px 8px 0 0;
+        padding: 10px;
+        display: flex;
+        gap: 5px;
+    }
+    .editor-toolbar button {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .editor-toolbar button:hover {
+        background: rgba(255,255,255,0.1);
+        color: white;
+    }
+    .editor-area {
+        border-radius: 0 0 8px 8px;
+        resize: none;
+    }
+    
+    .form-actions {
+        margin-top: auto;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+    .schedule-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--text-muted);
+        cursor: pointer;
+    }
+    .btn-lg {
+        padding: 12px 30px;
+        font-size: 1rem;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,63 @@
+🔴 Thiếu hoàn toàn — Cần làm ngay
+1. Phân hệ nhân viên còn thiếu nhiều thứ so với yêu cầu bạn đã đặt ra trước đó:
+
+Chưa có tạo tài khoản khách hàng tại quầy (chỉ có tra cứu SĐT)
+Chưa có quét QR/Barcode khi check-in — hiện chỉ nhập Booking ID thủ công
+Chưa có hủy/hoàn vé tại quầy với luồng duyệt manager
+Chưa có in vé cứng sau thanh toán POS
+Chưa có thanh toán bằng thẻ tại quầy (chỉ có tiền mặt + xuất hóa đơn)
+Chốt ca hiện chỉ xem báo cáo, chưa có luồng ký duyệt bàn giao thực sự
+
+2. Phân hệ Manager hoàn toàn chưa có — tài liệu chỉ có Admin (Django Jazzmin) và nhân viên, không có vai trò Manager riêng với:
+
+Duyệt hoàn vé
+Dashboard doanh thu riêng
+Quản lý ca & nhân viên
+Gửi thông báo nội bộ
+
+3. Hồ sơ khách hàng còn sơ sài:
+
+profile.html hiện chỉ xem thông tin + điểm + hạng, chưa chỉnh sửa được
+Chưa có lịch sử điểm tích lũy (cộng/trừ khi nào, lý do gì)
+Chưa có quản lý đánh giá (sửa/xóa đánh giá cũ)
+Chưa có bảo mật tài khoản (đổi mật khẩu, lịch sử đăng nhập)
+Chưa có liên kết Google trong hồ sơ
+
+
+🟡 Có nhưng chưa đầy đủ — Cần nâng cấp
+4. Check-in còn thiếu:
+
+Chỉ kiểm tra Booking ID, chưa có quét QR (tài liệu đề xuất nhưng chưa làm)
+Chưa hiển thị bộ đếm vé đã vào / tổng vé của suất chiếu
+Chưa có tra cứu bằng SĐT
+
+5. Trang chủ chưa đủ:
+
+Chưa có đề xuất theo thể loại phim (file lỗi yêu cầu)
+Hero section có trailer nhưng lỗi link YouTube chưa sửa
+Ảnh poster lỗi ở phần phim đang chiếu + top 10
+
+6. AI Chatbot còn yếu:
+
+Hiện mới có 10 phim, chưa tự thu thập sở thích theo lịch sử xem của từng khách
+Chưa có cơ chế học theo hành vi (phim đã xem → gợi ý tương tự)
+
+7. Thanh toán MoMo đang giả lập — chưa tích hợp thật
+
+🟢 Đề xuất trong tài liệu nhưng chưa làm — Nên ưu tiên
+
+Ví Cinema — nạp tiền trước, nhận ưu đãi
+Thông báo web/email khi phim yêu thích mở bán vé
+Đổi điểm lấy bắp nước trực tiếp trên web
+Dashboard phân tích cho Admin: biểu đồ so sánh doanh thu phim
+Quản lý kho bắp nước
+
+
+📋 Gợi ý thứ tự ưu tiên:
+
+Sửa lỗi trước: poster, YouTube, JSON lịch chiếu
+Hoàn thiện nhân viên: quét QR check-in, hoàn vé, in vé
+Thêm vai trò Manager
+Nâng cấp hồ sơ khách hàng
+Tích hợp MoMo thật + thông báo email
+AI gợi ý nâng cao + Ví Cinema

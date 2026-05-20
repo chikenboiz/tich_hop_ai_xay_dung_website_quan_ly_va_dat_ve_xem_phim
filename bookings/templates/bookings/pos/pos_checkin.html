@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS System - Check-in Soát Vé</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f0f13;
+            --bg-panel: #1a1a21;
+            --bg-card: #25252f;
+            --primary-blue: #2563eb;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+            
+            --success-color: #10b981;
+            --success-bg: rgba(16, 185, 129, 0.1);
+            --error-color: #ef4444;
+            --error-bg: rgba(239, 68, 68, 0.1);
+            --warning-color: #f59e0b;
+            --warning-bg: rgba(245, 158, 11, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; font-size: 16px; }
+        body { background-color: var(--bg-dark); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+        /* HEADER (Top Bar) */
+        .header {
+            background-color: var(--bg-panel); border-bottom: 2px solid var(--border-color); padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;
+        }
+        .header-info { display: flex; align-items: center; gap: 30px; }
+        .movie-title { font-size: 2.2rem; font-weight: 800; color: white; letter-spacing: -0.5px; }
+        .movie-meta { display: flex; gap: 20px; color: var(--warning-color); font-size: 1.4rem; font-weight: 700; align-items: center; }
+        
+        .counter-box {
+            background: var(--bg-dark); border: 2px solid var(--border-color); border-radius: 12px; padding: 15px 30px; display: flex; flex-direction: column; align-items: center;
+        }
+        .counter-label { font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+        .counter-value { font-size: 2rem; font-weight: 800; }
+        .counter-value .current { color: var(--success-color); }
+        .counter-value .total { color: var(--text-muted); }
+
+        /* MAIN LAYOUT */
+        .main-content {
+            display: flex; flex: 1; overflow: hidden;
+        }
+
+        /* LEFT (SCANNER) */
+        .scanner-section {
+            flex: 1; display: flex; flex-direction: column; padding: 40px; border-right: 1px solid var(--border-color); background: var(--bg-dark);
+        }
+        
+        /* Camera Frame */
+        .camera-container {
+            flex: 1; background: #000; border-radius: 24px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+        }
+        /* Fake camera noise background */
+        .camera-feed {
+            position: absolute; inset: 0; background: url('https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&q=80&w=800') center/cover; opacity: 0.3; filter: grayscale(100%);
+        }
+        
+        .scan-overlay {
+            position: absolute; width: 300px; height: 300px; border: 4px solid transparent; border-image: linear-gradient(to right, var(--success-color), var(--primary-blue)) 1;
+            /* Create corners effect */
+            background: 
+                linear-gradient(to right, var(--success-color) 4px, transparent 4px) 0 0,
+                linear-gradient(to right, var(--success-color) 4px, transparent 4px) 0 100%,
+                linear-gradient(to left, var(--success-color) 4px, transparent 4px) 100% 0,
+                linear-gradient(to left, var(--success-color) 4px, transparent 4px) 100% 100%,
+                linear-gradient(to bottom, var(--success-color) 4px, transparent 4px) 0 0,
+                linear-gradient(to bottom, var(--success-color) 4px, transparent 4px) 100% 0,
+                linear-gradient(to top, var(--success-color) 4px, transparent 4px) 0 100%,
+                linear-gradient(to top, var(--success-color) 4px, transparent 4px) 100% 100%;
+            background-repeat: no-repeat;
+            background-size: 40px 40px;
+        }
+        .scan-line {
+            width: 100%; height: 2px; background: var(--success-color); position: absolute; top: 0; box-shadow: 0 0 15px 2px var(--success-color); animation: scan 2s infinite linear;
+        }
+        @keyframes scan {
+            0% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* Manual Input */
+        .manual-input-box {
+            position: relative;
+        }
+        .manual-input-box input {
+            width: 100%; padding: 25px 25px 25px 70px; font-size: 1.5rem; font-weight: 600; background: var(--bg-panel); border: 2px solid var(--border-color); border-radius: 16px; color: white; outline: none; transition: 0.2s; letter-spacing: 2px;
+        }
+        .manual-input-box input:focus { border-color: var(--primary-blue); }
+        .manual-input-box i {
+            position: absolute; left: 25px; top: 50%; transform: translateY(-50%); font-size: 1.8rem; color: var(--text-muted);
+        }
+
+        /* RIGHT (RESULTS & HISTORY) */
+        .sidebar {
+            width: 450px; display: flex; flex-direction: column; background: var(--bg-panel); flex-shrink: 0;
+        }
+
+        /* Results Area */
+        .result-area {
+            padding: 30px; border-bottom: 2px solid var(--border-color); flex-shrink: 0;
+        }
+        
+        .result-card {
+            border-radius: 16px; padding: 30px; display: none; text-align: center; border: 2px solid transparent; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .result-card.active { display: block; }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Valid Card */
+        .result-card.valid { background: var(--success-bg); border-color: var(--success-color); }
+        .result-card.valid .status-icon { color: var(--success-color); font-size: 4rem; margin-bottom: 15px; }
+        .result-card.valid .status-text { color: var(--success-color); font-size: 1.6rem; font-weight: 800; text-transform: uppercase; margin-bottom: 25px; }
+        .ticket-info { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 20px; text-align: left; margin-bottom: 25px; }
+        .ticket-info .t-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1.2rem; }
+        .ticket-info .t-row:last-child { margin-bottom: 0; }
+        .btn-confirm {
+            width: 100%; padding: 20px; font-size: 1.4rem; font-weight: 800; background: var(--success-color); color: white; border: none; border-radius: 12px; cursor: pointer; transition: 0.2s;
+        }
+        .btn-confirm:hover { background: #059669; }
+
+        /* Used Card */
+        .result-card.used { background: var(--error-bg); border-color: var(--error-color); }
+        .result-card.used .status-icon { color: var(--error-color); font-size: 4rem; margin-bottom: 15px; }
+        .result-card.used .status-text { color: var(--error-color); font-size: 1.6rem; font-weight: 800; text-transform: uppercase; margin-bottom: 15px; }
+        .warning-msg { font-size: 1.3rem; color: white; font-weight: 600; line-height: 1.5; }
+
+        /* Invalid Card */
+        .result-card.invalid { background: var(--warning-bg); border-color: var(--warning-color); }
+        .result-card.invalid .status-icon { color: var(--warning-color); font-size: 4rem; margin-bottom: 15px; }
+        .result-card.invalid .status-text { color: var(--warning-color); font-size: 1.6rem; font-weight: 800; text-transform: uppercase; margin-bottom: 15px; }
+
+        /* History Area */
+        .history-area { flex: 1; padding: 30px; overflow-y: auto; background: var(--bg-dark); }
+        .history-title { font-size: 1.1rem; font-weight: 700; color: var(--text-muted); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .history-item {
+            background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid var(--success-color);
+        }
+        .history-item.error { border-left-color: var(--error-color); }
+        .h-time { font-size: 1.1rem; font-weight: 700; color: white; }
+        .h-details { font-size: 0.9rem; color: var(--text-muted); margin-top: 5px; }
+        .h-status { font-weight: 800; font-size: 0.9rem; }
+        .h-status.ok { color: var(--success-color); }
+        .h-status.fail { color: var(--error-color); }
+
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="header-info">
+            <div class="movie-title">Check-in Soát Vé</div>
+            <div class="movie-meta">
+                <select id="showtime-select" style="background: var(--bg-card); color: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 1.1rem; font-weight: 600;">
+                    <option value="">-- Chọn suất chiếu đang trực --</option>
+                    {% for st in active_showtimes %}
+                    <option value="{{ st.id }}">{{ st.movie.title }} - {{ st.start_time|date:"H:i" }} ({{ st.room.name }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="counter-box">
+            <div class="counter-label">Phiên làm việc</div>
+            <div class="counter-value"><span class="current" id="counter-current">0</span> <span class="total">lượt</span></div>
+        </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-content">
+        
+        <!-- SCANNER AREA -->
+        <div class="scanner-section">
+            <div class="camera-container">
+                <div class="camera-feed"></div>
+                <div class="scan-overlay">
+                    <div class="scan-line"></div>
+                </div>
+            </div>
+            
+            <div class="manual-input-box">
+                <i class="fas fa-keyboard"></i>
+                <input type="text" id="manual-input" placeholder="Quét QR hoặc nhập Booking ID..." 
+                       onkeypress="if(event.key === 'Enter') verifyTicket(this.value)">
+            </div>
+        </div>
+
+        <!-- RESULTS & HISTORY SIDEBAR -->
+        <div class="sidebar">
+            
+            <div class="result-area">
+                <!-- IDLE -->
+                <div id="res-idle" class="result-card active" style="background: transparent; border: 2px dashed var(--border-color);">
+                    <i class="fas fa-qrcode" style="font-size: 4rem; color: var(--border-color); margin-bottom: 20px;"></i>
+                    <h3 style="color: var(--text-muted); font-size: 1.4rem;">Sẵn sàng soát vé...</h3>
+                </div>
+
+                <!-- VALID -->
+                <div id="res-valid" class="result-card valid">
+                    <i class="fas fa-check-circle status-icon"></i>
+                    <div class="status-text">Vé Hợp Lệ</div>
+                    <div class="ticket-info">
+                        <div class="t-row"><span>Khách:</span> <strong id="val-name">...</strong></div>
+                        <div class="t-row"><span>Ghế:</span> <strong id="val-seats" style="color: var(--warning-color); font-size: 1.4rem;">...</strong></div>
+                    </div>
+                    <input type="hidden" id="pending-booking-id">
+                    <button class="btn-confirm" onclick="confirmCheckin()">XÁC NHẬN VÀO RẠP</button>
+                </div>
+
+                <!-- USED -->
+                <div id="res-used" class="result-card used">
+                    <i class="fas fa-times-circle status-icon"></i>
+                    <div class="status-text">Vé Đã Sử Dụng</div>
+                    <div class="warning-msg">Vé này đã được check-in vào lúc <span id="used-time" style="color: yellow;">...</span></div>
+                </div>
+
+                <!-- INVALID -->
+                <div id="res-invalid" class="result-card invalid">
+                    <i class="fas fa-exclamation-triangle status-icon"></i>
+                    <div class="status-text">Sai Suất Chiếu</div>
+                    <div class="warning-msg">Vé này thuộc phim: <strong id="inv-movie" style="color: yellow;">...</strong></div>
+                </div>
+
+                <!-- NOT FOUND -->
+                <div id="res-notfound" class="result-card invalid" style="background: rgba(255,255,255,0.05); border-color: var(--text-muted);">
+                    <i class="fas fa-search status-icon" style="color: var(--text-muted);"></i>
+                    <div class="status-text" style="color: var(--text-muted);">Không Tìm Thấy</div>
+                </div>
+            </div>
+
+            <!-- History Area -->
+            <div class="history-area">
+                <div class="history-title">Lịch Sử Soát Vé</div>
+                <div id="history-list">
+                    <!-- Items injected here -->
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        let checkinCount = 0;
+
+        function showResult(id) {
+            document.querySelectorAll('.result-card').forEach(c => c.classList.remove('active'));
+            document.getElementById('res-' + id).classList.add('active');
+        }
+
+        function verifyTicket(id) {
+            const showtimeId = document.getElementById('showtime-select').value;
+            if(!showtimeId) { alert("Vui lòng chọn suất chiếu trước!"); return; }
+            if(!id) return;
+
+            fetch(`/pos/api/verify-ticket/?booking_id=${id}&showtime_id=${showtimeId}`)
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('manual-input').value = '';
+                    if(data.status === 'valid') {
+                        document.getElementById('val-name').innerText = data.customer;
+                        document.getElementById('val-seats').innerText = data.seats;
+                        document.getElementById('pending-booking-id').value = data.booking_id;
+                        showResult('valid');
+                    } else if(data.status === 'used') {
+                        document.getElementById('used-time').innerText = data.time;
+                        showResult('used');
+                        addToHistory(id, 'Đã dùng', false);
+                    } else if(data.status === 'invalid_showtime') {
+                        document.getElementById('inv-movie').innerText = data.movie + " (" + data.time + ")";
+                        showResult('invalid');
+                        addToHistory(id, 'Sai suất', false);
+                    } else if(data.status === 'not_found') {
+                        showResult('notfound');
+                    }
+                });
+        }
+
+        function confirmCheckin() {
+            const bookingId = document.getElementById('pending-booking-id').value;
+            fetch('/pos/api/confirm-checkin/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                },
+                body: JSON.stringify({booking_id: bookingId})
+            })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === 'success') {
+                    checkinCount++;
+                    document.getElementById('counter-current').innerText = checkinCount;
+                    addToHistory(bookingId, 'Thành công', true);
+                    showResult('idle');
+                } else {
+                    alert(data.message);
+                }
+            });
+        }
+
+        function addToHistory(id, status, ok) {
+            const list = document.getElementById('history-list');
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('vi-VN');
+            
+            const item = document.createElement('div');
+            item.className = 'history-item' + (ok ? '' : ' error');
+            item.innerHTML = `
+                <div>
+                    <div class="h-time">${timeStr} <span class="h-status ${ok?'ok':'fail'}">• ${status}</span></div>
+                    <div class="h-details">ID: ${id}</div>
+                </div>
+            `;
+            list.insertBefore(item, list.firstChild);
+        }
+    </script>
+</body>
+</html>

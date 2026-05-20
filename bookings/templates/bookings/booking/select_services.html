@@ -1,0 +1,339 @@
+{% extends 'bookings/base.html' %}
+{% load static %}
+{% load vn_filters %}
+
+{% block content %}
+<style>
+    .booking-wrapper {
+        padding-top: 40px;
+        padding-bottom: 120px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .service-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 24px;
+        margin-top: 30px;
+    }
+
+    .service-card {
+        background: var(--bg-card);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-md);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        transition: all var(--t-normal) var(--ease);
+        position: relative;
+    }
+
+    .service-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-md), 0 0 20px rgba(229, 9, 20, 0.1);
+        border-color: var(--primary-soft);
+    }
+
+    .service-image-box {
+        height: 180px;
+        background: linear-gradient(135deg, #222 0%, #333 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        position: relative;
+    }
+
+    .service-info {
+        padding: 20px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .service-info h4 {
+        margin: 0 0 8px;
+        font-size: 1.15rem;
+        color: var(--text-primary);
+    }
+
+    .service-info p {
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+        margin: 0 0 16px;
+        line-height: 1.5;
+        flex-grow: 1;
+    }
+
+    .service-price {
+        color: var(--accent-gold);
+        font-weight: 800;
+        font-size: 1.25rem;
+        margin-bottom: 15px;
+    }
+
+    .qty-control {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: var(--glass-bg);
+        padding: 5px 15px;
+        border-radius: var(--radius-pill);
+        border: 1px solid var(--glass-border);
+        align-self: flex-start;
+    }
+
+    .btn-qty {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: none;
+        background: var(--bg-elevated);
+        color: var(--text-primary);
+        font-weight: bold;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.2s;
+    }
+
+    .btn-qty:hover {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-qty.disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+
+    .qty-val {
+        font-weight: 700;
+        font-size: 1.1rem;
+        min-width: 20px;
+        text-align: center;
+    }
+
+    /* Footer Bar — Glassmorphism override */
+    .booking-footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        background: rgba(var(--bg-header-rgb, 15, 15, 18), 0.88);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-top: 1px solid var(--glass-border);
+        padding: 18px 60px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 100;
+        box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .btn-pay {
+        background: var(--gradient-brand);
+        color: white;
+        border: none;
+        padding: 14px 40px;
+        font-size: 1.05rem;
+        font-weight: 800;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        transition: all var(--t-normal) var(--ease-bounce);
+        box-shadow: 0 4px 18px rgba(229,9,20,0.45);
+    }
+
+    .btn-pay:hover {
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .btn-back {
+        background: transparent;
+        border: 1px solid var(--glass-border);
+        color: var(--text-secondary);
+        padding: 12px 30px;
+        border-radius: var(--radius-pill);
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+    .btn-back:hover {
+        background: var(--glass-bg-hover);
+        color: var(--text-primary);
+    }
+
+    /* Category Tabs */
+    .category-nav {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-bottom: 40px;
+    }
+
+    .cat-pill {
+        padding: 10px 24px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-pill);
+        color: var(--text-secondary);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .cat-pill.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+        box-shadow: 0 4px 15px rgba(229,9,20,0.3);
+    }
+</style>
+
+<div class="booking-wrapper">
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h2 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 10px;">Bắp Nước & Combo</h2>
+        <p style="color: var(--text-secondary);">Thêm hương vị cho trải nghiệm điện ảnh của bạn</p>
+    </div>
+
+    <div class="category-nav">
+        <div class="cat-pill active" onclick="filterServices('all', this)">Tất cả</div>
+        <div class="cat-pill" onclick="filterServices('SET', this)">Set Combo</div>
+        <div class="cat-pill" onclick="filterServices('BAP', this)">Bắp rang</div>
+        <div class="cat-pill" onclick="filterServices('NUOC', this)">Nước uống</div>
+    </div>
+
+    <div class="service-grid">
+        {% for service in services %}
+        <div class="service-card" data-category="{{ service.category }}">
+            <div class="service-image-box">
+                {% if service.image %}
+                <img src="{{ service.image.url }}" style="width:100%; height:100%; object-fit:cover;">
+                {% else %}
+                {% if "Bắp" in service.name %}🍿{% elif "Nước" in service.name %}🥤{% else %}🍔{% endif %}
+                {% endif %}
+            </div>
+            <div class="service-info">
+                <h4>{{ service.name }}</h4>
+                <p>{{ service.description|default:"Combo tiết kiệm tại quầy." }}</p>
+                <div class="service-price">{{ service.price|vn_currency }}Đ</div>
+                
+                <div class="qty-control">
+                    <button type="button" class="btn-qty" onclick="changeQty('{{ service.id }}', -1)">-</button>
+                    <span id="qty-{{ service.id }}" class="qty-val">0</span>
+                    <button type="button" class="btn-qty" onclick="changeQty('{{ service.id }}', 1)">+</button>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="booking-footer">
+    <div style="display:flex; gap:15px; align-items:center;">
+        <button class="btn-back" onclick="history.back()"><i class="fas fa-arrow-left"></i> QUAY LẠI</button>
+        <div style="width:1px; height:40px; background:var(--glass-border);"></div>
+        <div class="booking-info-group">
+            <h4 style="margin:0; font-size:1rem;">Bước 2: Dịch vụ</h4>
+            <p style="margin:0; font-size:0.8rem; color:var(--text-muted);">Bắp nước & Combo</p>
+        </div>
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: 40px;">
+        <div style="text-align: right;">
+            <div style="font-size: 0.85rem; color: var(--text-muted);">Tổng cộng dịch vụ</div>
+            <div style="font-size: 1.6rem; font-weight: 800; color: var(--accent-gold);" id="svc-total">0Đ</div>
+        </div>
+        <button class="btn-pay" onclick="submitServices()">THANH TOÁN &nbsp; <i class="fas fa-arrow-right"></i></button>
+    </div>
+</div>
+
+{% csrf_token %}
+
+<script id="services-data" type="application/json">
+    [
+        {% for s in services %}
+        { "id": "{{ s.id }}", "price": {{ s.price|stringformat:"f" }} }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ]
+</script>
+
+<script>
+    const services = {};
+    const rawData = JSON.parse(document.getElementById('services-data').textContent);
+
+    function formatVND(amount) {
+        return amount.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    rawData.forEach(item => {
+        services[item.id] = { price: parseFloat(item.price), qty: 0 };
+    });
+
+    function changeQty(id, delta) {
+        if (!services[id]) return;
+        const newQty = services[id].qty + delta;
+        if (newQty < 0) return;
+
+        services[id].qty = newQty;
+        document.getElementById('qty-' + id).innerText = newQty;
+        updateTotal();
+    }
+
+    function updateTotal() {
+        let total = 0;
+        for (let key in services) {
+            total += services[key].qty * services[key].price;
+        }
+        document.getElementById('svc-total').innerText = formatVND(total) + "Đ";
+    }
+
+    function submitServices() {
+        const payload = {};
+        for (let key in services) {
+            if (services[key].qty > 0) {
+                payload[key] = services[key].qty;
+            }
+        }
+
+        fetch("{% url 'select_services' booking.id %}", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({ services: payload })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === "success") {
+                window.location.href = data.next_url;
+            } else {
+                alert("Lỗi: " + data.message);
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Có lỗi xảy ra khi xử lý yêu cầu.");
+        });
+    }
+
+    function filterServices(cat, btn) {
+        document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cards = document.querySelectorAll('.service-card');
+        cards.forEach(card => {
+            if (cat === 'all' || card.dataset.category === cat) {
+                card.style.display = 'flex';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+</script>
+{% endblock %}

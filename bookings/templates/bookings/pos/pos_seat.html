@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+{% load vn_filters %}
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS System - Chọn Ghế</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f0f13;
+            --bg-panel: #1a1a21;
+            --bg-card: #25252f;
+            --primary-blue: #2563eb;
+            --primary-blue-hover: #1d4ed8;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+            
+            /* Seat Colors */
+            --seat-available: transparent;
+            --seat-border: #4b5563;
+            --seat-selected: #10b981; /* Green */
+            --seat-sold: #374151;     /* Dark Gray */
+            --seat-locked: #eab308;   /* Yellow */
+            --seat-broken: #ef4444;   /* Red */
+            
+            --seat-vip-border: #f59e0b; /* Orange border for VIP */
+            --seat-couple-border: #ec4899; /* Pink border for Couple */
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* ===== TOP BAR INFO ===== */
+        .top-bar {
+            height: 70px;
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+            flex-shrink: 0;
+        }
+
+        .showtime-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .btn-back {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-back:hover { background: var(--bg-card); }
+
+        .movie-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .showtime-meta {
+            display: flex;
+            gap: 15px;
+            color: var(--text-muted);
+            align-items: center;
+        }
+        .showtime-meta span { display: flex; align-items: center; gap: 6px; }
+
+        .time-alert {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--seat-broken);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        /* ===== MAIN CONTAINER ===== */
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ===== SEAT MAP AREA ===== */
+        .seat-map-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* Screen Element */
+        .screen-container {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 60px;
+            text-align: center;
+            position: relative;
+        }
+
+        .screen {
+            height: 60px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.1), transparent);
+            border-top: 4px solid var(--primary-blue);
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            position: relative;
+            box-shadow: 0 20px 50px -10px rgba(37, 99, 235, 0.3);
+        }
+
+        .screen-text {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--text-muted);
+            font-weight: 600;
+            letter-spacing: 4px;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px 35px;
+            border-radius: 50px; /* Bo tròn hoàn toàn như web */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            border: 2px solid var(--seat-border);
+        }
+
+        /* Grid */
+        .seat-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 50px;
+            width: 100%;
+        }
+
+        .seat-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            gap: 0;
+        }
+
+        .seat-block {
+            display: flex;
+            justify-content: space-evenly;
+            align-items: center;
+            min-width: 250px; /* Thẳng hàng với giao diện user */
+            gap: 6px;
+        }
+
+        .aisle-gap {
+            width: 60px; /* Lối đi giữa đồng nhất */
+            flex-shrink: 0;
+        }
+
+        .row-label {
+            width: 40px;
+            text-align: center;
+            font-weight: 800;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        /* Individual Seat */
+        .seat {
+            width: 36px;
+            height: 36px;
+            background-color: var(--seat-available);
+            border: 2px solid var(--seat-border);
+            border-radius: 6px 6px 4px 4px; /* Curved top like a chair */
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            font-size: 0.75rem;
+            color: transparent; /* hide number until hover/selected */
+        }
+
+        .seat:hover:not(.sold):not(.locked):not(.broken) {
+            transform: scale(1.1);
+            border-color: white;
+        }
+
+        /* Types */
+        .seat.vip { border: 2px solid var(--seat-vip-border) !important; background: rgba(245, 158, 11, 0.05); }
+        .seat.couple { width: 46px; border: 2px solid var(--seat-couple-border) !important; background: rgba(236, 72, 153, 0.05); }
+
+        /* Statuses */
+        .seat.selected {
+            background-color: var(--seat-selected) !important;
+            border-color: var(--seat-selected) !important;
+            color: white !important;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.4);
+        }
+
+        .seat.sold {
+            background-color: var(--seat-sold);
+            border-color: var(--seat-sold);
+            cursor: not-allowed;
+            color: #6b7280;
+        }
+
+        .seat.locked {
+            background-color: var(--seat-locked);
+            border-color: var(--seat-locked);
+            cursor: not-allowed;
+            color: #000;
+        }
+
+        .seat.broken {
+            background-color: var(--seat-broken);
+            border-color: var(--seat-broken);
+            cursor: not-allowed;
+            color: white;
+        }
+
+        .seat .fas { font-size: 0.85rem; }
+
+        /* Tooltip */
+        .seat .tooltip {
+            visibility: hidden;
+            background-color: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            text-align: center;
+            padding: 8px 12px;
+            border-radius: 6px;
+            position: absolute;
+            z-index: 10;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            font-size: 0.85rem;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            border: 1px solid var(--border-color);
+        }
+
+        .seat .tooltip::after {
+            content: "";
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            border-color: rgba(0, 0, 0, 0.9) transparent transparent transparent;
+        }
+
+        .seat:hover .tooltip {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* ===== SIDEBAR (CART) ===== */
+        .sidebar {
+            width: 340px;
+            background-color: var(--bg-panel);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 700;
+            font-size: 1.2rem;
+        }
+
+        .selected-list {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .selected-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .item-info .seat-id {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: var(--seat-selected);
+            margin-bottom: 4px;
+        }
+
+        .item-info .seat-type {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .item-price {
+            font-weight: 600;
+        }
+
+        .btn-remove {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 5px;
+        }
+        .btn-remove:hover { color: var(--danger-red); }
+
+        .cart-summary {
+            padding: 20px;
+            background: var(--bg-dark);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            color: var(--text-muted);
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: white;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px dashed var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .btn-continue {
+            width: 100%;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-continue:hover {
+            background: var(--primary-blue-hover);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <div class="showtime-info">
+            <button class="btn-back" data-url="{% url 'pos_home' %}" onclick="window.location.href=this.dataset.url"><i class="fas fa-arrow-left"></i> Trở lại</button>
+            <div class="movie-title">{{ showtime.movie.title }}</div>
+            <div class="showtime-meta">
+                <span><i class="far fa-clock"></i> {{ showtime.start_time|date:"d/m/Y, H:i" }}</span>
+                <span><i class="fas fa-door-open"></i> {{ showtime.room.name }} ({{ showtime.format_type }})</span>
+            </div>
+        </div>
+        <div class="time-alert" style="display: none;">
+            <i class="fas fa-exclamation-triangle"></i> Còn 15 phút nữa chiếu
+        </div>
+    </div>
+
+    <div class="main-container">
+        
+        <!-- SEAT MAP AREA -->
+        <div class="seat-map-area">
+            
+            <div class="screen-container">
+                <div class="screen"></div>
+                <div class="screen-text">MÀN HÌNH</div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-box" style="background: rgba(255,255,255,0.1); border-color: var(--seat-border);"></div> Trống
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="border: 2px solid var(--seat-vip-border);"></div> VIP
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="width: 35px; border: 2px solid var(--seat-couple-border);"></div> Ghế đôi
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: var(--seat-selected); border-color: var(--seat-selected);"></div> Đang chọn
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: var(--seat-sold); border-color: var(--seat-sold);"></div> Đã bán
+                </div>
+                <div class="legend-item">
+                    <div class="legend-box" style="background: var(--seat-broken); border-color: var(--seat-broken); display: flex; align-items:center; justify-content:center; font-size:10px; color:#fff;"><i class="fas fa-times"></i></div> Hỏng
+                </div>
+            </div>
+
+            <!-- Generate grid structurally similar to cinema -->
+            <div class="seat-grid">
+                {% for row_data in seat_grid %}
+                <div class="seat-row" {% if row_data.seats.0.type == 'COUPLE' %}style="margin-top: 15px;"{% endif %}>
+                    <div class="row-label">{{ row_data.label }}</div>
+                    
+                    <div class="seat-block">
+                        {% for seat in row_data.seats %}
+                            <div class="seat {% if seat.type == 'VIP' %}vip{% elif seat.type == 'COUPLE' %}couple{% endif %} {% if seat.is_booked %}sold{% elif seat.is_broken %}broken{% endif %}" 
+                                 data-id="{{ seat.unique_id }}" 
+                                 data-type="{{ seat.type }}" 
+                                 data-price="{{ seat.price|stringformat:'f' }}">
+                                <span class="seat-label" style="{% if not seat.is_broken %}display: none;{% endif %}">
+                                    {% if seat.is_broken %}<i class="fas fa-times"></i>{% else %}{{ seat.unique_id }}{% endif %}
+                                </span>
+                                <div class="tooltip">{{ seat.unique_id }}<br>{{ seat.type }} - {{ seat.price|vn_currency }}đ</div>
+                            </div>
+                            
+                            {% if row_data.label != 'J' and forloop.counter == 4 %}
+                                </div><div class="aisle-gap"></div><div class="seat-block">
+                            {% elif row_data.label == 'J' %}
+                                {% if row_data.seats|length == 10 and forloop.counter == 5 %}
+                                    </div><div class="aisle-gap"></div><div class="seat-block">
+                                {% elif row_data.seats|length == 12 and forloop.counter == 6 %}
+                                    </div><div class="aisle-gap"></div><div class="seat-block">
+                                {% endif %}
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="row-label">{{ row_data.label }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- SIDEBAR (CART) -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                Ghế Đang Chọn (<span id="seat-count">0</span>)
+            </div>
+            
+            <div class="selected-list" id="selected-seats-list">
+                <!-- Items will be injected here via JS -->
+            </div>
+
+            <div class="cart-summary">
+                <div class="summary-row">
+                    <span>Số lượng ghế:</span>
+                    <span id="summary-count" style="color: white; font-weight: 600;">0</span>
+                </div>
+                <div class="summary-total">
+                    <span>TỔNG CỘNG:</span>
+                    <span id="summary-total">0đ</span>
+                </div>
+                <!-- Cần có form để post ghế -->
+                <form method="POST" action="{% url 'pos_customer_combo' showtime.id %}" id="checkout-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="selected_seats" id="selected-seats-input">
+                    <button type="submit" class="btn-continue" id="btn-continue" disabled style="opacity: 0.5;">
+                        TIẾP TỤC <i class="fas fa-arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+    </div>
+
+    <script>
+        // JS Logic for selecting seats
+        const selectedSeats = new Map();
+
+        document.querySelectorAll('.seat:not(.sold):not(.locked):not(.broken)').forEach(seat => {
+            seat.addEventListener('click', function() {
+                const id = this.getAttribute('data-id');
+                const type = this.getAttribute('data-type');
+                const price = parseInt(this.getAttribute('data-price'));
+                const label = this.querySelector('.seat-label');
+
+                if (this.classList.contains('selected')) {
+                    this.classList.remove('selected');
+                    selectedSeats.delete(id);
+                    if (label) label.style.display = 'none';
+                } else {
+                    this.classList.add('selected');
+                    selectedSeats.set(id, {id, type, price});
+                    if (label) label.style.display = 'block';
+                }
+                updateCart();
+            });
+        });
+
+        function updateCart() {
+            const listEl = document.getElementById('selected-seats-list');
+            const countEl = document.getElementById('seat-count');
+            const sumCountEl = document.getElementById('summary-count');
+            const totalEl = document.getElementById('summary-total');
+            const inputEl = document.getElementById('selected-seats-input');
+            const btn = document.getElementById('btn-continue');
+
+            listEl.innerHTML = '';
+            let total = 0;
+            let ids = [];
+
+            selectedSeats.forEach((seat, id) => {
+                total += seat.price;
+                ids.push(id);
+                listEl.innerHTML += `
+                <div class="selected-item">
+                    <div class="item-info">
+                        <div class="seat-id">${id}</div>
+                        <div class="seat-type">Ghế ${seat.type}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="item-price">${seat.price.toLocaleString()}đ</div>
+                    </div>
+                </div>`;
+            });
+
+            const count = selectedSeats.size;
+            countEl.innerText = count;
+            sumCountEl.innerText = count;
+            totalEl.innerText = total.toLocaleString('vi-VN') + 'đ';
+            inputEl.value = ids.join(',');
+
+            if (count > 0) {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            } else {
+                btn.disabled = true;
+                btn.style.opacity = '0.5';
+            }
+        }
+    </script>

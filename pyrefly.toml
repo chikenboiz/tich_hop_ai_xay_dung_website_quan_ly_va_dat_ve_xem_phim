@@ -1,0 +1,21 @@
+# Pyrefly configuration for Django CinemaPro project
+# See: https://pyrefly.org/en/stable/configuration/
+
+[pyrefly]
+# Point to the virtual environment Python interpreter
+python_interpreter = "venv/Scripts/python.exe"
+
+# Add project root and venv site-packages to search path
+# so pyrefly can resolve Django app modules like 'bookings.models'
+search_path = [
+    ".",
+    "venv/Lib/site-packages",
+]
+
+# Ignore third-party packages that pyrefly can't resolve stubs for
+ignore_missing_imports = true
+
+# Suppress errors from virtual in-memory files (chatbot inline snippets)
+[[pyrefly.per_file_ignores]]
+path = "__pyrefly_virtual__/**"
+codes = ["*"]

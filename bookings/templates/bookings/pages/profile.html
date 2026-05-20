@@ -1,0 +1,138 @@
+{% extends 'bookings/base.html' %}
+{% load static %}
+
+{% block title %}Hồ sơ của tôi - CinemaPro{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 120px; margin-bottom: 80px; max-width: 900px;">
+    
+    <div class="profile-header" style="display: flex; align-items: center; gap: 30px; margin-bottom: 40px; background: var(--glass-bg); padding: 40px; border-radius: 24px; border: 1px solid var(--glass-border); backdrop-filter: blur(12px);">
+        <div class="profile-avatar" style="width: 120px; height: 120px; border-radius: 50%; background: var(--gradient-brand); display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 800; color: white; box-shadow: var(--shadow-glow);">
+            {{ user.username|slice:":1"|upper }}
+        </div>
+        <div class="profile-title-area">
+            <h1 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 5px;">{{ user.username }}</h1>
+            <p style="color: var(--text-muted); font-size: 1.1rem;">Thành viên từ: {{ user.date_joined|date:"d/m/Y" }}</p>
+            
+            {% if is_loyal %}
+            <div class="badge-loyal" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 215, 0, 0.15); color: #ffd700; padding: 6px 16px; border-radius: 20px; font-weight: 700; font-size: 0.9rem; margin-top: 15px; border: 1px solid rgba(255, 215, 0, 0.3);">
+                <i class="fas fa-crown"></i> KHÁCH HÀNG THÂN THIẾT
+            </div>
+            {% else %}
+            <div class="badge-standard" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.05); color: var(--text-muted); padding: 6px 16px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; margin-top: 15px; border: 1px solid var(--glass-border);">
+                <i class="fas fa-user"></i> Thành viên chuẩn
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px;">
+        <!-- Thông tin chi tiết -->
+        <div class="section-card" style="background: var(--glass-bg); padding: 30px; border-radius: 20px; border: 1px solid var(--glass-border);">
+            <h3 style="margin-bottom: 25px; font-weight: 700; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;">Thông tin cá nhân</h3>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.9rem;">Email</label>
+                    <input type="text" value="{{ user.email }}" disabled style="width: 100%; padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); color: var(--text-muted);">
+                </div>
+                
+                <div style="margin-bottom: 25px;">
+                    <label style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.9rem;">Số điện thoại</label>
+                    <input type="text" name="phone" value="{{ profile.phone_number|default:'' }}" placeholder="Cập nhật số điện thoại..." style="width: 100%; padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: white; outline: none; transition: border-color 0.3s;">
+                </div>
+                
+                <button type="submit" style="background: var(--gradient-brand); color: white; border: none; padding: 12px 30px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: transform 0.2s;">
+                    Lưu thay đổi
+                </button>
+            </form>
+        </div>
+
+        <!-- Thống kê & Hạng -->
+        <div style="display: flex; flex-direction: column; gap: 30px;">
+            <div class="stat-card" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(229, 9, 20, 0.1)); padding: 25px; border-radius: 20px; border: 1px solid var(--glass-border); text-align: center;">
+                <p style="color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem; margin-bottom: 10px;">Điểm tích lũy</p>
+                <h2 style="font-size: 3rem; font-weight: 900; color: #ffd700;">{{ profile.points }}</h2>
+                <p style="font-size: 0.9rem; margin-top: 10px;">Dùng điểm để đổi quà hoặc giảm giá vé!</p>
+            </div>
+
+            <div class="stat-card" style="background: var(--glass-bg); padding: 25px; border-radius: 20px; border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <p style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 5px;">Số vé đã đặt</p>
+                    <h3 style="font-size: 1.8rem; font-weight: 800;">{{ bookings_count }}</h3>
+                </div>
+                <i class="fas fa-ticket-alt" style="font-size: 2.5rem; opacity: 0.2;"></i>
+            </div>
+
+            <div class="stat-card" style="background: var(--glass-bg); padding: 25px; border-radius: 20px; border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between;">
+                <div>
+                    <p style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 5px;">Hạng thành viên</p>
+                    <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">{{ profile.membership_tier }}</h3>
+                </div>
+                <i class="fas fa-award" style="font-size: 2.5rem; opacity: 0.2;"></i>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Phim yêu thích -->
+    <div class="favorites-section" style="margin-top: 40px; background: var(--glass-bg); padding: 30px; border-radius: 20px; border: 1px solid var(--glass-border);">
+        <h3 style="margin-bottom: 25px; font-weight: 700; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-heart" style="color: #e50914;"></i> Phim Yêu Thích
+        </h3>
+        
+        {% if favorite_movies %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px;">
+            {% for movie in favorite_movies %}
+            <a href="{% url 'movie_detail' movie.id %}" class="fav-movie-card" style="display: block; text-decoration: none; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.05); transition: 0.3s;">
+                <div style="position: relative; aspect-ratio: 2/3;">
+                    {% if movie.poster %}
+                    <img src="{{ movie.poster.url }}" alt="{{ movie.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                    <div style="width: 100%; height: 100%; background: #333; display: flex; align-items: center; justify-content: center; color: #888;">No Poster</div>
+                    {% endif %}
+                </div>
+                <div style="padding: 10px;">
+                    <h4 style="font-size: 0.9rem; font-weight: 700; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">{{ movie.title }}</h4>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 30px; color: var(--text-muted);">
+            <i class="far fa-heart" style="font-size: 3rem; opacity: 0.2; margin-bottom: 15px; display: block;"></i>
+            <p>Bạn chưa thêm phim nào vào danh sách yêu thích.</p>
+            <a href="{% url 'home' %}" style="display: inline-block; margin-top: 15px; color: var(--primary); text-decoration: none; font-weight: 600;">Khám phá phim ngay <i class="fas fa-arrow-right"></i></a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Nút xem lịch sử -->
+    <div style="margin-top: 40px; text-align: center;">
+        <a href="{% url 'my_bookings' %}" style="display: inline-flex; align-items: center; gap: 10px; color: var(--text-muted); text-decoration: none; font-weight: 600; padding: 10px 20px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); transition: 0.3s;">
+            <i class="fas fa-history"></i> Xem lịch sử đặt vé chi tiết
+        </a>
+    </div>
+
+</div>
+
+<style>
+    input:focus {
+        border-color: var(--primary) !important;
+        background: rgba(255,255,255,0.1) !important;
+    }
+    .badge-loyal {
+        animation: pulse-gold 2s infinite;
+    }
+    @keyframes pulse-gold {
+        0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+    }
+    .fav-movie-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        border: 1px solid rgba(255,255,255,0.2);
+    }
+</style>
+{% endblock %}

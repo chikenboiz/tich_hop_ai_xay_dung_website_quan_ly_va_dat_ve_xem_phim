@@ -1,0 +1,261 @@
+{% extends 'bookings/manager/manager_base.html' %}
+{% load static %}
+
+{% block page_title %}Duyệt Hoàn Vé{% endblock %}
+
+{% block content %}
+<div class="refunds-layout">
+    <!-- Left Panel: List -->
+    <div class="glass-panel list-panel">
+        <div class="tabs">
+            <button class="tab-btn active">Chờ duyệt ({{ pending_count|default:"3" }})</button>
+            <button class="tab-btn">Đã duyệt</button>
+            <button class="tab-btn">Từ chối</button>
+        </div>
+        
+        <div class="request-list">
+            <!-- MOCK DATA -->
+            <div class="request-card active">
+                <div class="req-avatar">NV</div>
+                <div class="req-info">
+                    <h4>Nguyễn Văn A (Nhân viên)</h4>
+                    <p>Booking ID: #BK10293</p>
+                    <span class="req-time">10 phút trước</span>
+                </div>
+                <div class="req-amount">240.000 đ</div>
+            </div>
+            
+            <div class="request-card">
+                <div class="req-avatar">KH</div>
+                <div class="req-info">
+                    <h4>Trần Thị B (Khách Online)</h4>
+                    <p>Booking ID: #BK10290</p>
+                    <span class="req-time">1 giờ trước</span>
+                </div>
+                <div class="req-amount">120.000 đ</div>
+            </div>
+            
+            <div class="request-card">
+                <div class="req-avatar">NV</div>
+                <div class="req-info">
+                    <h4>Lê Văn C (Nhân viên)</h4>
+                    <p>Booking ID: #BK10285</p>
+                    <span class="req-time">2 giờ trước</span>
+                </div>
+                <div class="req-amount">350.000 đ</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel: Details -->
+    <div class="glass-panel detail-panel">
+        <div class="detail-header">
+            <h3>Chi tiết yêu cầu hoàn vé</h3>
+            <span class="badge badge-warning">Đang chờ</span>
+        </div>
+        
+        <div class="detail-content">
+            <div class="info-group">
+                <label>Người yêu cầu:</label>
+                <p>Nguyễn Văn A (Nhân viên Quầy 1)</p>
+            </div>
+            
+            <div class="info-group">
+                <label>Mã Booking:</label>
+                <p class="highlight">#BK10293</p>
+            </div>
+            
+            <div class="ticket-details box-dark">
+                <h4>Thông tin vé</h4>
+                <ul>
+                    <li><strong>Phim:</strong> Dune: Hành Tinh Cát 2 (IMAX)</li>
+                    <li><strong>Suất chiếu:</strong> 14:00 - 15/05/2026 - Phòng 1</li>
+                    <li><strong>Ghế:</strong> G8, G9</li>
+                    <li><strong>Combo:</strong> 1x Popcorn Phô mai, 2x Coke lớn</li>
+                    <li><strong>Tổng tiền:</strong> <span class="highlight">240.000 đ</span></li>
+                    <li><strong>Thanh toán:</strong> MoMo (Đã thanh toán)</li>
+                </ul>
+            </div>
+            
+            <div class="reason-box box-dark">
+                <h4>Lý do hoàn vé:</h4>
+                <p>"Khách hàng bận việc đột xuất, yêu cầu hoàn vé theo quy định (trước 2 tiếng)."</p>
+            </div>
+        </div>
+        
+        <div class="detail-actions">
+            <button class="btn btn-danger btn-lg"><i class="fas fa-times"></i> TỪ CHỐI</button>
+            <button class="btn btn-success btn-lg"><i class="fas fa-check"></i> DUYỆT HOÀN TIỀN</button>
+        </div>
+    </div>
+</div>
+
+<style>
+    .refunds-layout {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 30px;
+        height: calc(100vh - 130px);
+    }
+    
+    .list-panel {
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        overflow: hidden;
+    }
+    
+    .tabs {
+        display: flex;
+        border-bottom: 1px solid var(--border-color);
+    }
+    .tab-btn {
+        flex: 1;
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        padding: 15px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+    .tab-btn.active {
+        color: var(--primary);
+        border-bottom: 2px solid var(--primary);
+        background: rgba(229, 9, 20, 0.05);
+    }
+    
+    .request-list {
+        flex-grow: 1;
+        overflow-y: auto;
+    }
+    .request-card {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 20px;
+        border-bottom: 1px solid rgba(255,255,255,0.02);
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .request-card:hover {
+        background: rgba(255,255,255,0.02);
+    }
+    .request-card.active {
+        background: rgba(229, 9, 20, 0.1);
+        border-left: 4px solid var(--primary);
+    }
+    
+    .req-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: #374151;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+    .req-info {
+        flex-grow: 1;
+    }
+    .req-info h4 {
+        margin: 0 0 5px 0;
+        font-size: 0.95rem;
+    }
+    .req-info p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+    .req-time {
+        font-size: 0.75rem;
+        color: #6b7280;
+    }
+    .req-amount {
+        font-weight: 700;
+        color: var(--success);
+    }
+
+    .detail-panel {
+        display: flex;
+        flex-direction: column;
+    }
+    .detail-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border-color);
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+    }
+    .detail-header h3 {
+        margin: 0;
+    }
+    
+    .detail-content {
+        flex-grow: 1;
+        overflow-y: auto;
+    }
+    .info-group {
+        margin-bottom: 20px;
+    }
+    .info-group label {
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        display: block;
+        margin-bottom: 5px;
+    }
+    .info-group p {
+        margin: 0;
+        font-size: 1.1rem;
+        font-weight: 500;
+    }
+    
+    .box-dark {
+        background: rgba(0,0,0,0.3);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+    }
+    .box-dark h4 {
+        margin-top: 0;
+        margin-bottom: 15px;
+        color: var(--text-muted);
+    }
+    .ticket-details ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .ticket-details li {
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+    }
+    .highlight {
+        color: var(--primary);
+        font-weight: bold;
+    }
+    .reason-box p {
+        font-style: italic;
+        color: #e5e7eb;
+        line-height: 1.6;
+    }
+    
+    .detail-actions {
+        display: flex;
+        gap: 20px;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+    .btn-lg {
+        flex: 1;
+        padding: 15px;
+        font-size: 1.1rem;
+        letter-spacing: 1px;
+    }
+</style>
+{% endblock %}

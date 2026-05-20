@@ -1,0 +1,216 @@
+{% extends 'bookings/manager/manager_base.html' %}
+{% load static %}
+
+{% block page_title %}Quản Lý Nhân Viên & Lịch Ca{% endblock %}
+
+{% block content %}
+<div class="staff-container">
+    <div class="glass-panel" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+        <div class="tabs">
+            <button class="tab-btn">Danh Sách Nhân Viên</button>
+            <button class="tab-btn active">Lịch Ca Tuần (10/05 - 16/05)</button>
+        </div>
+        <div>
+            <button class="btn btn-outline" style="margin-right: 10px;"><i class="fas fa-chevron-left"></i> Tuần trước</button>
+            <button class="btn btn-outline">Tuần sau <i class="fas fa-chevron-right"></i></button>
+        </div>
+    </div>
+
+    <!-- Calendar Grid -->
+    <div class="glass-panel calendar-wrapper">
+        <table class="calendar-table">
+            <thead>
+                <tr>
+                    <th class="shift-col">Ca / Ngày</th>
+                    <th>T2<br><small>10/05</small></th>
+                    <th>T3<br><small>11/05</small></th>
+                    <th>T4<br><small>12/05</small></th>
+                    <th>T5<br><small>13/05</small></th>
+                    <th>T6<br><small>14/05</small></th>
+                    <th class="weekend">T7<br><small>15/05</small></th>
+                    <th class="weekend">CN<br><small>16/05</small></th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- Ca Sáng -->
+                <tr>
+                    <td class="shift-name">Sáng<br><small>07:00 - 12:00</small></td>
+                    <td class="dropzone">
+                        <div class="staff-block" draggable="true">
+                            <div class="avatar">A</div>
+                            <span>Nguyễn A</span>
+                        </div>
+                        <div class="staff-block" draggable="true">
+                            <div class="avatar">B</div>
+                            <span>Trần B</span>
+                        </div>
+                    </td>
+                    <td class="dropzone">
+                        <div class="staff-block" draggable="true"><div class="avatar">C</div><span>Lê C</span></div>
+                    </td>
+                    <td class="dropzone"></td>
+                    <td class="dropzone">
+                        <div class="staff-block" draggable="true"><div class="avatar">A</div><span>Nguyễn A</span></div>
+                    </td>
+                    <td class="dropzone"></td>
+                    <td class="dropzone weekend-cell">
+                        <div class="staff-block overtime" draggable="true">
+                            <div class="avatar">B</div><span>Trần B</span>
+                            <i class="fas fa-exclamation-circle text-warning tooltip" title="Tăng ca cuối tuần"></i>
+                        </div>
+                    </td>
+                    <td class="dropzone weekend-cell"></td>
+                </tr>
+
+                <!-- Ca Trưa -->
+                <tr>
+                    <td class="shift-name">Trưa<br><small>12:00 - 18:00</small></td>
+                    <td class="dropzone"></td>
+                    <td class="dropzone">
+                        <div class="staff-block" draggable="true"><div class="avatar">D</div><span>Phạm D</span></div>
+                    </td>
+                    <td class="dropzone">
+                        <div class="staff-block" draggable="true"><div class="avatar">E</div><span>Hoàng E</span></div>
+                    </td>
+                    <td class="dropzone"></td>
+                    <td class="dropzone"></td>
+                    <td class="dropzone weekend-cell"></td>
+                    <td class="dropzone weekend-cell"></td>
+                </tr>
+
+                <!-- Ca Tối -->
+                <tr>
+                    <td class="shift-name">Tối<br><small>18:00 - 24:00</small></td>
+                    <td class="dropzone">
+                        <div class="staff-block" draggable="true"><div class="avatar">F</div><span>Ngô F</span></div>
+                    </td>
+                    <td class="dropzone"></td>
+                    <td class="dropzone"></td>
+                    <td class="dropzone"></td>
+                    <td class="dropzone">
+                        <div class="staff-block night-shift" draggable="true">
+                            <div class="avatar">A</div><span>Nguyễn A</span>
+                            <i class="fas fa-moon text-info tooltip" title="Làm xuyên ca"></i>
+                        </div>
+                    </td>
+                    <td class="dropzone weekend-cell"></td>
+                    <td class="dropzone weekend-cell"></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<style>
+    .tabs {
+        display: flex;
+    }
+    .tab-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        padding: 10px 20px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+        border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+        color: var(--primary);
+        border-bottom: 2px solid var(--primary);
+    }
+
+    .calendar-wrapper {
+        overflow-x: auto;
+        padding: 0;
+    }
+    .calendar-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+    }
+    .calendar-table th, .calendar-table td {
+        border: 1px solid var(--border-color);
+        padding: 15px;
+        text-align: center;
+        vertical-align: top;
+    }
+    .calendar-table th {
+        background: rgba(0,0,0,0.2);
+        color: var(--text-main);
+        font-weight: 600;
+    }
+    .calendar-table th small {
+        color: var(--text-muted);
+        font-weight: 400;
+    }
+    .shift-col {
+        width: 120px;
+        background: rgba(0,0,0,0.2);
+    }
+    .shift-name {
+        font-weight: 600;
+        background: rgba(0,0,0,0.1);
+    }
+    .shift-name small {
+        color: var(--text-muted);
+        font-weight: 400;
+    }
+    .weekend, .weekend-cell {
+        background: rgba(229, 9, 20, 0.05);
+    }
+    
+    .dropzone {
+        min-height: 80px;
+        transition: background 0.2s;
+    }
+    .dropzone:hover {
+        background: rgba(255,255,255,0.02);
+    }
+
+    .staff-block {
+        background: rgba(37, 99, 235, 0.15);
+        border: 1px solid rgba(37, 99, 235, 0.3);
+        border-radius: 6px;
+        padding: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        cursor: grab;
+        font-size: 0.85rem;
+        transition: transform 0.2s;
+    }
+    .staff-block:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .staff-block:active {
+        cursor: grabbing;
+    }
+    .staff-block.overtime {
+        background: rgba(245, 158, 11, 0.15);
+        border-color: rgba(245, 158, 11, 0.3);
+    }
+    .staff-block.night-shift {
+        background: rgba(139, 92, 246, 0.15);
+        border-color: rgba(139, 92, 246, 0.3);
+    }
+    
+    .avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.7rem;
+    }
+    
+    .text-warning { color: var(--warning); }
+    .text-info { color: #8b5cf6; } /* Purple for night */
+</style>
+{% endblock %}

@@ -1,0 +1,323 @@
+{% load static %}
+{% load vn_filters %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>POS System - Thanh Toán</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f0f13;
+            --bg-panel: #1a1a21;
+            --bg-card: #25252f;
+            --primary-blue: #2563eb;
+            --primary-blue-hover: #1d4ed8;
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --border-color: #374151;
+            --accent-orange: #f59e0b;
+            --danger-red: #ef4444;
+            --success-green: #10b981;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; font-size: 15px; }
+        body { background-color: var(--bg-dark); color: var(--text-main); height: 100vh; display: flex; overflow: hidden; }
+
+        /* ===== LEFT: ORDER SUMMARY ===== */
+        .summary-panel {
+            width: 400px; background-color: var(--bg-panel); border-right: 1px solid var(--border-color); display: flex; flex-direction: column; flex-shrink: 0;
+        }
+        .panel-header { padding: 25px 30px; border-bottom: 1px solid var(--border-color); font-weight: 700; font-size: 1.3rem; }
+        .order-details { flex: 1; overflow-y: auto; padding: 30px; }
+        
+        .order-section { margin-bottom: 30px; }
+        .order-section h4 { color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem; margin-bottom: 15px; }
+        
+        .item-row { display: flex; justify-content: space-between; margin-bottom: 12px; }
+        .item-name { font-weight: 600; color: white; margin-bottom: 4px; }
+        .item-sub { font-size: 0.85rem; color: var(--text-muted); }
+        .item-price { font-weight: 600; }
+
+        .discount-box { background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+        .discount-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .discount-row:last-child { margin-bottom: 0; }
+        .btn-apply { background: transparent; border: 1px solid var(--primary-blue); color: var(--primary-blue); padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: 0.2s; }
+        .btn-apply:hover { background: rgba(37, 99, 235, 0.1); }
+
+        .total-box { padding: 30px; background: var(--bg-dark); border-top: 1px solid var(--border-color); }
+        .total-row { display: flex; justify-content: space-between; align-items: flex-end; }
+        .total-label { font-size: 1.2rem; color: var(--text-muted); }
+        .total-amount { font-size: 2.2rem; font-weight: 800; color: var(--accent-orange); }
+
+        /* ===== RIGHT: PAYMENT METHOD ===== */
+        .payment-panel { flex: 1; display: flex; flex-direction: column; background: var(--bg-dark); }
+        .payment-methods { display: flex; gap: 20px; padding: 40px; border-bottom: 1px solid var(--border-color); }
+        
+        .method-btn { flex: 1; background: var(--bg-panel); border: 2px solid var(--border-color); border-radius: 16px; padding: 30px 20px; text-align: center; cursor: pointer; transition: 0.2s; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+        .method-btn i { font-size: 2.5rem; color: var(--text-muted); transition: 0.2s; }
+        .method-btn span { font-size: 1.1rem; font-weight: 600; color: var(--text-muted); transition: 0.2s; }
+        
+        .method-btn:hover { border-color: rgba(37, 99, 235, 0.5); }
+        .method-btn.active { border-color: var(--primary-blue); background: rgba(37, 99, 235, 0.05); }
+        .method-btn.active i, .method-btn.active span { color: var(--primary-blue); }
+
+        .payment-content { flex: 1; padding: 40px; position: relative; overflow-y: auto; }
+        .pay-tab { display: none; height: 100%; flex-direction: column; }
+        .pay-tab.active { display: flex; }
+
+        /* Tiền mặt */
+        .cash-input-group { margin-bottom: 30px; }
+        .cash-input-group label { display: block; font-size: 1.2rem; color: var(--text-muted); margin-bottom: 15px; }
+        .cash-input { width: 100%; max-width: 500px; background: var(--bg-panel); border: 2px solid var(--border-color); border-radius: 12px; padding: 25px; font-size: 2rem; color: white; outline: none; font-weight: 700; }
+        .cash-input:focus { border-color: var(--primary-blue); }
+        .change-box { display: flex; justify-content: space-between; max-width: 500px; padding: 25px; background: rgba(16, 185, 129, 0.1); border: 2px dashed var(--success-green); border-radius: 12px; margin-top: 30px; }
+        .change-box span { font-size: 1.4rem; color: var(--success-green); font-weight: 600; }
+
+        /* Chuyển khoản */
+        .qr-container { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+        .qr-code { width: 250px; height: 250px; background: white; border-radius: 16px; padding: 15px; margin-bottom: 30px; }
+        .qr-info { text-align: center; font-size: 1.2rem; line-height: 1.6; }
+        .spinner { border: 4px solid rgba(255,255,255,0.1); width: 40px; height: 40px; border-radius: 50%; border-left-color: var(--primary-blue); animation: spin 1s linear infinite; margin: 20px auto; }
+
+        /* Quẹt thẻ */
+        .card-reader { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+        .pos-icon { font-size: 8rem; color: var(--text-muted); margin-bottom: 30px; animation: bounce 2s infinite; }
+
+        /* Bottom Action */
+        .bottom-action { margin-top: auto; padding-top: 30px; border-top: 1px solid var(--border-color); }
+        .btn-pay { width: 100%; max-width: 500px; background: var(--success-green); color: white; border: none; padding: 25px; border-radius: 12px; font-size: 1.5rem; font-weight: 700; cursor: pointer; transition: 0.2s; }
+        .btn-pay:hover { background: #059669; }
+
+        /* ===== SUCCESS SCREEN ===== */
+        .success-overlay { position: fixed; inset: 0; background: var(--bg-dark); z-index: 100; display: none; flex-direction: column; align-items: center; justify-content: center; animation: fadeIn 0.3s; }
+        .success-overlay.active { display: flex; }
+        .success-icon { font-size: 6rem; color: var(--success-green); margin-bottom: 20px; }
+        .success-title { font-size: 2.5rem; font-weight: 800; color: white; margin-bottom: 10px; }
+        .success-subtitle { font-size: 1.2rem; color: var(--text-muted); margin-bottom: 50px; }
+        
+        .ticket-receipt { background: white; color: black; border-radius: 12px; padding: 30px; width: 400px; position: relative; margin-bottom: 40px; box-shadow: 0 20px 50px rgba(16, 185, 129, 0.2); }
+        .ticket-receipt::before, .ticket-receipt::after { content: ''; position: absolute; top: 50%; width: 30px; height: 30px; background: var(--bg-dark); border-radius: 50%; transform: translateY(-50%); }
+        .ticket-receipt::before { left: -15px; }
+        .ticket-receipt::after { right: -15px; }
+        .receipt-header { text-align: center; border-bottom: 2px dashed #ccc; padding-bottom: 20px; margin-bottom: 20px; }
+        .receipt-qr { width: 150px; height: 150px; background: #eee; margin: 0 auto 15px; display: flex; align-items:center; justify-content:center;}
+        .receipt-qr img { width:100%; height:100%; }
+
+        .success-actions { display: flex; gap: 20px; }
+        .btn-print { background: var(--primary-blue); color: white; border: none; padding: 20px 40px; border-radius: 12px; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+        .btn-new { background: transparent; border: 2px solid var(--border-color); color: white; padding: 20px 40px; border-radius: 12px; font-size: 1.2rem; font-weight: 700; cursor: pointer; }
+
+        .email-option { margin-top: 30px; display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 1.1rem; }
+        .email-option input[type="checkbox"] { width: 20px; height: 20px; }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <!-- LEFT: SUMMARY -->
+    <div class="summary-panel">
+        <div class="panel-header" style="display: flex; align-items: center; justify-content: space-between;">
+            Tóm Tắt Đơn Hàng
+            <a href="{% url 'pos_customer_combo' showtime.id %}" style="font-size: 0.9rem; text-decoration: none; color: var(--primary-blue); display: flex; align-items: center; gap: 5px;">
+                <i class="fas fa-arrow-left"></i> Sửa Lại
+            </a>
+        </div>
+        <div class="order-details">
+            <div class="order-section">
+                <h4>Vé xem phim</h4>
+                {% for seat in seats_info %}
+                <div class="item-row">
+                    <div>
+                        <div class="item-name">Ghế {{ seat.id }} ({{ seat.type }})</div>
+                        <div class="item-sub">{{ showtime.movie.title }}</div>
+                    </div>
+                    <div class="item-price">{{ seat.price|vn_currency }}VNĐ</div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="order-section">
+                <h4>Combo Bắp Nước</h4>
+                {% for combo in combos_info %}
+                <div class="item-row">
+                    <div>
+                        <div class="item-name">{{ combo.qty }} x {{ combo.name }}</div>
+                        <div class="item-sub">Sản phẩm dịch vụ</div>
+                    </div>
+                    <div class="item-price">{{ combo.price|vn_currency }}VNĐ</div>
+                </div>
+                {% empty %}
+                <p style="color: var(--text-muted); font-size: 0.85rem;">Không có combo nào.</p>
+                {% endfor %}
+            </div>
+
+            {% if user_info %}
+            <div class="discount-box">
+                <div class="discount-row">
+                    <span><i class="fas fa-user" style="color: var(--primary-blue);"></i> Khách hàng: {{ user_info.user.username }}</span>
+                </div>
+                <div class="discount-row">
+                    <span><i class="fas fa-star" style="color: var(--accent-orange);"></i> Điểm tích lũy: {{ user_info.points }}</span>
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if discount > 0 %}
+            <div class="discount-row" style="color: var(--success-green); font-weight: 600; margin-bottom: 20px;">
+                <span>Giảm giá (Thành viên/Voucher)</span>
+                <span>-{{ discount|vn_currency }}VNĐ</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="total-box">
+            <div class="total-row">
+                <span class="total-label">CẦN THANH TOÁN</span>
+                <span class="total-amount">{{ total|vn_currency }}VNĐ</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: PAYMENT -->
+    <div class="payment-panel">
+        <div class="payment-methods">
+            <div class="method-btn active" onclick="switchMethod('cash', this)">
+                <i class="fas fa-money-bill-wave"></i>
+                <span>Tiền mặt</span>
+            </div>
+            <div class="method-btn" onclick="switchMethod('transfer', this)">
+                <i class="fas fa-qrcode"></i>
+                <span>Chuyển khoản</span>
+            </div>
+            <div class="method-btn" onclick="switchMethod('card', this)">
+                <i class="fas fa-credit-card"></i>
+                <span>Quẹt thẻ (POS)</span>
+            </div>
+        </div>
+
+        <div class="payment-content">
+            <!-- TAB: CASH -->
+            <div id="pay-cash" class="pay-tab active">
+                <div class="cash-input-group">
+                    <label>Khách đưa (VNĐ)</label>
+                    <input type="text" class="cash-input" id="cash-given" placeholder="0" onkeyup="calcChange()">
+                </div>
+                <div class="change-box">
+                    <span>Tiền thừa trả khách:</span>
+                    <span id="cash-change">0VNĐ</span>
+                </div>
+                
+                <div class="bottom-action">
+                    <button class="btn-pay" onclick="confirmPayment('Tiền mặt')">THANH TOÁN XONG</button>
+                </div>
+            </div>
+
+            <!-- TAB: TRANSFER -->
+            <div id="pay-transfer" class="pay-tab">
+                <div class="qr-container">
+                    <div class="qr-code">
+                        <!-- Giả lập QR VietQR -->
+                        <img src="https://api.vietqr.io/image/970436-1029384756-qEw6A5w.jpg?accountName=CINEMAPRO&amount={{ total|floatformat:0 }}&addInfo=TT%20VÉ%20{{ showtime.id }}" alt="QR" style="width: 100%;">
+                    </div>
+                    <div class="qr-info">
+                        <strong style="color: white; font-size: 1.4rem;">Ngân hàng Vietcombank</strong><br>
+                        <span style="color: var(--text-muted);">STK:</span> <span style="color: var(--accent-orange); font-weight: bold; letter-spacing: 2px;">1029384756</span><br>
+                        <span style="color: var(--text-muted);">Tên:</span> RẠP CHIẾU PHIM CINEMAPRO<br>
+                        <span style="color: var(--text-muted);">Số tiền:</span> <strong>{{ total|vn_currency }}VNĐ</strong>
+                    </div>
+                    <div class="spinner"></div>
+                    <div style="color: var(--text-muted); font-style: italic;">Đang chờ nhận tiền tự động...</div>
+                </div>
+                <div class="bottom-action">
+                    <button class="btn-pay" style="background: var(--bg-card); color: var(--primary-blue); border: 2px solid var(--primary-blue);" onclick="confirmPayment('Chuyển khoản')">XÁC NHẬN THỦ CÔNG</button>
+                </div>
+            </div>
+
+            <!-- TAB: CARD -->
+            <div id="pay-card" class="pay-tab">
+                <div class="card-reader">
+                    <i class="fas fa-cash-register pos-icon"></i>
+                    <h2 style="font-size: 2rem; margin-bottom: 15px;">Vui lòng quẹt thẻ trên máy POS</h2>
+                    <p style="color: var(--text-muted); font-size: 1.2rem;">Giao dịch đang chờ trên thiết bị...</p>
+                </div>
+                <div class="bottom-action">
+                    <button class="btn-pay" onclick="confirmPayment('Thẻ POS')">ĐÃ QUẸT THẺ THÀNH CÔNG</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SUCCESS OVERLAY -->
+    <div class="success-overlay" id="success-screen">
+        <i class="fas fa-check-circle success-icon"></i>
+        <div class="success-title">Thanh toán thành công!</div>
+        <div class="success-subtitle">Booking ID: <strong style="color: white; letter-spacing: 2px;" id="success-booking-id">#CINEMA-{{ showtime.id }}</strong></div>
+
+        <div class="ticket-receipt">
+            <div class="receipt-header">
+                <div class="receipt-qr" id="receipt-qr-code">
+                    <!-- Placeholder for QR -->
+                </div>
+                <h3 style="font-size: 1.5rem; margin-bottom: 5px;">{{ showtime.movie.title }}</h3>
+                <p style="color: #666;">{{ showtime.room.name }} • {{ showtime.start_time|date:"H:i" }} • {{ showtime.start_time|date:"d/m/Y" }}</p>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: bold; margin-bottom: 10px;">
+                <span>Ghế:</span>
+                <span style="color: var(--primary-blue);">{% for seat in seats_info %}{{ seat.id }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 1.1rem;">
+                <span style="color: #666;">Khách hàng:</span>
+                <span>{% if user_info %}{{ user_info.user.username }}{% else %}Khách vãng lai{% endif %}</span>
+            </div>
+        </div>
+
+        <div class="success-actions">
+            <button class="btn-print" onclick="alert('Đang in vé cứng...')"><i class="fas fa-print"></i> In vé cứng</button>
+            <button class="btn-new" data-url="{% url 'pos_home' %}" onclick="window.location.href=this.dataset.url"><i class="fas fa-plus"></i> Giao dịch mới</button>
+        </div>
+    </div>
+
+    <script>
+        const TOTAL_AMOUNT = parseInt('{{ total|stringformat:\'f\'|default:\'0\' }}');
+
+        function switchMethod(methodId, btn) {
+            document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            
+            document.querySelectorAll('.pay-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('pay-' + methodId).classList.add('active');
+        }
+
+        function confirmPayment(method) {
+            // Trong thực tế sẽ gọi API POST để lưu Booking
+            // Ở đây ta giả lập thành công và hiện màn hình xác nhận
+            document.getElementById('success-screen').classList.add('active');
+            
+            // Generate QR Code dynamically
+            const qrPlaceholder = document.getElementById('receipt-qr-code');
+            qrPlaceholder.innerHTML = `<img src="https://chart.googleapis.com/chart?chs=150x150&cht=qr&chl=CINEMA-{{ showtime.id }}" alt="QR Code" style="width: 100%; height: 100%; object-fit: contain;">`;
+        }
+
+        function calcChange() {
+            let val = document.getElementById('cash-given').value.replace(/,/g, '');
+            if(!isNaN(val) && val !== '') {
+                let change = parseInt(val) - TOTAL_AMOUNT;
+                if(change >= 0) {
+                    document.getElementById('cash-change').innerText = change.toLocaleString('vi-VN') + 'VNĐ';
+                } else {
+                    document.getElementById('cash-change').innerText = 'Chưa đủ tiền';
+                }
+            } else {
+                document.getElementById('cash-change').innerText = '0VNĐ';
+            }
+        }
+    </script>
+</body>
+</html>

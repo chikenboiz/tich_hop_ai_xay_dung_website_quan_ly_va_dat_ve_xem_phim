@@ -1,0 +1,24 @@
+{% extends 'bookings/base.html' %}
+
+{% block content %}
+<div style="margin-top: 40px; text-align: center;">
+    <h2 class="section-title">🏛️ Hệ Thống Rạp</h2>
+
+    <div
+        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; margin-top: 30px;">
+        <!-- Mock Cinemas based on Rooms -->
+        {% for room in rooms %}
+        <div class="glass-panel" style="padding: 30px; transition: transform 0.3s;"
+            onmouseover="this.style.transform='translateY(-5px)'" onmouseout="this.style.transform='translateY(0)'">
+            <i class="fas fa-film" style="font-size: 3rem; color: var(--primary-color); margin-bottom: 20px;"></i>
+            <h3>{{ room.name }}</h3>
+            <p style="color: #aaa;">Sức chứa: {{ room.capacity }} ghế</p>
+            <p>Trải nghiệm xem phim đỉnh cao với công nghệ âm thanh và hình ảnh hiện đại nhất.</p>
+            <button class="btn-primary" style="margin-top: 10px; width: 100%;">Xem Bản Đồ</button>
+        </div>
+        {% empty %}
+        <p>Đang cập nhật danh sách rạp.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
