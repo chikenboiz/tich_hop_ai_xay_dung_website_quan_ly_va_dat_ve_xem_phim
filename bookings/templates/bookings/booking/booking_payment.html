@@ -181,8 +181,17 @@
 
                     <label class="payment-method-item selected" onclick="selectMethod(this)">
                         <input type="radio" name="payment_method" value="momo" checked>
-                        <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png"
-                            style="width: 30px; height: 30px; border-radius: 4px;">
+                        <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:6px;overflow:hidden;flex-shrink:0;">
+                            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:30px;height:30px;">
+                              <rect width="200" height="200" rx="36" fill="#a50064"/>
+                              <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle"
+                                    font-family="Arial Black,Arial,sans-serif" font-weight="900"
+                                    font-size="68" fill="white" letter-spacing="-2">M</text>
+                              <text x="50%" y="83%" dominant-baseline="middle" text-anchor="middle"
+                                    font-family="Arial,sans-serif" font-weight="700"
+                                    font-size="28" fill="white" letter-spacing="4">MoMo</text>
+                            </svg>
+                        </span>
                         <div>
                             <div style="font-weight: bold;">Ví MoMo</div>
                             <div style="font-size: 0.8rem; color: #888;">Quét mã QR để thanh toán</div>
@@ -190,20 +199,21 @@
                     </label>
 
                     <label class="payment-method-item" onclick="selectMethod(this)">
-                        <input type="radio" name="payment_method" value="atm">
-                        <span style="font-size: 1.5rem;">💳</span>
+                        <input type="radio" name="payment_method" value="vnpay">
+                        <span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:6px;overflow:hidden;flex-shrink:0;background-color:#ffffff;">
+                            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:30px;height:30px;">
+                              <rect width="200" height="200" rx="36" fill="#f8f9fa"/>
+                              <text x="50%" y="42%" dominant-baseline="middle" text-anchor="middle"
+                                    font-family="Arial Black,Arial,sans-serif" font-weight="900"
+                                    font-size="64" fill="#005a9c">VN</text>
+                              <text x="50%" y="78%" dominant-baseline="middle" text-anchor="middle"
+                                    font-family="Arial Black,Arial,sans-serif" font-weight="900"
+                                    font-size="44" fill="#ea2027">PAY</text>
+                            </svg>
+                        </span>
                         <div>
-                            <div style="font-weight: bold;">Thẻ ATM / Internet Banking</div>
-                            <div style="font-size: 0.8rem; color: #888;">Thẻ nội địa</div>
-                        </div>
-                    </label>
-
-                    <label class="payment-method-item" onclick="selectMethod(this)">
-                        <input type="radio" name="payment_method" value="visa">
-                        <span style="font-size: 1.5rem;">🌎</span>
-                        <div>
-                            <div style="font-weight: bold;">Visa / MasterCard</div>
-                            <div style="font-size: 0.8rem; color: #888;">Thẻ quốc tế</div>
+                            <div style="font-weight: bold;">Cổng thanh toán VNPAY</div>
+                            <div style="font-size: 0.8rem; color: #888;">Thẻ ATM, Visa, MasterCard, JCB, QR Code</div>
                         </div>
                     </label>
                 </div>
@@ -255,19 +265,35 @@
 
 
 <script>
+    // Track selected payment method explicitly — avoids DOM query race conditions
+    let currentPayMethod = 'momo';
+
     function selectMethod(el) {
         document.querySelectorAll('.payment-method-item').forEach(item => item.classList.remove('selected'));
         el.classList.add('selected');
         const radio = el.querySelector('input[type="radio"]');
-        if (radio) radio.checked = true;
+        if (radio) {
+            radio.checked = true;
+            currentPayMethod = radio.value;
+        }
+        console.log('[Payment] Method selected:', currentPayMethod);
     }
 
+    // Init: read current checked radio on page load
+    window.addEventListener('DOMContentLoaded', function() {
+        const checked = document.querySelector('input[name="payment_method"]:checked');
+        if (checked) currentPayMethod = checked.value;
+    });
+
     document.getElementById('payment-form').addEventListener('submit', function(e) {
-        const method = document.querySelector('input[name="payment_method"]:checked').value;
+        e.preventDefault();
+        const method = currentPayMethod;
+        console.log('[Payment] Submitting with method:', method);
+
+        const btn = document.querySelector('.btn-pay');
+        if (btn) { btn.disabled = true; btn.textContent = 'Đang chuyển hướng...'; }
+
         if (method === 'momo') {
-            e.preventDefault();
-            const btn = e.submitter || document.querySelector('.btn-pay');
-            if (btn) { btn.disabled = true; btn.textContent = 'Đang chuyển hướng...'; }
             fetch("{% url 'momo_init' booking.id %}")
                 .then(res => res.json())
                 .then(data => {
@@ -282,6 +308,26 @@
                     alert("Lỗi kết nối máy chủ");
                     if (btn) { btn.disabled = false; btn.textContent = 'THANH TOÁN'; }
                 });
+
+        } else if (method === 'vnpay' || method === 'atm' || method === 'visa') {
+            fetch("{% url 'vnpay_init' booking.id %}")
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        window.location.href = data.payUrl;
+                    } else {
+                        alert(data.message || "Lỗi khởi tạo thanh toán VNPAY");
+                        if (btn) { btn.disabled = false; btn.textContent = 'THANH TOÁN'; }
+                    }
+                })
+                .catch(() => {
+                    alert("Lỗi kết nối máy chủ");
+                    if (btn) { btn.disabled = false; btn.textContent = 'THANH TOÁN'; }
+                });
+
+        } else {
+            // Cash / fallback — submit form normally
+            this.submit();
         }
     });
 </script>

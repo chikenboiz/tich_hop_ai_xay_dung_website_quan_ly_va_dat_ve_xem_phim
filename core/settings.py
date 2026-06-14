@@ -8,6 +8,19 @@ from pathlib import Path
 import os
 from dotenv import load_dotenv
 
+# Patch Django BaseContext.__copy__ for Python 3.14+ compatibility
+import django.template.context
+from copy import copy as python_copy
+
+def patched_base_context_copy(self):
+    duplicate = django.template.context.BaseContext()
+    duplicate.__class__ = self.__class__
+    duplicate.__dict__ = python_copy(self.__dict__)
+    duplicate.dicts = self.dicts[:]
+    return duplicate
+
+django.template.context.BaseContext.__copy__ = patched_base_context_copy
+
 # Load environment variables from .env file
 load_dotenv()
 
@@ -22,6 +35,8 @@ DEBUG = os.getenv('DEBUG', 'True') == 'True'
 
 # 1. ALLOWED_HOSTS: Đọc từ biến môi trường, bỏ các wildcard ngrok
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+# Tự động cho phép tất cả các tên miền ngrok (subdomain) để tránh lỗi DisallowedHost
+ALLOWED_HOSTS.extend(['.ngrok-free.dev', '.ngrok-free.app', '.ngrok.io'])
 
 # 2. CSRF_TRUSTED_ORIGINS: Chỉ trỏ đích danh vào domain tĩnh (đọc từ .env)
 # Ví dụ trong .env: NGROK_DOMAIN=your-static-domain.ngrok-free.app
@@ -35,6 +50,8 @@ SITE_URL = f'https://{NGROK_DOMAIN}' if NGROK_DOMAIN else 'http://localhost:8000
 
 # Application definition
 INSTALLED_APPS = [
+    'daphne',
+    'channels',
     'jazzmin',
     'bookings',
     'django.contrib.admin',
@@ -83,7 +100,7 @@ SOCIALACCOUNT_LOGIN_ON_GET = True
 ACCOUNT_ADAPTER = 'bookings.adapters.RoleRedirectAdapter'
 ACCOUNT_EMAIL_VERIFICATION = 'none'
 ACCOUNT_LOGIN_METHODS = {'email', 'username'}
-ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'username*', 'password1*', 'password2*']
 LOGIN_REDIRECT_URL = 'home'
 LOGOUT_REDIRECT_URL = 'home'
 
@@ -134,6 +151,13 @@ TEMPLATES = [
 ]
 
 WSGI_APPLICATION = 'core.wsgi.application'
+ASGI_APPLICATION = 'core.asgi.application'
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels.layers.InMemoryChannelLayer"
+    }
+}
 
 # Database
 DATABASES = {
@@ -171,7 +195,7 @@ MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 # Email configuration
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
 EMAIL_HOST = 'smtp.gmail.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
@@ -182,10 +206,10 @@ DEFAULT_FROM_EMAIL = os.getenv('EMAIL_HOST_USER')
 
 # Jazzmin settings
 JAZZMIN_SETTINGS = {
-    "site_title": "CinemaPro Admin",
-    "site_header": "CinemaPro",
-    "site_brand": "CinemaPro",
-    "welcome_sign": "Chào mừng đến với hệ thống quản trị CinemaPro",
+    "site_title": "ChickenCinema Admin",
+    "site_header": "ChickenCinema",
+    "site_brand": "ChickenCinema",
+    "welcome_sign": "Chào mừng đến với hệ thống quản trị ChickenCinema",
     "search_model": ["bookings.Movie", "bookings.Booking"],
     "show_ui_builder": False,
     "topmenu_links": [
@@ -205,11 +229,26 @@ JAZZMIN_SETTINGS = {
         "bookings.Promotion": "fas fa-tags",
         "bookings.Seat": "fas fa-chair",
     },
+    "custom_js": "bookings/js/sidebar-scroll.js",
+    "custom_css": "bookings/css/admin_custom.css",
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "sidebar_fixed": True,
+    "sidebar_disable_expand": True,
 }
 
 # MoMo Settings
 MOMO_PARTNER_CODE = os.getenv('MOMO_PARTNER_CODE', 'MOMO')
 MOMO_ACCESS_KEY = os.getenv('MOMO_ACCESS_KEY')
 MOMO_SECRET_KEY = os.getenv('MOMO_SECRET_KEY')
-MOMO_ENDPOINT = "https://test-payment.momo.vn/v2/gateway/api/create"
-MOMO_USE_SIMULATION = False  # Đặt thành False nếu muốn dùng cổng thanh toán thật MoMo Sandbox (có độ trễ API)
+MOMO_ENDPOINT = os.getenv('MOMO_ENDPOINT', 'https://test-payment.momo.vn/v2/gateway/api/create')
+MOMO_USE_SIMULATION = os.getenv('MOMO_USE_SIMULATION', 'True').lower() in ('true', '1', 'yes')  # True = dùng giả lập nội bộ, False = MoMo Sandbox thật
+
+# VNPAY Settings
+VNPAY_TMN_CODE = os.getenv('VNPAY_TMN_CODE', 'TMNC0D01')
+VNPAY_HASH_SECRET = os.getenv('VNPAY_HASH_SECRET', '39144c86ecf13f1737e6b7d2f9547d2b')
+VNPAY_PAYMENT_URL = "https://sandbox.vnpayment.vn/paymentv2/vpcpay.html"
+
+# Primary key mặc định - dùng BigAutoField (64-bit) theo khuyến nghị Django 3.2+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'

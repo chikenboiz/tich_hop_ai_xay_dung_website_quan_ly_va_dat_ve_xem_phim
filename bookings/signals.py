@@ -2,6 +2,7 @@ from django.db.models.signals import post_save, post_delete
 from django.dispatch import receiver
 from django.db.models import Avg
 from django.contrib.auth.models import User
+from django.core.cache import cache
 from .models import Review, Movie, UserProfile
 
 def update_movie_rating(movie):
@@ -10,6 +11,10 @@ def update_movie_rating(movie):
     # Update movie rating, default to 0.0 if no reviews
     movie.vote_average = round(avg_rating, 1) if avg_rating else 0.0
     movie.save()
+    # Clear caches that display movie ratings
+    cache.delete('popular_movies_v2')
+    cache.delete('hot_movies_v2')
+    cache.delete('now_showing_v2')
 
 @receiver(post_save, sender=Review)
 def review_post_save(sender, instance, created, **kwargs):

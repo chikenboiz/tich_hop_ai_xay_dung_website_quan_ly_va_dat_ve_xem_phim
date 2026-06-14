@@ -1,0 +1,221 @@
+/* ====================================================
+   ChickenCinema Admin - Custom Input Styles (High Specificity)
+   Forces clear visible borders on all form fields
+   ==================================================== */
+
+/* Input text, number, url, tel, date, time */
+body .form-control,
+body input[type="text"],
+body input[type="email"],
+body input[type="password"],
+body input[type="number"],
+body input[type="url"],
+body input[type="tel"],
+body input[type="date"],
+body input[type="datetime-local"],
+body input[type="time"],
+body input[type="search"],
+body input[type="file"],
+body select,
+body textarea,
+.change-form input[type="text"],
+.change-form input[type="email"],
+.change-form input[type="number"],
+.change-form input[type="url"],
+.change-form input[type="tel"],
+.change-form input[type="date"],
+.change-form input[type="datetime-local"],
+.change-form input[type="time"],
+.change-form input[type="password"],
+.change-form select,
+.change-form textarea {
+    background-color: #ffffff !important;
+    border: 2px solid #4a90d9 !important;
+    border-radius: 6px !important;
+    color: #111827 !important;
+    padding: 9px 13px !important;
+    font-size: 0.93rem !important;
+    line-height: 1.4 !important;
+    box-shadow: 0 1px 3px rgba(74, 144, 217, 0.12) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    min-width: 200px;
+    width: 100%;
+}
+
+/* Focus state */
+body .form-control:focus,
+body input[type="text"]:focus,
+body input[type="email"]:focus,
+body input[type="password"]:focus,
+body input[type="number"]:focus,
+body input[type="url"]:focus,
+body input[type="tel"]:focus,
+body input[type="date"]:focus,
+body input[type="datetime-local"]:focus,
+body input[type="time"]:focus,
+body input[type="search"]:focus,
+body select:focus,
+body textarea:focus {
+    border-color: #1a56db !important;
+    box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.22) !important;
+    outline: none !important;
+    background-color: #f0f6ff !important;
+}
+
+/* Textarea */
+body textarea,
+.change-form textarea {
+    min-height: 110px !important;
+    resize: vertical !important;
+}
+
+/* Select */
+body select,
+.change-form select {
+    cursor: pointer !important;
+    padding-right: 28px !important;
+}
+
+/* Disabled / readonly */
+body input[readonly],
+body input[disabled],
+body textarea[readonly],
+body textarea[disabled],
+body select[disabled] {
+    background-color: #f0f4f8 !important;
+    border-color: #c9d9e8 !important;
+    color: #6b7280 !important;
+    cursor: not-allowed !important;
+}
+
+/* Select2 autocomplete widget */
+body .select2-container--default .select2-selection--single {
+    background-color: #ffffff !important;
+    border: 2px solid #4a90d9 !important;
+    border-radius: 6px !important;
+    height: 40px !important;
+    display: flex !important;
+    align-items: center !important;
+    padding: 0 10px !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+}
+
+body .select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #111827 !important;
+    font-size: 0.93rem !important;
+    line-height: 38px !important;
+    padding-left: 4px !important;
+}
+
+body .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 38px !important;
+}
+
+body .select2-container--default.select2-container--focus .select2-selection--single,
+body .select2-container--default.select2-container--open .select2-selection--single {
+    border-color: #1a56db !important;
+    box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.22) !important;
+    outline: none !important;
+}
+
+body .select2-dropdown {
+    border: 2px solid #1a56db !important;
+    border-radius: 8px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15) !important;
+}
+
+body .select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: #1a56db !important;
+}
+
+body .select2-search--dropdown .select2-search__field {
+    border: 1.5px solid #4a90d9 !important;
+    border-radius: 5px !important;
+    padding: 6px 10px !important;
+    font-size: 0.9rem !important;
+}
+
+/* Fieldset */
+body #content fieldset,
+body .change-form fieldset {
+    border: 1.5px solid #d1dff0 !important;
+    border-radius: 10px !important;
+    padding: 18px 22px !important;
+    margin-bottom: 22px !important;
+    background: #f8faff !important;
+    box-shadow: 0 2px 8px rgba(74, 144, 217, 0.07) !important;
+}
+
+body #content fieldset h2,
+body .change-form fieldset h2 {
+    font-size: 0.95rem !important;
+    font-weight: 800 !important;
+    color: #1a56db !important;
+    padding: 0 0 10px 0 !important;
+    border-bottom: 2px solid #d1dff0 !important;
+    margin-bottom: 16px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.6px !important;
+    background: transparent !important;
+}
+
+/* Form rows inside change form */
+body .change-form .form-row {
+    padding: 10px 6px !important;
+    border-bottom: 1px dashed #e0eaf5 !important;
+}
+
+body .change-form .form-row:last-child {
+    border-bottom: none !important;
+}
+
+/* Labels */
+body .change-form label,
+body #content label {
+    font-weight: 700 !important;
+    color: #1e293b !important;
+    font-size: 0.88rem !important;
+}
+
+/* Error messages */
+body .errornote {
+    background: #fef2f2 !important;
+    border-left: 4px solid #ef4444 !important;
+    color: #b91c1c !important;
+    padding: 10px 14px !important;
+    border-radius: 6px !important;
+    font-weight: 600 !important;
+}
+
+body ul.errorlist {
+    color: #b91c1c !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    margin-top: 4px !important;
+}
+
+/* Inline tabular */
+body .tabular.inline-related td input,
+body .tabular.inline-related td select,
+body .tabular.inline-related td textarea {
+    min-width: 80px !important;
+    width: 100% !important;
+    font-size: 0.85rem !important;
+    padding: 6px 9px !important;
+}
+
+/* Help text */
+body .help,
+body p.help {
+    color: #6b7280 !important;
+    font-size: 0.78rem !important;
+    font-style: italic !important;
+    margin-top: 3px !important;
+}
+
+/* Date/time shortcut links */
+body .datetimeshortcuts a {
+    color: #1a56db !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+}

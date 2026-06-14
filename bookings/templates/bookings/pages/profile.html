@@ -1,90 +1,954 @@
 {% extends 'bookings/base.html' %}
 {% load static %}
+{% load vn_filters %}
 
-{% block title %}Hồ sơ của tôi - CinemaPro{% endblock %}
+{% block title %}Hồ sơ của tôi - ChickenCinema{% endblock %}
 
 {% block content %}
-<div class="container" style="margin-top: 120px; margin-bottom: 80px; max-width: 900px;">
+<style>
+    .profile-dashboard-wrapper {
+        margin-top: 110px;
+        margin-bottom: 80px;
+        max-width: 1200px;
+        margin-left: auto;
+        margin-right: auto;
+        animation: pageFadeIn 0.8s var(--ease) both;
+    }
+
+    .dashboard-grid-top {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 30px;
+        margin-bottom: 40px;
+    }
+
+    .dashboard-card {
+        background: #121212;
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-lg);
+        padding: 35px;
+        box-shadow: var(--shadow-md);
+        position: relative;
+        overflow: hidden;
+        backdrop-filter: var(--glass-blur);
+    }
+
+    /* Left Card: Summary Card */
+    .profile-summary-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        border-color: rgba(245, 197, 24, 0.15);
+    }
+
+    .tier-icon-top-right {
+        position: absolute;
+        top: 25px;
+        right: 25px;
+        color: var(--accent-gold);
+        font-size: 1.6rem;
+    }
+
+    .avatar-wrapper {
+        position: relative;
+        width: 130px;
+        height: 130px;
+        margin-bottom: 24px;
+    }
+
+    .avatar-image-ring {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        padding: 5px;
+        background: linear-gradient(135deg, #f5c518 0%, #ffdd57 100%);
+        box-shadow: 0 0 20px rgba(245, 197, 24, 0.25);
+    }
+
+    .avatar-img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        background: #222;
+        border: 3px solid #121212;
+    }
+
+    .user-name-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: white;
+        margin: 0 0 6px 0;
+    }
+
+    .user-join-date {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        margin: 0 0 20px 0;
+    }
+
+    .user-badges-row {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 30px;
+    }
+
+    .badge-tag {
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 5px 14px;
+        border-radius: var(--radius-pill);
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+    }
+
+    .badge-gold-tier {
+        background: rgba(245, 197, 24, 0.12);
+        color: var(--accent-gold);
+        border: 1px solid rgba(245, 197, 24, 0.3);
+    }
+
+    .badge-cinephile-tag {
+        background: rgba(156, 39, 176, 0.12);
+        color: #d8b4fe;
+        border: 1px solid rgba(156, 39, 176, 0.3);
+    }
+
+    .btn-edit-profile-trigger {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid var(--glass-border);
+        color: var(--text-primary);
+        padding: 12px;
+        border-radius: var(--radius-md);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all var(--t-fast) var(--ease);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-edit-profile-trigger:hover {
+        background: var(--glass-bg-hover);
+        border-color: var(--text-primary);
+    }
+
+    /* Right Card: Rank progress */
+    .progress-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .progress-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+    }
+
+    .progress-title-text {
+        font-size: 1.45rem;
+        font-weight: 800;
+        margin: 0 0 6px 0;
+        color: white;
+    }
+
+    .progress-desc-text {
+        font-size: 0.92rem;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+
+    .xp-total-box {
+        text-align: right;
+    }
+
+    .xp-label {
+        display: block;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+
+    .xp-value {
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: var(--accent-gold);
+        line-height: 1;
+        margin-top: 4px;
+        display: inline-block;
+    }
+
+    .xp-unit {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--text-secondary);
+        margin-left: 2px;
+    }
+
+    .progress-bar-container {
+        height: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: var(--radius-pill);
+        overflow: hidden;
+        margin: 30px 0;
+        border: 1px solid rgba(255,255,255,0.02);
+    }
+
+    .progress-bar-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #f5c518 0%, #ffdd57 100%);
+        box-shadow: 0 0 12px rgba(245, 197, 24, 0.5);
+        border-radius: var(--radius-pill);
+        transition: width 1s var(--ease);
+    }
+
+    .milestones-row {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+    }
+
+    .milestone {
+        text-align: center;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        opacity: 0.35;
+        transition: opacity 0.5s var(--ease);
+    }
+
+    .milestone.active {
+        opacity: 1;
+    }
+
+    .milestone-icon {
+        font-size: 1.1rem;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+        width: 32px;
+        height: 32px;
+        background: rgba(255, 255, 255, 0.03);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--glass-border);
+    }
+
+    .milestone.active .milestone-icon {
+        color: var(--accent-gold);
+        background: rgba(245, 197, 24, 0.1);
+        border-color: rgba(245, 197, 24, 0.4);
+        box-shadow: 0 0 10px rgba(245, 197, 24, 0.2);
+    }
+
+    .milestone-name {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .milestone-xp {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
+    /* Middle: Exchange Rewards Section */
+    .exchange-rewards-section {
+        margin-bottom: 50px;
+    }
+
+    .section-header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        margin-bottom: 20px;
+    }
+
+    .rewards-subtitle {
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        margin: 4px 0 0 0;
+    }
+
+    .link-all-rewards {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--accent-gold);
+        transition: opacity 0.2s;
+    }
+
+    .link-all-rewards:hover {
+        opacity: 0.85;
+    }
+
+    .rewards-grid-row {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+    }
+
+    .reward-item-card {
+        background: #121212;
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        position: relative;
+        transition: all var(--t-normal) var(--ease);
+    }
+
+    .reward-item-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(245, 197, 24, 0.35);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .reward-hot-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 5;
+        background: #ef4444;
+        color: white;
+        font-size: 0.65rem;
+        font-weight: 900;
+        padding: 3px 8px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+    }
+
+    .reward-image-container {
+        height: 140px;
+        overflow: hidden;
+        background: #222;
+        position: relative;
+    }
+
+    .reward-image-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform var(--t-slow) var(--ease);
+    }
+
+    .reward-item-card:hover .reward-image-container img {
+        transform: scale(1.08);
+    }
+
+    .reward-card-info {
+        padding: 16px;
+    }
+
+    .reward-card-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin: 0 0 6px 0;
+        color: white;
+    }
+
+    .reward-card-desc {
+        font-size: 0.78rem;
+        color: var(--text-secondary);
+        margin: 0 0 16px 0;
+        line-height: 1.4;
+        min-height: 32px;
+    }
+
+    .btn-redeem-gift {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--glass-border);
+        color: var(--text-primary);
+        padding: 8px;
+        border-radius: var(--radius-sm);
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all var(--t-fast);
+        text-align: center;
+    }
+
+    .reward-item-card:hover .btn-redeem-gift {
+        background: var(--gradient-brand);
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 4px 10px rgba(229, 9, 20, 0.3);
+    }
+
+    /* Bottom: History & Benefits Grid */
+    .dashboard-grid-bottom {
+        display: grid;
+        grid-template-columns: 1.6fr 1fr;
+        gap: 30px;
+        margin-bottom: 50px;
+    }
+
+    .history-card-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 20px;
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: white;
+    }
+
+    .history-card-header i {
+        color: var(--accent-gold);
+    }
+
+    .history-table-container {
+        overflow-x: auto;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .history-table th {
+        text-align: left;
+        padding: 12px 16px;
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        font-weight: 700;
+        border-bottom: 1.5px solid var(--glass-border);
+    }
+
+    .history-table td {
+        padding: 16px;
+        font-size: 0.88rem;
+        color: var(--text-secondary);
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .history-table tr:last-child td {
+        border-bottom: none;
+    }
+
+    .history-activity {
+        font-weight: 700;
+        color: white;
+    }
+
+    .history-subinfo {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        margin-top: 3px;
+    }
+
+    .xp-earn-text {
+        font-weight: 800;
+        font-size: 0.9rem;
+    }
+
+    .xp-earn-plus {
+        color: #10b981;
+    }
+
+    .xp-earn-minus {
+        color: #ef4444;
+    }
+
+    /* Benefits Card */
+    .benefits-card-header {
+        margin-bottom: 24px;
+    }
+
+    .benefits-card-title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: white;
+        margin: 0;
+    }
+
+    .benefits-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        margin-bottom: 25px;
+    }
+
+    .benefit-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .benefit-item-icon {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(245, 197, 24, 0.08);
+        color: var(--accent-gold);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        border: 1px solid rgba(245, 197, 24, 0.2);
+        flex-shrink: 0;
+    }
+
+    .benefit-item-content strong {
+        display: block;
+        color: white;
+        font-size: 0.88rem;
+        margin-bottom: 2px;
+    }
+
+    .benefit-item-content span {
+        font-size: 0.8rem;
+        color: var(--text-muted);
+    }
+
+    .btn-discover-platinum {
+        width: 100%;
+        background: linear-gradient(135deg, #f5c518 0%, #ffdd57 100%);
+        color: #111;
+        padding: 14px;
+        border: none;
+        border-radius: var(--radius-sm);
+        font-size: 0.9rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: all var(--t-normal) var(--ease-bounce);
+        box-shadow: 0 4px 15px rgba(245, 197, 24, 0.3);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        text-align: center;
+        display: block;
+    }
+
+    .btn-discover-platinum:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-gold), 0 6px 20px rgba(245, 197, 24, 0.4);
+    }
+
+    /* Favorites section */
+    .favorites-card {
+        margin-bottom: 50px;
+    }
+
+    .edit-profile-modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.85);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        justify-content: center;
+        align-items: center;
+        z-index: 99999;
+        transition: opacity 0.3s ease;
+    }
+
+    .edit-profile-modal-overlay.show {
+        display: flex;
+    }
+
+    .edit-profile-modal-card {
+        background: #141414;
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(20px);
+        color: white;
+        width: 90%;
+        max-width: 440px;
+        padding: 35px 30px;
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-lg);
+        position: relative;
+    }
+
+    .modal-close-btn {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 1.4rem;
+        cursor: pointer;
+        transition: color 0.2s;
+    }
+
+    .modal-close-btn:hover {
+        color: white;
+    }
+
+    .avatar-upload-preview:hover .avatar-upload-overlay {
+        opacity: 1 !important;
+    }
+
+    @media (max-width: 992px) {
+        .dashboard-grid-top {
+            grid-template-columns: 1fr;
+        }
+        .dashboard-grid-bottom {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .rewards-grid-row {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 480px) {
+        .rewards-grid-row {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<div class="profile-dashboard-wrapper">
     
-    <div class="profile-header" style="display: flex; align-items: center; gap: 30px; margin-bottom: 40px; background: var(--glass-bg); padding: 40px; border-radius: 24px; border: 1px solid var(--glass-border); backdrop-filter: blur(12px);">
-        <div class="profile-avatar" style="width: 120px; height: 120px; border-radius: 50%; background: var(--gradient-brand); display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 800; color: white; box-shadow: var(--shadow-glow);">
-            {{ user.username|slice:":1"|upper }}
-        </div>
-        <div class="profile-title-area">
-            <h1 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 5px;">{{ user.username }}</h1>
-            <p style="color: var(--text-muted); font-size: 1.1rem;">Thành viên từ: {{ user.date_joined|date:"d/m/Y" }}</p>
+    <!-- Top Grid: Profile & Rank Progress -->
+    <div class="dashboard-grid-top">
+        
+        <!-- Summary Card -->
+        <div class="dashboard-card profile-summary-card">
+            <div class="tier-icon-top-right">
+                {% if profile.membership_tier == 'PLATINUM' %}
+                    <i class="fas fa-crown"></i>
+                {% else %}
+                    <i class="fas fa-award"></i>
+                {% endif %}
+            </div>
             
-            {% if is_loyal %}
-            <div class="badge-loyal" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 215, 0, 0.15); color: #ffd700; padding: 6px 16px; border-radius: 20px; font-weight: 700; font-size: 0.9rem; margin-top: 15px; border: 1px solid rgba(255, 215, 0, 0.3);">
-                <i class="fas fa-crown"></i> KHÁCH HÀNG THÂN THIẾT
+            <div class="avatar-wrapper">
+                <div class="avatar-image-ring">
+                    {% if profile.avatar %}
+                        <img src="{{ profile.avatar.url }}" alt="Avatar" class="avatar-img">
+                    {% else %}
+                        <img src="/media/default_avatar.png" alt="Avatar" class="avatar-img">
+                    {% endif %}
+                </div>
             </div>
+            
+            <h2 class="user-name-title">{{ user.get_full_name|default:user.username }}</h2>
+            <p class="user-join-date" style="margin-bottom: 5px;">Thành viên từ {{ user.date_joined|date:"Y" }}</p>
+            <p class="user-join-date" style="margin-bottom: 20px;">Tuổi: <strong style="color: var(--accent-gold);">{{ profile.age|default:"Chưa cập nhật" }}</strong></p>
+            
+            <div class="user-badges-row">
+                <span class="badge-tag badge-gold-tier">{% if profile.membership_tier == 'VIP' %}GOLD{% else %}{{ profile.membership_tier }}{% endif %} MEMBER</span>
+                {% if is_loyal %}
+                    <span class="badge-tag badge-cinephile-tag" title="Cinephile (Mọt phim): Người yêu thích điện ảnh tích cực xem phim và mua vé">CINEPHILE</span>
+                {% endif %}
+            </div>
+            
+            <button onclick="openEditModal()" class="btn-edit-profile-trigger">
+                <i class="fas fa-user-edit"></i> Chỉnh sửa hồ sơ
+            </button>
+        </div>
+        
+        <!-- Rank Progress Card -->
+        <div class="dashboard-card progress-card">
+            <div>
+                <div class="progress-header-row">
+                    <div>
+                        <h3 class="progress-title-text">Tiến trình thăng hạng</h3>
+                        <p class="progress-desc-text">
+                            {% if profile.points < 1500 %}
+                                Bạn chỉ còn <span style="color: var(--accent-gold); font-weight:700;">{{ 1500|subtract:profile.points }} điểm</span> để đạt hạng <strong>GOLD</strong>
+                            {% elif profile.points < 3000 %}
+                                Bạn chỉ còn <span style="color: var(--accent-gold); font-weight:700;">{{ 3000|subtract:profile.points }} điểm</span> để đạt hạng <strong>PLATINUM</strong>
+                            {% else %}
+                                Bạn đã đạt hạng cao nhất <span style="color: var(--accent-gold); font-weight:700;"><strong>PLATINUM</strong></span>!
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="xp-total-box">
+                        <span class="xp-label">TỔNG ĐIỂM TÍCH LŨY</span>
+                        <span class="xp-value">{{ profile.points|vn_currency }} <span class="xp-unit">XP</span></span>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar Fill -->
+                <div class="progress-bar-container">
+                    {% if profile.points < 1500 %}
+                        <div class="progress-bar-fill" data-percentage="{{ profile.points|percentage:1500 }}"></div>
+                    {% elif profile.points < 3000 %}
+                        <div class="progress-bar-fill" data-percentage="{{ profile.points|percentage:3000 }}"></div>
+                    {% else %}
+                        <div class="progress-bar-fill" data-percentage="100"></div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Milestones -->
+            <div class="milestones-row">
+                <div class="milestone {% if profile.points >= 0 %}active{% endif %}">
+                    <div class="milestone-icon"><i class="fas fa-medal"></i></div>
+                    <div class="milestone-name">Silver</div>
+                    <div class="milestone-xp">0 XP</div>
+                </div>
+                <div class="milestone {% if profile.points >= 1500 %}active{% endif %}">
+                    <div class="milestone-icon"><i class="fas fa-star"></i></div>
+                    <div class="milestone-name">Gold</div>
+                    <div class="milestone-xp">1,500 XP</div>
+                </div>
+                <div class="milestone {% if profile.points >= 3000 %}active{% endif %}">
+                    <div class="milestone-icon"><i class="fas fa-crown"></i></div>
+                    <div class="milestone-name">Platinum</div>
+                    <div class="milestone-xp">3,000 XP</div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+    
+    <!-- Middle: Exchange Rewards -->
+    <div class="exchange-rewards-section">
+        <div class="section-header-row">
+            <div>
+                <h2 style="font-size:1.8rem; font-weight:800; color:white; margin:0;">Đổi quà ưu đãi</h2>
+                <p class="rewards-subtitle">Sử dụng điểm tích lũy của bạn để nhận các đặc quyền cao cấp</p>
+            </div>
+            <a href="javascript:void(0)" onclick="alertGiftExchange('Tất cả quà tặng')" class="link-all-rewards">Xem tất cả quà tặng</a>
+        </div>
+        
+        <div class="rewards-grid-row">
+            
+            <!-- Gift 1 -->
+            <div class="reward-item-card">
+                <div class="reward-hot-badge">HOT</div>
+                <div class="reward-image-container">
+                    <img src="https://images.unsplash.com/photo-1578849278619-e73505e9610f?auto=format&fit=crop&w=400&q=80" alt="Popcorn">
+                </div>
+                <div class="reward-card-info">
+                    <h4 class="reward-card-title">Combo Bắp Nước Lớn</h4>
+                    <p class="reward-card-desc">Miễn phí 1 bắp lớn & 2 nước ngọt</p>
+                    <button onclick="alertGiftExchange('Combo Bắp Nước Lớn', 400)" class="btn-redeem-gift">400 Điểm</button>
+                </div>
+            </div>
+            
+            <!-- Gift 2 -->
+            <div class="reward-item-card">
+                <div class="reward-image-container">
+                    <img src="https://images.unsplash.com/photo-1595769816263-9b910be24d5f?auto=format&fit=crop&w=400&q=80" alt="Ticket">
+                </div>
+                <div class="reward-card-info">
+                    <h4 class="reward-card-title">01 Vé Xem Phim 2D</h4>
+                    <p class="reward-card-desc">Áp dụng cho tất cả các rạp</p>
+                    <button onclick="alertGiftExchange('01 Vé Xem Phim 2D', 650)" class="btn-redeem-gift">650 Điểm</button>
+                </div>
+            </div>
+            
+            <!-- Gift 3 -->
+            <div class="reward-item-card">
+                <div class="reward-image-container">
+                    <img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=400&q=80" alt="Lounge">
+                </div>
+                <div class="reward-card-info">
+                    <h4 class="reward-card-title">Nâng cấp VIP Lounge</h4>
+                    <p class="reward-card-desc">Truy cập phòng chờ thương gia</p>
+                    <button onclick="alertGiftExchange('Nâng cấp VIP Lounge', 800)" class="btn-redeem-gift">800 Điểm</button>
+                </div>
+            </div>
+            
+            <!-- Gift 4 -->
+            <div class="reward-item-card">
+                <div class="reward-image-container">
+                    <img src="https://images.unsplash.com/photo-1569003339405-ea396a5a8a90?auto=format&fit=crop&w=400&q=80" alt="Merch">
+                </div>
+                <div class="reward-card-info">
+                    <h4 class="reward-card-title">Bộ Quà Tặng Film</h4>
+                    <p class="reward-card-desc">Limited Edition Merchandise</p>
+                    <button onclick="alertGiftExchange('Bộ Quà Tặng Film', 1200)" class="btn-redeem-gift">1.200 Điểm</button>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <!-- Bottom Grid: History & Benefits -->
+    <div class="dashboard-grid-bottom">
+        
+        <!-- Points History Card -->
+        <div class="dashboard-card" style="padding: 30px 10px 30px 30px;">
+            <div class="history-card-header">
+                <i class="fas fa-history"></i>
+                Lịch sử tích điểm
+            </div>
+            
+            <div class="history-table-container">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Hoạt động</th>
+                            <th>Ngày</th>
+                            <th>Điểm nhận</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in request.user.booking_set.all|slice:":5" %}
+                        <tr>
+                            <td>
+                                <div class="history-activity">
+                                    {% if booking.status == 'CONFIRMED' %}
+                                        Đặt vé: {{ booking.showtime.movie.title }}
+                                    {% elif booking.status == 'CANCELLED' %}
+                                        Hủy vé: {{ booking.showtime.movie.title }}
+                                    {% else %}
+                                        Giao dịch: {{ booking.showtime.movie.title }}
+                                    {% endif %}
+                                </div>
+                                <div class="history-subinfo">Hóa đơn: #{{ booking.booking_code|default:booking.id }}</div>
+                            </td>
+                            <td>{{ booking.created_at|date:"d/m/Y" }}</td>
+                            <td>
+                                {% if booking.status == 'CONFIRMED' %}
+                                    <span class="xp-earn-text xp-earn-plus">+{{ booking.total_price|to_points }} XP</span>
+                                {% else %}
+                                    <span class="xp-earn-text xp-earn-minus">0 XP</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" style="text-align: center; color: var(--text-muted); font-style: italic; padding: 30px;">
+                                Chưa có giao dịch tích điểm nào được thực hiện.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        
+                        <!-- Welcome Bonus Row matching Mockup -->
+                        <tr>
+                            <td>
+                                <div class="history-activity">Thành viên mới (Bonus)</div>
+                                <div class="history-subinfo">Welcome Reward</div>
+                            </td>
+                            <td>{{ user.date_joined|date:"d/m/Y" }}</td>
+                            <td><span class="xp-earn-text xp-earn-plus">+500 XP</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Benefits Card -->
+        <div class="dashboard-card">
+            <div class="benefits-card-header">
+                <h3 class="benefits-card-title">Đặc quyền {% if profile.membership_tier == 'VIP' %}Gold{% else %}{{ profile.membership_tier|title }}{% endif %}</h3>
+            </div>
+            
+            <div class="benefits-list">
+                
+                {% if profile.membership_tier == 'STANDARD' %}
+                    <div class="benefit-item">
+                        <div class="benefit-item-icon"><i class="fas fa-coins"></i></div>
+                        <div class="benefit-item-content">
+                            <strong>Tích lũy 5% điểm</strong>
+                            <span>Tích điểm cho mọi hóa đơn thanh toán vé rạp</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-item-icon"><i class="fas fa-birthday-cake"></i></div>
+                        <div class="benefit-item-content">
+                            <strong>Quà tặng sinh nhật</strong>
+                            <span>Nhận 01 vé xem phim 2D miễn phí</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-item-icon"><i class="fas fa-tags"></i></div>
+                        <div class="benefit-item-content">
+                            <strong>Ưu đãi dịch vụ</strong>
+                            <span>Giảm giá 5% khi mua các combo bắp nước</span>
+                        </div>
+                    </div>
+                {% elif profile.membership_tier == 'VIP' or profile.membership_tier == 'GOLD' %}
+                    <div class="benefit-item">
+                        <div class="benefit-item-icon"><i class="fas fa-coins"></i></div>
+                        <div class="benefit-item-content">
+                            <strong>Tích lũy 10% điểm</strong>
+                            <span>Cho mọi hóa đơn thanh toán vé & combo</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-item-icon"><i class="fas fa-birthday-cake"></i></div>
+                        <div class="benefit-item-content">
+                            <strong>Quà tặng sinh nhật</strong>
+                            <span>Nhận 02 vé xem phim 2D miễn phí</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-item-icon"><i class="fas fa-bolt"></i></div>
+                        <div class="benefit-item-content">
+                            <strong>Ưu tiên đặt vé sớm</strong>
+                            <span>Được đặt trước suất chiếu sớm của phim bom tấn</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-item-icon"><i class="fas fa-couch"></i></div>
+                        <div class="benefit-item-content">
+                            <strong>Phòng chờ Gold Lounge</strong>
+                            <span>Nghỉ ngơi tại phòng chờ riêng trước giờ chiếu</span>
+                        </div>
+                    </div>
+                {% else %}
+                    <!-- PLATINUM -->
+                    <div class="benefit-item">
+                        <div class="benefit-item-icon"><i class="fas fa-coins"></i></div>
+                        <div class="benefit-item-content">
+                            <strong>Tích lũy 15% điểm</strong>
+                            <span>Tối đa điểm tích lũy trên mỗi giao dịch</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-item-icon"><i class="fas fa-birthday-cake"></i></div>
+                        <div class="benefit-item-content">
+                            <strong>Quà sinh nhật VIP</strong>
+                            <span>03 vé 2D/3D miễn phí & 1 combo bắp nước lớn</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-item-icon"><i class="fas fa-crown"></i></div>
+                        <div class="benefit-item-content">
+                            <strong>Đặc quyền Platinum Lounge</strong>
+                            <span>Phòng chờ thương gia cao cấp, phục vụ nước uống miễn phí</span>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <div class="benefit-item-icon"><i class="fas fa-exchange-alt"></i></div>
+                        <div class="benefit-item-content">
+                            <strong>Miễn phí đổi/hoàn vé</strong>
+                            <span>Hỗ trợ hoàn vé nhanh trước giờ chiếu 2 tiếng</span>
+                        </div>
+                    </div>
+                {% endif %}
+                
+            </div>
+            
+            {% if profile.membership_tier != 'PLATINUM' %}
+                <button onclick="alertTierInfo()" class="btn-discover-platinum">Khám phá Platinum</button>
             {% else %}
-            <div class="badge-standard" style="display: inline-flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, 0.05); color: var(--text-muted); padding: 6px 16px; border-radius: 20px; font-weight: 600; font-size: 0.9rem; margin-top: 15px; border: 1px solid var(--glass-border);">
-                <i class="fas fa-user"></i> Thành viên chuẩn
-            </div>
+                <button onclick="alert('Bạn đã là thành viên bậc cao nhất Platinum! Cảm ơn sự đồng hành của bạn.')" class="btn-discover-platinum">Đồng hành cùng rạp</button>
             {% endif %}
         </div>
-    </div>
-
-    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 30px;">
-        <!-- Thông tin chi tiết -->
-        <div class="section-card" style="background: var(--glass-bg); padding: 30px; border-radius: 20px; border: 1px solid var(--glass-border);">
-            <h3 style="margin-bottom: 25px; font-weight: 700; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;">Thông tin cá nhân</h3>
-            
-            <form method="POST">
-                {% csrf_token %}
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.9rem;">Email</label>
-                    <input type="text" value="{{ user.email }}" disabled style="width: 100%; padding: 12px; border-radius: 10px; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); color: var(--text-muted);">
-                </div>
-                
-                <div style="margin-bottom: 25px;">
-                    <label style="display: block; color: var(--text-muted); margin-bottom: 8px; font-size: 0.9rem;">Số điện thoại</label>
-                    <input type="text" name="phone" value="{{ profile.phone_number|default:'' }}" placeholder="Cập nhật số điện thoại..." style="width: 100%; padding: 12px; border-radius: 10px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: white; outline: none; transition: border-color 0.3s;">
-                </div>
-                
-                <button type="submit" style="background: var(--gradient-brand); color: white; border: none; padding: 12px 30px; border-radius: 10px; font-weight: 700; cursor: pointer; transition: transform 0.2s;">
-                    Lưu thay đổi
-                </button>
-            </form>
-        </div>
-
-        <!-- Thống kê & Hạng -->
-        <div style="display: flex; flex-direction: column; gap: 30px;">
-            <div class="stat-card" style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.1), rgba(229, 9, 20, 0.1)); padding: 25px; border-radius: 20px; border: 1px solid var(--glass-border); text-align: center;">
-                <p style="color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-size: 0.8rem; margin-bottom: 10px;">Điểm tích lũy</p>
-                <h2 style="font-size: 3rem; font-weight: 900; color: #ffd700;">{{ profile.points }}</h2>
-                <p style="font-size: 0.9rem; margin-top: 10px;">Dùng điểm để đổi quà hoặc giảm giá vé!</p>
-            </div>
-
-            <div class="stat-card" style="background: var(--glass-bg); padding: 25px; border-radius: 20px; border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between;">
-                <div>
-                    <p style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 5px;">Số vé đã đặt</p>
-                    <h3 style="font-size: 1.8rem; font-weight: 800;">{{ bookings_count }}</h3>
-                </div>
-                <i class="fas fa-ticket-alt" style="font-size: 2.5rem; opacity: 0.2;"></i>
-            </div>
-
-            <div class="stat-card" style="background: var(--glass-bg); padding: 25px; border-radius: 20px; border: 1px solid var(--glass-border); display: flex; align-items: center; justify-content: space-between;">
-                <div>
-                    <p style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; margin-bottom: 5px;">Hạng thành viên</p>
-                    <h3 style="font-size: 1.5rem; font-weight: 800; color: var(--primary);">{{ profile.membership_tier }}</h3>
-                </div>
-                <i class="fas fa-award" style="font-size: 2.5rem; opacity: 0.2;"></i>
-            </div>
-        </div>
+        
     </div>
     
-    <!-- Phim yêu thích -->
-    <div class="favorites-section" style="margin-top: 40px; background: var(--glass-bg); padding: 30px; border-radius: 20px; border: 1px solid var(--glass-border);">
-        <h3 style="margin-bottom: 25px; font-weight: 700; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+    <!-- Favorites Section (Kept functionality) -->
+    <div class="dashboard-card favorites-card">
+        <h3 style="margin-bottom: 25px; font-weight: 800; font-size:1.4rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 12px; display: flex; align-items: center; gap: 10px; color: white;">
             <i class="fas fa-heart" style="color: #e50914;"></i> Phim Yêu Thích
         </h3>
         
         {% if favorite_movies %}
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 20px;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 20px;">
             {% for movie in favorite_movies %}
-            <a href="{% url 'movie_detail' movie.id %}" class="fav-movie-card" style="display: block; text-decoration: none; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.05); transition: 0.3s;">
+            <a href="{% url 'movie_detail' movie.id %}" class="fav-movie-card" style="display: block; text-decoration: none; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.03); transition: 0.3s; border: 1px solid var(--glass-border);">
                 <div style="position: relative; aspect-ratio: 2/3;">
                     {% if movie.poster %}
                     <img src="{{ movie.poster.url }}" alt="{{ movie.title }}" style="width: 100%; height: 100%; object-fit: cover;">
@@ -93,46 +957,202 @@
                     {% endif %}
                 </div>
                 <div style="padding: 10px;">
-                    <h4 style="font-size: 0.9rem; font-weight: 700; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">{{ movie.title }}</h4>
+                    <h4 style="font-size: 0.85rem; font-weight: 700; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">{{ movie.title }}</h4>
                 </div>
             </a>
             {% endfor %}
         </div>
         {% else %}
-        <div style="text-align: center; padding: 30px; color: var(--text-muted);">
-            <i class="far fa-heart" style="font-size: 3rem; opacity: 0.2; margin-bottom: 15px; display: block;"></i>
+        <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
+            <i class="far fa-heart" style="font-size: 2.5rem; opacity: 0.2; margin-bottom: 15px; display: block;"></i>
             <p>Bạn chưa thêm phim nào vào danh sách yêu thích.</p>
             <a href="{% url 'home' %}" style="display: inline-block; margin-top: 15px; color: var(--primary); text-decoration: none; font-weight: 600;">Khám phá phim ngay <i class="fas fa-arrow-right"></i></a>
         </div>
         {% endif %}
     </div>
 
-    <!-- Nút xem lịch sử -->
-    <div style="margin-top: 40px; text-align: center;">
-        <a href="{% url 'my_bookings' %}" style="display: inline-flex; align-items: center; gap: 10px; color: var(--text-muted); text-decoration: none; font-weight: 600; padding: 10px 20px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); transition: 0.3s;">
-            <i class="fas fa-history"></i> Xem lịch sử đặt vé chi tiết
+    <!-- Reviews Section -->
+    <div class="dashboard-card reviews-card" style="margin-top: 30px; margin-bottom: 30px;">
+        <h3 style="margin-bottom: 25px; font-weight: 800; font-size:1.4rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 12px; display: flex; align-items: center; gap: 10px; color: white;">
+            <i class="fas fa-comments" style="color: var(--primary);"></i> Bình Luận Của Tôi
+        </h3>
+        
+        {% if user_reviews %}
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            {% for r in user_reviews %}
+            <div style="display: flex; gap: 20px; align-items: flex-start; padding: 20px; background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 12px; transition: 0.3s;" class="fav-movie-card">
+                <div style="width: 60px; height: 90px; border-radius: 8px; overflow: hidden; flex-shrink: 0; background: #222;">
+                    {% if r.movie.poster %}
+                    <img src="{{ r.movie.poster.url }}" alt="{{ r.movie.title }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                    <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem; color: #888; text-align: center;">No Poster</div>
+                    {% endif %}
+                </div>
+                <div style="flex-grow: 1; min-width: 0;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                        <h4 style="margin: 0; font-size: 1.05rem; font-weight: 700; color: white;">{{ r.movie.title }}</h4>
+                        <span style="color: var(--accent-gold); font-size: 0.9rem; letter-spacing: 1px;">
+                            {% for i in "12345" %}{% if forloop.counter <= r.rating %}★{% else %}☆{% endif %}{% endfor %}
+                        </span>
+                    </div>
+                    <p style="margin: 8px 0; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; word-wrap: break-word;">{{ r.comment }}</p>
+
+                    {% if r.admin_reply %}
+                    <div class="admin-reply-box" style="margin-top: 10px; margin-bottom: 10px; padding: 12px 16px; background: rgba(245, 197, 24, 0.05); border-left: 3px solid var(--accent-gold); border-radius: 6px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <strong style="font-size: 0.82rem; color: var(--accent-gold);"><i class="fas fa-reply"></i> Phản hồi từ Admin</strong>
+                            <small style="font-size: 0.72rem; color: var(--text-muted);">{{ r.replied_at|date:"H:i - d/m/Y" }}</small>
+                        </div>
+                        <p style="margin: 0; font-size: 0.82rem; color: #e5e7eb; line-height: 1.5;">{{ r.admin_reply }}</p>
+                    </div>
+                    {% endif %}
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+                        <span style="font-size: 0.78rem; color: var(--text-muted);"><i class="far fa-clock"></i> {{ r.created_at|date:"d/m/Y H:i" }}</span>
+                        
+                        <form method="POST" onsubmit="return confirm('Bạn có chắc chắn muốn xóa bình luận này?')" style="margin: 0; padding: 0; background: transparent; border: none; box-shadow: none;">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_review">
+                            <input type="hidden" name="review_id" value="{{ r.id }}">
+                            <button type="submit" style="background: rgba(239, 68, 68, 0.1); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); padding: 5px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: 0.2s;">
+                                <i class="fas fa-trash-alt"></i> Xóa
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
+            <i class="far fa-comment-alt" style="font-size: 2.5rem; opacity: 0.2; margin-bottom: 15px; display: block;"></i>
+            <p>Bạn chưa viết bình luận nào.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- View details history button (Kept functionality) -->
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="{% url 'my_bookings' %}" style="display: inline-flex; align-items: center; gap: 10px; color: var(--text-secondary); text-decoration: none; font-weight: 600; padding: 12px 28px; border-radius: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); transition: 0.3s;">
+            <i class="fas fa-ticket-alt"></i> Xem tất cả vé đã đặt của tôi
         </a>
     </div>
 
 </div>
 
-<style>
-    input:focus {
-        border-color: var(--primary) !important;
-        background: rgba(255,255,255,0.1) !important;
+<!-- Glass Modal for Editing Profile -->
+<div id="edit-profile-modal" class="edit-profile-modal-overlay" onclick="if(event.target===this) closeEditModal()">
+    <div class="edit-profile-modal-card">
+        <button class="modal-close-btn" onclick="closeEditModal()">&times;</button>
+        <h3 style="margin-bottom: 25px; font-weight: 800; font-size: 1.45rem; color: white; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px;">Chỉnh sửa thông tin</h3>
+        
+        <form method="POST" enctype="multipart/form-data" style="background:transparent; border:none; padding:0; margin:0; box-shadow:none; max-width:unset;">
+            {% csrf_token %}
+            
+            <!-- Avatar Upload with Preview -->
+            <div style="margin-bottom: 25px; text-align: center;">
+                <label style="display: block; color: var(--text-muted); font-size: 0.88rem; font-weight:600; margin-bottom: 12px; text-align: left;">Ảnh đại diện</label>
+                <div class="avatar-upload-container" style="display: inline-block; position: relative;">
+                    <div class="avatar-upload-preview" onclick="document.getElementById('avatar-file-input').click()" style="width: 100px; height: 100px; border-radius: 50%; border: 2px solid var(--accent-gold); overflow: hidden; background: #222; margin: 0 auto; display: flex; align-items: center; justify-content: center; position: relative; cursor: pointer; box-shadow: 0 0 10px rgba(245, 197, 24, 0.25);">
+                        <img id="avatar-preview-img" src="{% if profile.avatar %}{{ profile.avatar.url }}{% else %}/media/default_avatar.png{% endif %}" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div class="avatar-upload-overlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); opacity: 0; transition: opacity 0.3s; display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-camera" style="color: white; font-size: 1.25rem;"></i>
+                        </div>
+                    </div>
+                    <input type="file" name="avatar" id="avatar-file-input" accept="image/*" style="display: none;" onchange="previewAvatar(this)">
+                    <button type="button" onclick="document.getElementById('avatar-file-input').click()" style="margin-top: 12px; background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: white; padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; cursor: pointer; font-weight: 600; transition: all 0.2s;">
+                        Chọn ảnh khác
+                    </button>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; color: var(--text-muted); font-size: 0.88rem; font-weight:600;">Email tài khoản</label>
+                <input type="text" value="{{ user.email }}" disabled style="width: 100%; padding: 12px 16px; border-radius: 10px; background: rgba(0,0,0,0.25); border: 1px solid var(--glass-border); color: var(--text-muted); margin-top: 8px;">
+            </div>
+            
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; color: var(--text-muted); font-size: 0.88rem; font-weight:600;">Họ và tên</label>
+                <input type="text" name="fullname" value="{{ user.get_full_name|default:'' }}" placeholder="Nhập họ và tên..." style="width: 100%; padding: 12px 16px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); color: white; outline: none; transition: border-color 0.3s; margin-top: 8px;">
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <label style="display: block; color: var(--text-muted); font-size: 0.88rem; font-weight:600;">Tuổi của bạn</label>
+                <input type="number" name="age" value="{{ profile.age|default:'' }}" min="1" max="120" placeholder="Nhập tuổi để xác thực..." style="width: 100%; padding: 12px 16px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); color: white; outline: none; transition: border-color 0.3s; margin-top: 8px;">
+            </div>
+            
+            <div style="margin-bottom: 25px;">
+                <label style="display: block; color: var(--text-muted); font-size: 0.88rem; font-weight:600;">Số điện thoại liên lạc</label>
+                <input type="text" name="phone" value="{{ profile.phone_number|default:'' }}" placeholder="Nhập số điện thoại mới..." style="width: 100%; padding: 12px 16px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid var(--glass-border); color: white; outline: none; transition: border-color 0.3s; margin-top: 8px;">
+            </div>
+            
+            <button type="submit" style="background: var(--gradient-brand); color: white; border: none; padding: 14px; border-radius: 50px; font-weight: 800; cursor: pointer; transition: transform 0.2s; width:100%; text-align:center; text-transform:uppercase; letter-spacing:0.5px;">
+                Cập nhật thông tin
+            </button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.progress-bar-fill').forEach(function(bar) {
+            const pct = bar.getAttribute('data-percentage');
+            if (pct) {
+                bar.style.width = pct + '%';
+            }
+        });
+    });
+
+    function openEditModal() {
+        const modal = document.getElementById('edit-profile-modal');
+        if (modal) {
+            // Move modal to body to escape any stacking context
+            if (modal.parentNode !== document.body) {
+                document.body.appendChild(modal);
+            }
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
     }
-    .badge-loyal {
-        animation: pulse-gold 2s infinite;
+    function closeEditModal() {
+        const modal = document.getElementById('edit-profile-modal');
+        if (modal) {
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
     }
-    @keyframes pulse-gold {
-        0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4); }
-        70% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
-        100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+    
+    function previewAvatar(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('avatar-preview-img').src = e.target.result;
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
     }
-    .fav-movie-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 20px rgba(0,0,0,0.3);
-        border: 1px solid rgba(255,255,255,0.2);
+    
+    function alertGiftExchange(giftName, points) {
+        const userPoints = parseInt("{{ profile.points }}");
+        if (giftName === 'Tất cả quà tặng') {
+            alert("Tính năng kho quà đang được nâng cấp hệ thống. Vui lòng liên hệ trực tiếp quầy vé ChickenCinema để cập nhật các ưu đãi mới nhất!");
+            return;
+        }
+        
+        if (userPoints < points) {
+            alert(`Bạn không đủ điểm để đổi quà "${giftName}". Bạn hiện có ${userPoints} điểm, cần thêm ${points - userPoints} điểm để quy đổi.`);
+        } else {
+            if (confirm(`Bạn có muốn đổi ${points} điểm để nhận "${giftName}" không?`)) {
+                alert(`Yêu cầu quy đổi quà "${giftName}" đã gửi thành công. Vui lòng xuất trình mã thành viên tại quầy vé để nhận quà!`);
+            }
+        }
     }
-</style>
+
+    function alertTierInfo() {
+        alert("✨ Chương trình thăng hạng Platinum:\n- Đạt mốc 3.000 XP tích lũy.\n- Nhận đặc quyền tích lũy 15% doanh số chi tiêu.\n- Miễn phí phòng chờ Platinum Lounge thương gia.\n- Đổi vé linh hoạt trước 2 tiếng.");
+    }
+</script>
 {% endblock %}

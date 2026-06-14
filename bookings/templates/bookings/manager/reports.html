@@ -5,28 +5,30 @@
 
 {% block content %}
 <div class="reports-container">
-    <!-- Top Bar -->
-    <div class="glass-panel reports-topbar">
+    <!-- Top Bar with Filters -->
+    <form method="GET" class="glass-panel reports-topbar">
+        <input type="hidden" name="tab" value="{{ active_tab }}">
         <div class="filters">
             <div class="filter-group">
                 <label>Từ ngày</label>
-                <input type="date" class="form-control" value="2026-05-01">
+                <input type="date" name="start_date" class="form-control" value="{{ start_date }}">
             </div>
             <div class="filter-group">
                 <label>Đến ngày</label>
-                <input type="date" class="form-control" value="2026-05-31">
+                <input type="date" name="end_date" class="form-control" value="{{ end_date }}">
             </div>
-            <button class="btn btn-outline" style="margin-top: 22px;"><i class="fas fa-filter"></i> Lọc</button>
+            <button type="button" class="btn btn-outline" style="margin-top: 22px;" data-today="{{ today|date:'Y-m-d' }}" onclick="const todayStr=this.dataset.today; this.form.querySelector('input[name=start_date]').value=todayStr; this.form.querySelector('input[name=end_date]').value=todayStr; this.form.submit();">Hôm nay</button>
+            <button type="submit" class="btn btn-outline" style="margin-top: 22px;"><i class="fas fa-filter"></i> Lọc</button>
         </div>
-        <button class="btn btn-primary"><i class="fas fa-file-pdf"></i> Xuất PDF / Excel</button>
-    </div>
+        <button type="button" class="btn btn-primary" onclick="window.print()"><i class="fas fa-file-pdf"></i> Xuất PDF / In</button>
+    </form>
 
-    <!-- Tabs -->
+    <!-- Tabs Navigation -->
     <div class="reports-tabs">
-        <button class="tab-btn active">Theo Phim</button>
-        <button class="tab-btn">Theo Suất Chiếu</button>
-        <button class="tab-btn">Theo Nhân Viên</button>
-        <button class="tab-btn">Phương Thức Thanh Toán</button>
+        <a href="?tab=movie&start_date={{ start_date }}&end_date={{ end_date }}" class="tab-btn {% if active_tab == 'movie' %}active{% endif %}">Theo Phim</a>
+        <a href="?tab=showtime&start_date={{ start_date }}&end_date={{ end_date }}" class="tab-btn {% if active_tab == 'showtime' %}active{% endif %}">Theo Suất Chiếu</a>
+        <a href="?tab=staff&start_date={{ start_date }}&end_date={{ end_date }}" class="tab-btn {% if active_tab == 'staff' %}active{% endif %}">Theo Nhân Viên</a>
+        <a href="?tab=payment&start_date={{ start_date }}&end_date={{ end_date }}" class="tab-btn {% if active_tab == 'payment' %}active{% endif %}">Phương Thức Thanh Toán</a>
     </div>
 
     <!-- Content Layout -->
@@ -38,44 +40,38 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Tên Phim</th>
-                            <th>Số vé bán</th>
-                            <th>Combo</th>
-                            <th>Tổng doanh thu</th>
+                            {% for header in table_headers %}
+                            <th>{{ header }}</th>
+                            {% endfor %}
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- MOCK DATA -->
+                        {% for row in table_rows %}
                         <tr>
-                            <td>Dune: Hành Tinh Cát 2</td>
-                            <td>1,245</td>
-                            <td>520</td>
-                            <td class="text-success">145.000.000 đ</td>
+                            {% if active_tab == 'showtime' %}
+                                <td>{{ row.col1 }}</td>
+                                <td>{{ row.col2 }}</td>
+                                <td>{{ row.col3 }}</td>
+                                <td>{{ row.col4 }}</td>
+                            {% elif active_tab == 'staff' %}
+                                <td>{{ row.col1 }}</td>
+                                <td>{{ row.col2 }}</td>
+                                <td>{{ row.col3 }}</td>
+                            {% elif active_tab == 'payment' %}
+                                <td>{{ row.col1 }}</td>
+                                <td>{{ row.col2 }}</td>
+                            {% else %} <!-- movie -->
+                                <td>{{ row.col1 }}</td>
+                                <td>{{ row.col2 }}</td>
+                                <td>{{ row.col3 }}</td>
+                            {% endif %}
+                            <td class="text-success">{{ row.revenue }} đ</td>
                         </tr>
+                        {% empty %}
                         <tr>
-                            <td>Mai</td>
-                            <td>980</td>
-                            <td>410</td>
-                            <td class="text-success">112.500.000 đ</td>
+                            <td colspan="{{ table_headers|length }}" style="text-align: center; color: var(--text-muted); padding: 30px 0;">Không có dữ liệu trong khoảng thời gian này.</td>
                         </tr>
-                        <tr>
-                            <td>Kung Fu Panda 4</td>
-                            <td>850</td>
-                            <td>600</td>
-                            <td class="text-success">98.000.000 đ</td>
-                        </tr>
-                        <tr>
-                            <td>Godzilla x Kong</td>
-                            <td>720</td>
-                            <td>310</td>
-                            <td class="text-success">85.000.000 đ</td>
-                        </tr>
-                        <tr>
-                            <td>Exhuma</td>
-                            <td>450</td>
-                            <td>120</td>
-                            <td class="text-success">52.000.000 đ</td>
-                        </tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
@@ -83,11 +79,12 @@
 
         <!-- Chart Side -->
         <div class="glass-panel chart-side">
-            <h4 style="margin-top:0; margin-bottom: 20px;">Trực quan hóa</h4>
-            <div style="height: 300px; margin-bottom: 30px;">
+            <h4 style="margin-top:0; margin-bottom: 20px;">Trực quan hóa (Top Doanh Thu)</h4>
+            <div style="height: 300px; margin-bottom: 30px; position: relative;">
                 <canvas id="barChart"></canvas>
             </div>
-            <div style="height: 250px; display: flex; justify-content: center;">
+            <h4 style="margin-top:0; margin-bottom: 20px;">Cơ cấu doanh thu (Tổng thời gian)</h4>
+            <div style="height: 250px; display: flex; justify-content: center; position: relative;">
                 <canvas id="pieChart"></canvas>
             </div>
         </div>
@@ -138,6 +135,12 @@
         cursor: pointer;
         font-weight: 600;
         transition: 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .tab-btn:hover {
+        background: rgba(255, 255, 255, 0.05);
+        color: white;
     }
     .tab-btn.active {
         background: var(--primary);
@@ -147,7 +150,7 @@
     
     .reports-content {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1.2fr 0.8fr;
         gap: 30px;
     }
     
@@ -165,21 +168,56 @@
         font-weight: 600;
     }
     .text-success { color: var(--success); font-weight: bold; }
+
+    @media print {
+        body * {
+            visibility: hidden;
+        }
+        .reports-container, .reports-container * {
+            visibility: visible;
+        }
+        .reports-container {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+        }
+        .reports-topbar, .reports-tabs {
+            display: none !important;
+        }
+        .glass-panel {
+            border: none !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block extra_js %}
+<!-- Data for Charts passed from Django to JSON script tags to prevent IDE script parsing errors -->
+<script id="bar-labels-data" type="application/json">{{ bar_labels|safe }}</script>
+<script id="bar-data-data" type="application/json">{{ bar_data|safe }}</script>
+<script id="pie-labels-data" type="application/json">{{ pie_labels|safe }}</script>
+<script id="pie-data-data" type="application/json">{{ pie_data|safe }}</script>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    // MOCK DATA FOR CHARTS
+    // Parse data from JSON script tags
+    const barLabels = JSON.parse(document.getElementById('bar-labels-data').textContent);
+    const barData = JSON.parse(document.getElementById('bar-data-data').textContent);
+    const pieLabels = JSON.parse(document.getElementById('pie-labels-data').textContent);
+    const pieData = JSON.parse(document.getElementById('pie-data-data').textContent);
+
+    // Live Dynamic Bar Chart data
     const barCtx = document.getElementById('barChart').getContext('2d');
     new Chart(barCtx, {
         type: 'bar',
         data: {
-            labels: ['Dune 2', 'Mai', 'Kung Fu Panda', 'Godzilla', 'Exhuma'],
+            labels: barLabels,
             datasets: [{
                 label: 'Doanh thu (VNĐ)',
-                data: [145, 112.5, 98, 85, 52],
+                data: barData,
                 backgroundColor: '#e50914',
                 borderRadius: 4
             }]
@@ -187,22 +225,38 @@
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
+            plugins: { 
+                legend: { display: false } 
+            },
             scales: {
-                y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9ca3af' } },
-                x: { grid: { display: false }, ticks: { color: '#9ca3af' } }
+                y: { 
+                    grid: { color: 'rgba(255,255,255,0.05)' }, 
+                    ticks: { 
+                        color: '#9ca3af',
+                        callback: function(value) {
+                            return value.toLocaleString('vi-VN') + ' đ';
+                        }
+                    } 
+                },
+                x: { 
+                    grid: { display: false }, 
+                    ticks: { color: '#9ca3af' } 
+                }
             }
         }
     });
 
+    // Live Dynamic Pie Chart data
     const pieCtx = document.getElementById('pieChart').getContext('2d');
+    const showPie = pieData.reduce((a, b) => a + b, 0) > 0;
+    
     new Chart(pieCtx, {
         type: 'doughnut',
         data: {
-            labels: ['Vé', 'Combo'],
+            labels: showPie ? pieLabels : ['Không có dữ liệu'],
             datasets: [{
-                data: [70, 30],
-                backgroundColor: ['#e50914', '#f59e0b'],
+                data: showPie ? pieData : [1],
+                backgroundColor: showPie ? ['#e50914', '#f59e0b'] : ['rgba(255,255,255,0.1)'],
                 borderWidth: 0
             }]
         },
@@ -210,7 +264,10 @@
             responsive: true,
             maintainAspectRatio: false,
             plugins: {
-                legend: { position: 'right', labels: { color: '#fff' } }
+                legend: { 
+                    position: 'bottom', 
+                    labels: { color: '#fff' } 
+                }
             }
         }
     });

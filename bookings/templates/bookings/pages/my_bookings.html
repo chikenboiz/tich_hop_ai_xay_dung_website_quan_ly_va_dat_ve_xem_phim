@@ -2,68 +2,567 @@
 {% load static %}
 {% load humanize %}
 {% load vn_filters %}
+{% load custom_filters %}
+
+{% block title %}Vé của tôi - ChickenCinema{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Styling for the new premium ticket container */
+    .tickets-wrapper {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 25px;
+        max-width: 850px;
+        margin: 0 auto;
+    }
+    
+    .premium-ticket {
+        position: relative;
+        display: flex;
+        background: var(--bg-card);
+        border: 1px solid var(--glass-border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        box-shadow: var(--shadow-md);
+        transition: transform var(--t-normal) var(--ease), box-shadow var(--t-normal) var(--ease), border-color var(--t-normal) var(--ease);
+        z-index: 1;
+    }
+    
+    .premium-ticket:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg), 0 10px 30px rgba(0, 0, 0, 0.4);
+        border-color: rgba(229, 9, 20, 0.3);
+    }
+    
+    /* Background blur effect using movie poster */
+    .ticket-backdrop {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-size: cover;
+        background-position: center;
+        filter: blur(25px) brightness(0.12);
+        opacity: 0.18;
+        z-index: -1;
+        pointer-events: none;
+        transition: opacity var(--t-normal) var(--ease);
+    }
+    
+    [data-theme="light"] .ticket-backdrop {
+        filter: blur(25px) brightness(0.95);
+        opacity: 0.08;
+    }
+    
+    .premium-ticket:hover .ticket-backdrop {
+        opacity: 0.28;
+    }
+    
+    /* Left side: QR Stub */
+    .ticket-stub {
+        width: 180px;
+        padding: 25px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.25);
+        border-right: 2px dashed var(--glass-border);
+        position: relative;
+        text-align: center;
+    }
+    
+    [data-theme="light"] .ticket-stub {
+        background: rgba(0, 0, 0, 0.03);
+    }
+    
+    .ticket-qr-wrapper {
+        position: relative;
+        width: 110px;
+        height: 110px;
+        background: #fff;
+        padding: 6px;
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform var(--t-normal) var(--ease), box-shadow var(--t-normal) var(--ease);
+    }
+    
+    .premium-ticket:hover .ticket-qr-wrapper {
+        transform: scale(1.05);
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
+    }
+    
+    .ticket-qr-wrapper img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+    
+    .ticket-code {
+        font-family: 'Be Vietnam Pro', 'Inter', -apple-system, sans-serif;
+        font-weight: 800;
+        font-size: 1.1rem;
+        letter-spacing: 1.5px;
+        color: var(--text-primary);
+        margin-bottom: 12px;
+        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    
+    /* Ticket divider notches */
+    .ticket-divider-notches {
+        position: relative;
+        width: 0;
+        align-self: stretch;
+    }
+    
+    .ticket-divider-notches::before,
+    .ticket-divider-notches::after {
+        content: '';
+        position: absolute;
+        left: -12px;
+        width: 24px;
+        height: 24px;
+        background: var(--bg-base);
+        border: 1px solid var(--glass-border);
+        border-radius: 50%;
+        z-index: 5;
+    }
+    
+    .ticket-divider-notches::before {
+        top: -12px;
+        box-shadow: inset 0 -3px 4px rgba(0,0,0,0.4);
+    }
+    
+    .ticket-divider-notches::after {
+        bottom: -12px;
+        box-shadow: inset 0 3px 4px rgba(0,0,0,0.4);
+    }
+    
+    [data-theme="light"] .ticket-divider-notches::before {
+        box-shadow: inset 0 -2px 3px rgba(0,0,0,0.08);
+    }
+    [data-theme="light"] .ticket-divider-notches::after {
+        box-shadow: inset 0 2px 3px rgba(0,0,0,0.08);
+    }
+    
+    /* Right side: Ticket Info */
+    .ticket-info {
+        flex: 1;
+        padding: 25px 30px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+    }
+    
+    .ticket-movie-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        margin-bottom: 8px;
+    }
+    
+    .ticket-movie-title {
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--text-primary);
+        margin: 0;
+        line-height: 1.25;
+    }
+    
+    .ticket-badges {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+    
+    .ticket-badge-format {
+        background: var(--primary-soft);
+        color: var(--primary);
+        border: 1px solid rgba(229, 9, 20, 0.25);
+        padding: 2px 8px;
+        border-radius: var(--radius-xs);
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+    
+    /* Details Row */
+    .ticket-details-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+        gap: 12px;
+        margin: 12px 0;
+        padding: 12px 0;
+        border-top: 1px dashed var(--glass-border);
+        border-bottom: 1px dashed var(--glass-border);
+    }
+    
+    .detail-item {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .detail-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    
+    .detail-value {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    /* Seats and Services styling */
+    .ticket-meta-section {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+    
+    .seat-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+    }
+    
+    .seat-pill {
+        background: rgba(245, 197, 24, 0.1);
+        border: 1px solid rgba(245, 197, 24, 0.25);
+        color: var(--accent-gold);
+        padding: 2px 8px;
+        border-radius: var(--radius-xs);
+        font-size: 0.78rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .services-list {
+        font-size: 0.82rem;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+    
+    .service-tag {
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 2px 8px;
+        border-radius: var(--radius-xs);
+        font-size: 0.78rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    [data-theme="light"] .service-tag {
+        background: rgba(0, 0, 0, 0.03);
+        border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+    
+    /* Ticket Footer */
+    .ticket-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: auto;
+        padding-top: 10px;
+    }
+    
+    .ticket-price-box {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+    
+    .ticket-price-amount {
+        font-size: 1.3rem;
+        font-weight: 800;
+        color: var(--accent-teal);
+        text-shadow: 0 0 10px rgba(0, 212, 170, 0.1);
+    }
+    
+    /* Beautiful Status Badge Classes */
+    .status-badge {
+        display: inline-block;
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: var(--shadow-sm);
+    }
+    
+    .status-badge.status-PENDING {
+        background: rgba(245, 197, 24, 0.15);
+        color: var(--accent-gold);
+        border: 1.5px solid var(--accent-gold);
+    }
+    
+    .status-badge.status-CONFIRMED {
+        background: rgba(0, 212, 170, 0.15);
+        color: var(--accent-teal);
+        border: 1.5px solid var(--accent-teal);
+    }
+    
+    .status-badge.status-CANCELLED,
+    .status-badge.status-REFUNDED {
+        background: rgba(229, 9, 20, 0.12);
+        color: var(--primary);
+        border: 1.5px solid var(--primary);
+    }
+    
+    .status-badge.status-REFUND_PENDING {
+        background: rgba(26, 127, 207, 0.15);
+        color: #1a7fcf;
+        border: 1.5px solid #1a7fcf;
+    }
+    
+    .status-badge.status-REFUND_REJECTED {
+        background: rgba(229, 9, 20, 0.15);
+        color: var(--primary);
+        border: 1.5px solid var(--primary);
+    }
+    
+    /* Action Buttons */
+    .ticket-btn-rebook {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        color: var(--text-primary);
+        padding: 8px 18px;
+        border-radius: var(--radius-pill);
+        font-size: 0.85rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: all var(--t-fast) var(--ease);
+    }
+    
+    .ticket-btn-rebook:hover {
+        background: var(--gradient-brand);
+        color: white;
+        border-color: transparent;
+        box-shadow: var(--shadow-glow);
+        transform: translateY(-2px);
+    }
+    
+    .ticket-btn-pay {
+        background: var(--gradient-brand);
+        color: white;
+        padding: 8px 18px;
+        border-radius: var(--radius-pill);
+        font-size: 0.85rem;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 4px 10px rgba(229, 9, 20, 0.3);
+        transition: all var(--t-fast) var(--ease);
+    }
+    
+    .ticket-btn-pay:hover {
+        box-shadow: var(--shadow-glow);
+        transform: translateY(-2px);
+        color: white;
+    }
+    
+    /* Empty State style */
+    .empty-tickets-container {
+        text-align: center;
+        padding: 60px 20px;
+        background: var(--bg-card);
+        border: 1px dashed var(--glass-border);
+        border-radius: var(--radius-md);
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    /* Responsive adjustment */
+    @media (max-width: 768px) {
+        .premium-ticket {
+            flex-direction: column;
+        }
+        
+        .ticket-stub {
+            width: 100%;
+            border-right: none;
+            border-bottom: 2px dashed var(--glass-border);
+            padding: 24px;
+        }
+        
+        .ticket-divider-notches {
+            height: 0;
+            width: 100%;
+        }
+        
+        .ticket-divider-notches::before,
+        .ticket-divider-notches::after {
+            top: -12px;
+            left: auto;
+        }
+        
+        .ticket-divider-notches::before {
+            left: -12px;
+        }
+        
+        .ticket-divider-notches::after {
+            right: -12px;
+        }
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<h2 style="text-align: center; margin-bottom: 30px;">LỊCH SỬ ĐẶT VÉ</h2>
+<h2 class="section-title" style="justify-content: center; margin-bottom: 40px; margin-top: 20px;">
+    <i class="fa-solid fa-ticket"></i> LỊCH SỬ ĐẶT VÉ
+</h2>
 
-<div style="max-width: 800px; margin: 0 auto;">
+<div class="tickets-wrapper">
     {% if bookings %}
-    {% for booking in bookings %}
-    <div class="ticket-container" style="margin-bottom: 20px;">
-        <div class="ticket"
-            style="display: flex; background: #222; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.5);">
-            <!-- Left: QR & Status -->
-            <div class="ticket-header"
-                style="width: 150px; background: #333; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; border-right: 2px dashed #555;">
-                <div class="qr-box"
-                    style="width: 100px; height: 100px; background: white; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 4px;">
+        {% for booking in bookings %}
+        <div class="premium-ticket">
+            <!-- Movie Poster Backdrop -->
+            {% if booking.showtime.movie.poster %}
+            <div class="ticket-backdrop" style="background-image: url('{{ booking.showtime.movie.poster.url }}');"></div>
+            {% endif %}
+
+            <!-- Left: QR Code & Status -->
+            <div class="ticket-stub">
+                <div class="ticket-qr-wrapper">
                     {% if booking.qr_code %}
-                    <img src="{{ booking.qr_code.url }}" alt="QR" style="width: 100%; height: 100%; object-fit: contain;">
+                    <img src="{{ booking.qr_code.url }}" alt="QR Code Ticket">
                     {% else %}
-                    <span style="color: black; font-weight: bold;">QR</span>
+                    <span style="color: var(--text-muted); font-size: 0.8rem; font-weight: bold;">CHƯA CÓ QR</span>
                     {% endif %}
                 </div>
-                <div style="font-weight: bold; color: #fff;">#{{ booking.id }}</div>
+                <div class="ticket-code">#{{ booking.booking_code|default:booking.id }}</div>
                 <span class="status-badge status-{{ booking.status }}">
-                    {{ booking.status }}
+                    {{ booking.get_status_display }}
                 </span>
+                {% if booking.status == 'CONFIRMED' %}
+                    {% if booking.is_checked_in %}
+                        <span class="status-badge" style="margin-top: 6px; background: rgba(16, 185, 129, 0.15); color: #10b981; border: 1.5px solid #10b981;">
+                            Đã vào rạp
+                        </span>
+                    {% elif booking.is_expired %}
+                        <span class="status-badge" style="margin-top: 6px; background: rgba(229, 9, 20, 0.12); color: var(--primary); border: 1.5px solid var(--primary);">
+                            Vắng mặt / Trễ
+                        </span>
+                    {% else %}
+                        <span class="status-badge" style="margin-top: 6px; background: rgba(245, 158, 11, 0.15); color: var(--accent-gold); border: 1.5px solid var(--accent-gold);">
+                            Chưa vào rạp
+                        </span>
+                    {% endif %}
+                {% endif %}
             </div>
 
+            <!-- Punch notch separator -->
+            <div class="ticket-divider-notches"></div>
+
             <!-- Right: Details -->
-            <div class="ticket-body" style="flex: 1; padding: 20px;">
-                <h3 style="margin-top: 0; color: var(--primary-color);">{{ booking.showtime.movie.title }}</h3>
-                <div style="display: flex; gap: 20px; font-size: 0.9rem; color: #ccc;">
-                    <span>🕒 {{ booking.showtime.start_time|date:"H:i - d/m/Y" }}</span>
-                    <span>📍 {{ booking.showtime.room.name }}</span>
+            <div class="ticket-info">
+                <div>
+                    <div class="ticket-movie-header">
+                        <h3 class="ticket-movie-title">{{ booking.showtime.movie.title }}</h3>
+                        <div class="ticket-badges">
+                            <span class="age-badge age-{{ booking.showtime.movie.age_limit }}">{{ booking.showtime.movie.age_limit }}</span>
+                            <span class="ticket-badge-format">{{ booking.showtime.format_type }}</span>
+                        </div>
+                    </div>
+
+                    <div class="ticket-details-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Suất chiếu</span>
+                            <span class="detail-value">
+                                <i class="fa-solid fa-clock"></i> {{ booking.showtime.start_time|date:"H:i — d/m/Y" }}
+                            </span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="detail-label">Phòng chiếu</span>
+                            <span class="detail-value">
+                                <i class="fa-solid fa-location-dot"></i> {{ booking.showtime.room.name }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Meta section: Seats and Services -->
+                    <div class="ticket-meta-section">
+                        <div class="seat-pills">
+                            <span class="detail-label" style="display: block; margin-bottom: 2px; width: 100%;">Ghế đã chọn:</span>
+                            {% for seat in booking.seats|split:"," %}
+                            <span class="seat-pill">
+                                <i class="fa-solid fa-couch"></i> {{ seat }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        
+                        {% if booking.bookingservice_set.all %}
+                        <div style="margin-top: 8px;">
+                            <span class="detail-label" style="display: block; margin-bottom: 4px;">Dịch vụ ăn uống:</span>
+                            <div class="services-list">
+                                {% for item in booking.bookingservice_set.all %}
+                                <span class="service-tag">
+                                    <i class="fa-solid fa-cookie-bite"></i> {{ item.quantity }}x {{ item.service.name }}
+                                </span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
                 </div>
 
-                <hr style="border-color: #444; margin: 10px 0;">
-
-                <p style="margin: 5px 0;"><strong>Ghế:</strong> {{ booking.seats }}</p>
-
-                {% if booking.bookingservice_set.all %}
-                <p style="margin: 5px 0;"><strong>Dịch vụ:</strong>
-                    {% for item in booking.bookingservice_set.all %}
-                    {{ item.quantity }}x {{ item.service.name }}{% if not forloop.last %}, {% endif %}
-                    {% endfor %}
-                </p>
-                {% endif %}
-
-                <div style="margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
-                    <span style="font-size: 1.2rem; font-weight: bold; color: #2ecc71;">{{ booking.total_price|vn_currency }}Đ</span>
-                    <a href="{% url 'movie_detail' booking.showtime.movie.id %}"
-                        style="color: var(--primary-color); text-decoration: none; font-size: 0.9rem;">Đặt lại phim này
-                        &rarr;</a>
+                <div class="ticket-footer">
+                    <div class="ticket-price-box">
+                        <span class="detail-label">Tổng tiền</span>
+                        <span class="ticket-price-amount">{{ booking.total_price|vn_currency }}Đ</span>
+                    </div>
+                    
+                    {% if booking.status == 'PENDING' %}
+                    <a href="{% url 'booking_payment' booking.id %}" class="ticket-btn-pay">
+                        <i class="fa-solid fa-credit-card"></i> Thanh toán ngay
+                    </a>
+                    {% else %}
+                    <a href="{% url 'movie_detail' booking.showtime.movie.id %}" class="ticket-btn-rebook">
+                        <i class="fa-solid fa-rotate-left"></i> Đặt lại phim này
+                    </a>
+                    {% endif %}
                 </div>
             </div>
         </div>
-    </div>
-    {% endfor %}
+        {% endfor %}
     {% else %}
-    <p style="text-align: center; color: #888; font-size: 1.1rem; margin-top: 50px;">Bạn chưa đặt vé nào.</p>
-    <div style="text-align: center; margin-top: 20px;">
-        <a href="{% url 'home' %}" class="btn-booking">Đặt vé ngay!</a>
-    </div>
+        <div class="empty-tickets-container">
+            <i class="fa-solid fa-ticket-simple" style="font-size: 3.5rem; color: var(--text-muted); margin-bottom: 20px; display: block;"></i>
+            <h3 style="color: var(--text-primary); margin-bottom: 10px; font-weight: 700;">Bạn chưa đặt vé nào</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 25px; font-size: 0.95rem;">Hãy khám phá các phim đang hot và đặt vé ngay hôm nay!</p>
+            <a href="{% url 'home' %}" class="btn-primary" style="display: inline-flex;">
+                <i class="fa-solid fa-film"></i> Đặt vé ngay!
+            </a>
+        </div>
     {% endif %}
 </div>
 {% endblock %}

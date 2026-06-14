@@ -60,7 +60,7 @@ def create_momo_payment(booking, request):
     amount = str(int(booking.total_price))
     order_id = f"{booking.id}_{str(uuid.uuid4())[:8]}"
     request_id = str(uuid.uuid4())
-    order_info = f"Thanh toán vé phim CinemaPro - Đơn hàng #{booking.id}"
+    order_info = f"Thanh toán vé phim ChickenCinema - Đơn hàng #{booking.id}"
     
     if getattr(settings, 'MOMO_USE_SIMULATION', False):
         pay_url = request.build_absolute_uri(
@@ -81,7 +81,7 @@ def create_momo_payment(booking, request):
     # MoMo sandbox doesn't like localhost/127.0.0.1 in some cases, 
     # but since we use ngrok, request.build_absolute_uri should be fine.
     
-    request_type = "payWithMethod"
+    request_type = "captureWallet"
     extra_data = ""
     
     raw_signature = (
@@ -105,8 +105,8 @@ def create_momo_payment(booking, request):
     
     payload = {
         "partnerCode": settings.MOMO_PARTNER_CODE,
-        "partnerName": "CinemaPro",
-        "storeId": "CinemaPro",
+        "partnerName": "ChickenCinema",
+        "storeId": "ChickenCinema",
         "requestId": request_id,
         "amount": amount,
         "orderId": order_id,
@@ -251,13 +251,23 @@ def generate_ticket_qr(booking):
 
 def _send_ticket_email_async(booking):
     try:
+        # Reload booking từ DB để lấy thông tin mới nhất (tránh race condition với IPN)
+        from .models import Booking as BookingModel
+        booking = BookingModel.objects.select_related('user', 'showtime__movie', 'showtime__room').get(pk=booking.id)
+
+        # Chỉ gửi email khi booking đã được xác nhận thanh toán thành công
+        if booking.status != 'CONFIRMED':
+            logger.info(f"Booking {booking.id} chưa được xác nhận (status={booking.status}). Không gửi email.")
+            return
+
         # Đảm bảo có mã QR trước khi gửi email
         if not booking.qr_code:
             generate_qr(booking)
 
+        # Ưu tiên customer_email, fallback sang user.email
         recipient_email = booking.customer_email or (booking.user.email if booking.user else None)
         if not recipient_email:
-            logger.warning(f"Booking {booking.id} không có địa chỉ email. Bỏ qua việc gửi email xác nhận.")
+            logger.warning(f"Booking {booking.id} không có địa chỉ email nào (customer_email={booking.customer_email}, user.email={booking.user.email if booking.user else 'N/A'}). Bỏ qua việc gửi email xác nhận.")
             return
 
         subject = f"🎬 Xác nhận vé xem phim — {booking.showtime.movie.title}"
@@ -272,7 +282,7 @@ def _send_ticket_email_async(booking):
         email = EmailMultiAlternatives(
             subject,
             text_content,
-            settings.DEFAULT_FROM_EMAIL or 'noreply@cinemapro.com',
+            settings.DEFAULT_FROM_EMAIL or 'noreply@chickencinema.com',
             [recipient_email]
         )
         email.attach_alternative(html_content, "text/html")
@@ -291,11 +301,60 @@ def _send_ticket_email_async(booking):
 
         email.send()
         logger.info(f"Đã gửi email xác nhận đặt vé thành công tới {recipient_email} cho Booking {booking.id}")
+
+        # Đánh dấu đã gửi email vào DB để tránh gửi lại
+        BookingModel.objects.filter(pk=booking.id).update(email_sent=True)
     except Exception as e:
-        logger.error(f"Gửi email thất bại cho Booking {booking.id}: {e}")
+        logger.error(f"Gửi email thất bại cho Booking {booking.id}: {e}", exc_info=True)
 
 def send_ticket_email(booking):
-    """Gửi email xác nhận đặt vé (chạy dưới dạng bất đồng bộ trong Thread)"""
+    """Gửi email xác nhận đặt vé (chạy dưới dạng bất đồng bộ trong Thread).
+    Kiểm tra flag email_sent trong DB để tránh gửi trùng lặp."""
+    # Kiểm tra flag trong DB (đáng tin cậy hơn session)
+    if getattr(booking, 'email_sent', False):
+        logger.info(f"Email đã được gửi trước đó cho Booking {booking.id}. Bỏ qua.")
+        return
     thread = threading.Thread(target=_send_ticket_email_async, args=(booking,))
+    thread.daemon = True
     thread.start()
+
+
+def cleanup_expired_bookings(showtime):
+    """
+    Tự động quét toàn bộ Booking trạng thái PENDING quá 10 phút của suất chiếu,
+    cập nhật thành CANCELLED và gửi tín hiệu seats_released qua WebSocket.
+    """
+    from django.utils import timezone
+    from .models import Booking
+    from channels.layers import get_channel_layer
+    from asgiref.sync import async_to_sync
+
+    expired_time = timezone.now() - timezone.timedelta(minutes=10)
+    expired_bookings = Booking.objects.filter(
+        showtime=showtime,
+        status='PENDING',
+        created_at__lt=expired_time
+    )
+    
+    if expired_bookings.exists():
+        channel_layer = get_channel_layer()
+        for b in expired_bookings:
+            b.status = 'CANCELLED'
+            b.save()
+            
+            # Giải phóng ghế qua WebSocket
+            if b.seats:
+                seat_ids = [s.strip() for s in b.seats.split(',') if s.strip()]
+                try:
+                    async_to_sync(channel_layer.group_send)(
+                        f"showtime_{showtime.id}",
+                        {
+                            "type": "seats_released",
+                            "session_id": "system",
+                            "seat_ids": seat_ids
+                        }
+                    )
+                except Exception:
+                    pass
+
 

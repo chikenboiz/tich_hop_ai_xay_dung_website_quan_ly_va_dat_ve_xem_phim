@@ -1,106 +1,585 @@
 {% extends 'bookings/manager/manager_base.html' %}
 {% load static %}
+{% load custom_filters %}
 
 {% block page_title %}Quản Lý Nhân Viên & Lịch Ca{% endblock %}
 
 {% block content %}
+<!-- Hiển thị các thông điệp thông báo từ Django Backend -->
+{% if messages %}
+<div style="margin-bottom: 20px;">
+    {% for message in messages %}
+    <div class="glass-panel {% if message.tags == 'success' %}msg-success{% elif message.tags == 'error' %}msg-danger{% else %}msg-warning{% endif %}" style="padding: 15px; margin-bottom: 10px;">
+        <i class="fas {% if message.tags == 'success' %}fa-check-circle text-success{% elif message.tags == 'error' %}fa-exclamation-circle text-danger{% else %}fa-exclamation-triangle text-warning{% endif %}"></i> {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
 <div class="staff-container">
-    <div class="glass-panel" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;">
+    <div class="glass-panel" style="margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; padding: 15px 24px;">
         <div class="tabs">
-            <button class="tab-btn">Danh Sách Nhân Viên</button>
-            <button class="tab-btn active">Lịch Ca Tuần (10/05 - 16/05)</button>
-        </div>
-        <div>
-            <button class="btn btn-outline" style="margin-right: 10px;"><i class="fas fa-chevron-left"></i> Tuần trước</button>
-            <button class="btn btn-outline">Tuần sau <i class="fas fa-chevron-right"></i></button>
+            <a href="?tab=calendar" class="tab-btn {% if active_tab == 'calendar' %}active{% endif %}" style="text-decoration: none;">Lịch Ca Tuần ({{ week_start }} - {{ week_end }})</a>
+            <a href="?tab=list" class="tab-btn {% if active_tab == 'list' %}active{% endif %}" style="text-decoration: none;">Danh Sách Nhân Viên ({{ staff_users|length }})</a>
+            <a href="?tab=attendance" class="tab-btn {% if active_tab == 'attendance' %}active{% endif %}" style="text-decoration: none;">Lịch Sử Điểm Danh</a>
         </div>
     </div>
 
-    <!-- Calendar Grid -->
-    <div class="glass-panel calendar-wrapper">
+    {% if active_tab == 'list' %}
+    <!-- STAFF LIST & ADD STAFF FORM -->
+    <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px;">
+        <!-- Left: Staff Table -->
+        <div class="glass-panel" style="padding: 0; overflow: hidden;">
+            <div style="padding: 20px; border-bottom: 1px solid var(--border-color);">
+                <h3 style="margin: 0;">Danh sách nhân viên POS</h3>
+            </div>
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+                    <thead>
+                        <tr style="background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--border-color);">
+                            <th style="padding: 15px;">Tài khoản</th>
+                            <th style="padding: 15px;">Họ và tên</th>
+                            <th style="padding: 15px;">Email</th>
+                            <th style="padding: 15px;">Rạp làm việc</th>
+                            <th style="padding: 15px;">Ngày tạo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for staff in staff_users %}
+                        <tr style="border-bottom: 1px solid var(--border-color); transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.01)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: 600; color: var(--primary);">{{ staff.username }}</td>
+                            <td style="padding: 15px;">{{ staff.first_name }} {{ staff.last_name }}</td>
+                            <td style="padding: 15px; color: var(--text-muted);">{{ staff.email }}</td>
+                            <td style="padding: 15px;"><span class="badge badge-success">{{ staff.profile.cinema_location|default:"ChickenCinema Main" }}</span></td>
+                            <td style="padding: 15px; color: var(--text-muted);">{{ staff.date_joined|date:"d/m/Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" style="padding: 30px; text-align: center; color: var(--text-muted);">
+                                Chưa có nhân viên nào trong hệ thống.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Right: Add Staff Form -->
+        <div class="glass-panel">
+            <h3 style="margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Thêm nhân viên mới</h3>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_staff">
+                
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Tên tài khoản (Username) *</label>
+                    <input type="text" name="username" class="form-control" required style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Mật khẩu *</label>
+                    <input type="password" name="password" class="form-control" required style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none;">
+                </div>
+                
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Email *</label>
+                    <input type="email" name="email" class="form-control" required style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none;">
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                    <div class="form-group">
+                        <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Họ (First name)</label>
+                        <input type="text" name="first_name" class="form-control" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none;">
+                    </div>
+                    <div class="form-group">
+                        <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Tên (Last name)</label>
+                        <input type="text" name="last_name" class="form-control" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none;">
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Rạp chiếu phân bổ</label>
+                    <input type="text" name="cinema_location" class="form-control" placeholder="Ví dụ: ChickenCinema Nguyễn Trãi" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none;">
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-weight: 600;"><i class="fas fa-plus"></i> Tạo tài khoản nhân viên</button>
+            </form>
+        </div>
+    </div>
+
+    {% elif active_tab == 'attendance' %}
+    <!-- STAFF ATTENDANCE LOGS -->
+    <div style="display: grid; grid-template-columns: 2.2fr 1fr; gap: 30px;">
+        <!-- Left: Attendance Logs Table -->
+        <div class="glass-panel" style="padding: 0; overflow: hidden; display: flex; flex-direction: column;">
+            <div style="padding: 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <h3 style="margin: 0;">Lịch sử điểm danh toàn bộ nhân viên</h3>
+                
+                <!-- Filters Form -->
+                <form method="GET" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                    <input type="hidden" name="tab" value="attendance">
+                    
+                    <select name="staff_id" style="background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; outline: none;">
+                        <option value="">-- Tất cả nhân viên --</option>
+                        {% for staff in staff_users %}
+                        <option value="{{ staff.id }}" {% if staff_filter|add:"" == staff.id|add:"" %}selected{% endif %}>{{ staff.first_name }} {{ staff.last_name }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <select name="status" style="background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; outline: none;">
+                        <option value="">-- Tất cả trạng thái --</option>
+                        <option value="ON_TIME" {% if status_filter == 'ON_TIME' %}selected{% endif %}>Đúng giờ</option>
+                        <option value="LATE" {% if status_filter == 'LATE' %}selected{% endif %}>Đi muộn</option>
+                        <option value="EARLY_LEAVE" {% if status_filter == 'EARLY_LEAVE' %}selected{% endif %}>Về sớm</option>
+                        <option value="COMPLETED" {% if status_filter == 'COMPLETED' %}selected{% endif %}>Hoàn thành ca</option>
+                        <option value="EXCUSED" {% if status_filter == 'EXCUSED' %}selected{% endif %}>Xin phép</option>
+                        <option value="ABSENT" {% if status_filter == 'ABSENT' %}selected{% endif %}>Vắng mặt</option>
+                    </select>
+
+                    <input type="date" name="date" value="{{ date_filter|default:'' }}" style="background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--border-color); padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; outline: none;">
+                    
+                    <button type="button" class="btn btn-outline" style="padding: 8px 15px; font-size: 0.85rem;" data-today="{{ today|date:'Y-m-d' }}" onclick="this.form.querySelector('input[type=date]').value=this.dataset.today; this.form.submit();">Hôm nay</button>
+                    <button type="submit" class="btn btn-primary" style="padding: 8px 15px; font-size: 0.85rem;"><i class="fas fa-search"></i> Lọc</button>
+                    <a href="?tab=attendance" class="btn btn-outline" style="padding: 8px 15px; font-size: 0.85rem; text-decoration: none;">Reset</a>
+                </form>
+            </div>
+            
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+                    <thead>
+                        <tr style="background: rgba(0,0,0,0.2); border-bottom: 1px solid var(--border-color);">
+                            <th style="padding: 15px;">Nhân viên</th>
+                            <th style="padding: 15px;">Ngày</th>
+                            <th style="padding: 15px;">Ca làm</th>
+                            <th style="padding: 15px;">Check-in / Check-out</th>
+                            <th style="padding: 15px;">Trạng thái</th>
+                            <th style="padding: 15px;">Ghi chú</th>
+                            <th style="padding: 15px; text-align: right;">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for att in attendances %}
+                        <tr style="border-bottom: 1px solid var(--border-color); transition: 0.2s;" onmouseover="this.style.background='rgba(255,255,255,0.01)'" onmouseout="this.style.background='transparent'">
+                            <td style="padding: 15px; font-weight: 600; color: var(--primary);">{{ att.user.first_name }} {{ att.user.last_name }}<br><small style="color: var(--text-muted); font-weight: normal;">@{{ att.user.username }}</small></td>
+                            <td style="padding: 15px;">{{ att.date|date:"d/m/Y" }}</td>
+                            <td style="padding: 15px;">
+                                {% if att.shift %}
+                                    {{ att.shift.get_shift_type_display }}
+                                {% else %}
+                                    <span class="badge badge-warning" style="background: rgba(245, 158, 11, 0.15); color: var(--warning); border: 1px solid rgba(245, 158, 11, 0.3); font-weight: normal;">Ca phát sinh</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 15px;">
+                                Vào: <strong style="color: white;">{{ att.check_in_time|date:"H:i"|default:"--" }}</strong><br>
+                                Ra: <strong style="color: white;">{{ att.check_out_time|date:"H:i"|default:"--" }}</strong>
+                            </td>
+                            <td style="padding: 15px;">
+                                {% if att.status == 'ON_TIME' or att.status == 'COMPLETED' %}
+                                    <span class="badge badge-success">Đúng giờ</span>
+                                {% elif att.status == 'LATE' %}
+                                    <span class="badge badge-danger">Đi muộn</span>
+                                {% elif att.status == 'EARLY_LEAVE' %}
+                                    <span class="badge badge-warning">Về sớm</span>
+                                {% elif att.status == 'EXCUSED' %}
+                                    <span class="badge" style="background: rgba(59, 130, 246, 0.15); color: var(--info); border: 1px solid rgba(59, 130, 246, 0.3);">Xin phép</span>
+                                {% else %}
+                                    <span class="badge badge-danger">Vắng mặt</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 15px; color: var(--text-muted); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ att.note|default:'' }}">
+                                {{ att.note|default:"--" }}
+                            </td>
+                            <td style="padding: 15px; text-align: right;">
+                                <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 0.8rem;" 
+                                        onclick="openEditAttendanceModal('{{ att.id }}', '{{ att.user.first_name }} {{ att.user.last_name }}', '{{ att.status }}', '{{ att.note|escapejs }}')">
+                                    <i class="fas fa-edit"></i> Sửa
+                                </button>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" style="padding: 30px; text-align: center; color: var(--text-muted);">
+                                Không tìm thấy bản ghi điểm danh nào phù hợp.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Right: Log manual attendance -->
+        <div class="glass-panel" style="height: fit-content;">
+            <h3 style="margin-top: 0; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px;">Điểm danh thủ công</h3>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add_attendance">
+                
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Nhân viên *</label>
+                    <select name="user_id" required style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none;">
+                        <option value="">-- Chọn nhân viên --</option>
+                        {% for staff in staff_users %}
+                        <option value="{{ staff.id }}">{{ staff.first_name }} {{ staff.last_name }} ({{ staff.username }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Ngày làm việc *</label>
+                    <input type="date" name="date" required value="{{ today|date:'Y-m-%d' }}" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none;">
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Chọn ca làm việc (Nếu có)</label>
+                    <select name="shift_id" style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none;">
+                        <option value="">-- Ca phát sinh / Không có lịch --</option>
+                        <option value="ad_hoc_MORNING">Ca Sáng (Phát sinh)</option>
+                        <option value="ad_hoc_AFTERNOON">Ca Chiều (Phát sinh)</option>
+                        <option value="ad_hoc_EVENING">Ca Tối (Phát sinh)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Trạng thái *</label>
+                    <select name="status" required style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none;">
+                        <option value="ON_TIME" selected>Đúng giờ (Check-in)</option>
+                        <option value="LATE">Đi muộn</option>
+                        <option value="EARLY_LEAVE">Về sớm</option>
+                        <option value="COMPLETED">Hoàn thành ca</option>
+                        <option value="EXCUSED">Xin phép</option>
+                        <option value="ABSENT">Vắng mặt</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Ghi chú / Lý do</label>
+                    <textarea name="note" rows="2" placeholder="Ghi chú thêm về việc điểm danh này..." style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none; resize: none;"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-weight: 600;"><i class="fas fa-check"></i> Xác nhận điểm danh</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal chỉnh sửa điểm danh -->
+    <div id="editAttendanceModal" class="modal-overlay" style="display:none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="glass-panel" style="width: 450px; background: rgba(20, 20, 25, 0.95); border: 1px solid var(--border-color); padding: 30px; border-radius: 16px; text-align: left;">
+            <h3 style="margin-top: 0; margin-bottom: 15px; display: flex; align-items: center; gap: 10px;"><i class="fas fa-edit text-primary"></i> Chỉnh sửa điểm danh</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Nhân viên: <strong id="modalStaffName" style="color: white;"></strong></p>
+            
+            <form method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="edit_attendance">
+                <input type="hidden" name="attendance_id" id="modalAttendanceId">
+
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Trạng thái *</label>
+                    <select name="status" id="modalStatus" required style="background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none;">
+                        <option value="ON_TIME">Đúng giờ</option>
+                        <option value="LATE">Đi muộn</option>
+                        <option value="EARLY_LEAVE">Về sớm</option>
+                        <option value="COMPLETED">Hoàn thành ca</option>
+                        <option value="EXCUSED">Xin phép</option>
+                        <option value="ABSENT">Vắng mặt</option>
+                    </select>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 25px;">
+                    <label style="display:block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.85rem;">Ghi chú / Giải trình</label>
+                    <textarea name="note" id="modalNote" rows="3" style="background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; width: 100%; outline: none; resize: none;"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 15px;">
+                    <button type="button" class="btn btn-outline" style="flex:1;" onclick="closeEditAttendanceModal()">Hủy</button>
+                    <button type="submit" class="btn btn-primary" style="flex:1;">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- JS for Attendance Modal -->
+    <script>
+        function openEditAttendanceModal(id, name, status, note) {
+            document.getElementById('modalAttendanceId').value = id;
+            document.getElementById('modalStaffName').textContent = name;
+            document.getElementById('modalStatus').value = status;
+            document.getElementById('modalNote').value = note;
+            
+            const modal = document.getElementById('editAttendanceModal');
+            modal.style.display = 'flex';
+        }
+
+        function closeEditAttendanceModal() {
+            const modal = document.getElementById('editAttendanceModal');
+            modal.style.display = 'none';
+        }
+    </script>
+
+    {% else %}
+    <!-- CALENDAR GRID -->
+    <div class="glass-panel calendar-wrapper" style="margin-bottom: 20px;">
         <table class="calendar-table">
             <thead>
                 <tr>
                     <th class="shift-col">Ca / Ngày</th>
-                    <th>T2<br><small>10/05</small></th>
-                    <th>T3<br><small>11/05</small></th>
-                    <th>T4<br><small>12/05</small></th>
-                    <th>T5<br><small>13/05</small></th>
-                    <th>T6<br><small>14/05</small></th>
-                    <th class="weekend">T7<br><small>15/05</small></th>
-                    <th class="weekend">CN<br><small>16/05</small></th>
+                    {% for h in week_headers %}
+                    <th class="{% if h.day_name == 'T7' or h.day_name == 'CN' %}weekend{% endif %} {% if h.is_today %}active-day{% endif %}">
+                        {{ h.day_name }}<br><small>{{ h.date_str }}</small>
+                    </th>
+                    {% endfor %}
                 </tr>
             </thead>
             <tbody>
                 <!-- Ca Sáng -->
                 <tr>
                     <td class="shift-name">Sáng<br><small>07:00 - 12:00</small></td>
-                    <td class="dropzone">
-                        <div class="staff-block" draggable="true">
-                            <div class="avatar">A</div>
-                            <span>Nguyễn A</span>
+                    {% for h in week_headers %}
+                    <td class="dropzone {% if h.day_name == 'T7' or h.day_name == 'CN' %}weekend-cell{% endif %}">
+                        <!-- Query list of shifts for this day and morning shift -->
+                        {% for shift in schedule|dict_get:h.full_date|dict_get:'MORNING' %}
+                        <div class="staff-block {% if shift.is_overtime %}overtime{% endif %} {% if shift.is_night_shift %}night-shift{% endif %}">
+                            <div class="avatar">{{ shift.user.username|slice:":1"|upper }}</div>
+                            <span style="flex-grow: 1; text-align: left;">{{ shift.user.first_name }} {{ shift.user.last_name }}</span>
+                            
+                            <form method="post" style="display:inline; margin-left: 5px;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_shift">
+                                <input type="hidden" name="shift_id" value="{{ shift.id }}">
+                                <button type="submit" style="background: none; border: none; color: var(--danger); cursor: pointer; padding: 0; outline: none;" title="Xóa ca trực">
+                                    <i class="fas fa-times-circle"></i>
+                                </button>
+                            </form>
                         </div>
-                        <div class="staff-block" draggable="true">
-                            <div class="avatar">B</div>
-                            <span>Trần B</span>
-                        </div>
+                        {% endfor %}
                     </td>
-                    <td class="dropzone">
-                        <div class="staff-block" draggable="true"><div class="avatar">C</div><span>Lê C</span></div>
-                    </td>
-                    <td class="dropzone"></td>
-                    <td class="dropzone">
-                        <div class="staff-block" draggable="true"><div class="avatar">A</div><span>Nguyễn A</span></div>
-                    </td>
-                    <td class="dropzone"></td>
-                    <td class="dropzone weekend-cell">
-                        <div class="staff-block overtime" draggable="true">
-                            <div class="avatar">B</div><span>Trần B</span>
-                            <i class="fas fa-exclamation-circle text-warning tooltip" title="Tăng ca cuối tuần"></i>
-                        </div>
-                    </td>
-                    <td class="dropzone weekend-cell"></td>
+                    {% endfor %}
                 </tr>
 
                 <!-- Ca Trưa -->
                 <tr>
                     <td class="shift-name">Trưa<br><small>12:00 - 18:00</small></td>
-                    <td class="dropzone"></td>
-                    <td class="dropzone">
-                        <div class="staff-block" draggable="true"><div class="avatar">D</div><span>Phạm D</span></div>
+                    {% for h in week_headers %}
+                    <td class="dropzone {% if h.day_name == 'T7' or h.day_name == 'CN' %}weekend-cell{% endif %}">
+                        {% for shift in schedule|dict_get:h.full_date|dict_get:'AFTERNOON' %}
+                        <div class="staff-block {% if shift.is_overtime %}overtime{% endif %} {% if shift.is_night_shift %}night-shift{% endif %}">
+                            <div class="avatar">{{ shift.user.username|slice:":1"|upper }}</div>
+                            <span style="flex-grow: 1; text-align: left;">{{ shift.user.first_name }} {{ shift.user.last_name }}</span>
+                            
+                            <form method="post" style="display:inline; margin-left: 5px;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_shift">
+                                <input type="hidden" name="shift_id" value="{{ shift.id }}">
+                                <button type="submit" style="background: none; border: none; color: var(--danger); cursor: pointer; padding: 0; outline: none;" title="Xóa ca trực">
+                                    <i class="fas fa-times-circle"></i>
+                                </button>
+                            </form>
+                        </div>
+                        {% endfor %}
                     </td>
-                    <td class="dropzone">
-                        <div class="staff-block" draggable="true"><div class="avatar">E</div><span>Hoàng E</span></div>
-                    </td>
-                    <td class="dropzone"></td>
-                    <td class="dropzone"></td>
-                    <td class="dropzone weekend-cell"></td>
-                    <td class="dropzone weekend-cell"></td>
+                    {% endfor %}
                 </tr>
 
                 <!-- Ca Tối -->
                 <tr>
                     <td class="shift-name">Tối<br><small>18:00 - 24:00</small></td>
-                    <td class="dropzone">
-                        <div class="staff-block" draggable="true"><div class="avatar">F</div><span>Ngô F</span></div>
-                    </td>
-                    <td class="dropzone"></td>
-                    <td class="dropzone"></td>
-                    <td class="dropzone"></td>
-                    <td class="dropzone">
-                        <div class="staff-block night-shift" draggable="true">
-                            <div class="avatar">A</div><span>Nguyễn A</span>
-                            <i class="fas fa-moon text-info tooltip" title="Làm xuyên ca"></i>
+                    {% for h in week_headers %}
+                    <td class="dropzone {% if h.day_name == 'T7' or h.day_name == 'CN' %}weekend-cell{% endif %}">
+                        {% for shift in schedule|dict_get:h.full_date|dict_get:'EVENING' %}
+                        <div class="staff-block {% if shift.is_overtime %}overtime{% endif %} {% if shift.is_night_shift %}night-shift{% endif %}">
+                            <div class="avatar">{{ shift.user.username|slice:":1"|upper }}</div>
+                            <span style="flex-grow: 1; text-align: left;">{{ shift.user.first_name }} {{ shift.user.last_name }}</span>
+                            
+                            <form method="post" style="display:inline; margin-left: 5px;">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete_shift">
+                                <input type="hidden" name="shift_id" value="{{ shift.id }}">
+                                <button type="submit" style="background: none; border: none; color: var(--danger); cursor: pointer; padding: 0; outline: none;" title="Xóa ca trực">
+                                    <i class="fas fa-times-circle"></i>
+                                </button>
+                            </form>
                         </div>
+                        {% endfor %}
                     </td>
-                    <td class="dropzone weekend-cell"></td>
-                    <td class="dropzone weekend-cell"></td>
+                    {% endfor %}
                 </tr>
             </tbody>
         </table>
     </div>
+
+    <!-- Quick Shift Assign Form -->
+    <div class="glass-panel">
+        <h4 style="margin-top: 0; margin-bottom: 20px;"><i class="fas fa-calendar-plus text-primary"></i> Phân ca trực mới</h4>
+        <form method="post" style="display: flex; gap: 15px; align-items: flex-end; flex-wrap: wrap;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="assign_shift">
+            
+            <div class="form-group" style="margin-bottom:0; flex: 1; min-width: 180px;">
+                <label style="display:block; margin-bottom: 5px; font-size: 0.85rem; color: var(--text-muted);">Nhân viên</label>
+                <select name="user_id" class="form-control" required style="background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; width: 100%;">
+                    {% for staff in staff_users %}
+                    <option value="{{ staff.id }}">{{ staff.first_name }} {{ staff.last_name }} ({{ staff.username }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom:0; flex: 1; min-width: 180px;">
+                <label style="display:block; margin-bottom: 5px; font-size: 0.85rem; color: var(--text-muted);">Ngày làm việc</label>
+                <select name="date" class="form-control" required style="background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; width: 100%;">
+                    {% for h in week_headers %}
+                    <option value="{{ h.full_date }}" {% if h.is_today %}selected{% endif %}>{{ h.day_name }} - {{ h.date_str }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom:0; flex: 1; min-width: 180px;">
+                <label style="display:block; margin-bottom: 5px; font-size: 0.85rem; color: var(--text-muted);">Ca trực</label>
+                <select name="shift_type" class="form-control" required style="background: rgba(0,0,0,0.5); color:white; border: 1px solid var(--border-color); padding: 10px; border-radius: 8px; width: 100%;">
+                    <option value="MORNING">Ca Sáng (07:00 - 12:00)</option>
+                    <option value="AFTERNOON">Ca Chiều (12:00 - 18:00)</option>
+                    <option value="EVENING">Ca Tối (18:00 - 24:00)</option>
+                </select>
+            </div>
+            
+            <div class="form-group" style="margin-bottom:0; display: flex; gap: 20px; align-items: center; padding-bottom: 12px; font-size: 0.9rem;">
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="checkbox" name="is_overtime"> Tăng ca
+                </label>
+                <label style="display:flex; align-items:center; gap:6px; cursor:pointer;">
+                    <input type="checkbox" name="is_night_shift"> Ca đêm/Xuyên ca
+                </label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="padding: 10px 24px; font-weight: 600;"><i class="fas fa-plus"></i> Lưu phân ca</button>
+        </form>
+    </div>
+    {% endif %}
 </div>
 
+<style>
+    .tabs {
+        display: flex;
+        gap: 10px;
+    }
+    .tab-btn {
+        background: transparent;
+        border: none;
+        color: var(--text-muted);
+        padding: 10px 20px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: 0.3s;
+        border-bottom: 2px solid transparent;
+    }
+    .tab-btn.active {
+        color: var(--primary);
+        border-bottom: 2px solid var(--primary);
+    }
+
+    .calendar-wrapper {
+        overflow-x: auto;
+        padding: 0;
+    }
+    .calendar-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 900px;
+    }
+    .calendar-table th, .calendar-table td {
+        border: 1px solid var(--border-color);
+        padding: 15px;
+        text-align: center;
+        vertical-align: top;
+    }
+    .calendar-table th {
+        background: rgba(0,0,0,0.2);
+        color: var(--text-main);
+        font-weight: 600;
+    }
+    .calendar-table th small {
+        color: var(--text-muted);
+        font-weight: 400;
+    }
+    .active-day {
+        border-bottom: 3px solid var(--primary) !important;
+        background: rgba(229, 9, 20, 0.05);
+    }
+    .msg-success {
+        border-left: 5px solid var(--success) !important;
+    }
+    .msg-danger {
+        border-left: 5px solid var(--danger) !important;
+    }
+    .msg-warning {
+        border-left: 5px solid var(--warning) !important;
+    }
+    .shift-col {
+        width: 120px;
+        background: rgba(0,0,0,0.2);
+    }
+    .shift-name {
+        font-weight: 600;
+        background: rgba(0,0,0,0.1);
+    }
+    .shift-name small {
+        color: var(--text-muted);
+        font-weight: 400;
+    }
+    .weekend, .weekend-cell {
+        background: rgba(229, 9, 20, 0.03);
+    }
+    
+    .dropzone {
+        min-height: 100px;
+        width: 12%;
+        transition: background 0.2s;
+    }
+    .dropzone:hover {
+        background: rgba(255,255,255,0.01);
+    }
+
+    .staff-block {
+        background: rgba(37, 99, 235, 0.15);
+        border: 1px solid rgba(37, 99, 235, 0.3);
+        border-radius: 6px;
+        padding: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-size: 0.8rem;
+        transition: transform 0.2s;
+    }
+    .staff-block:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .staff-block.overtime {
+        background: rgba(245, 158, 11, 0.15);
+        border-color: rgba(245, 158, 11, 0.3);
+    }
+    .staff-block.night-shift {
+        background: rgba(139, 92, 246, 0.15);
+        border-color: rgba(139, 92, 246, 0.3);
+    }
+    
+    .avatar {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--primary);
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 0.65rem;
+    }
+</style>
+{% endblock %}
+
+{% block extra_css %}
 <style>
     .tabs {
         display: flex;

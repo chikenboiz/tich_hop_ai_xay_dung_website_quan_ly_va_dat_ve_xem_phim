@@ -1,3 +1,4 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -6,6 +7,7 @@
     <title>POS System - Check-in Soát Vé</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     <style>
         :root {
             --bg-dark: #0f0f13;
@@ -22,6 +24,7 @@
             --error-bg: rgba(239, 68, 68, 0.1);
             --warning-color: #f59e0b;
             --warning-bg: rgba(245, 158, 11, 0.1);
+            --accent-orange: #f97316;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; font-size: 16px; }
@@ -101,68 +104,483 @@
 
         /* RIGHT (RESULTS & HISTORY) */
         .sidebar {
-            width: 450px; display: flex; flex-direction: column; background: var(--bg-panel); flex-shrink: 0;
+            width: 470px; display: flex; flex-direction: column; background: var(--bg-panel); flex-shrink: 0;
         }
 
         /* Results Area */
         .result-area {
-            padding: 30px; border-bottom: 2px solid var(--border-color); flex-shrink: 0;
+            padding: 24px; border-bottom: 2px solid var(--border-color); flex-shrink: 0;
+            overflow-y: auto; max-height: 70vh;
         }
         
         .result-card {
-            border-radius: 16px; padding: 30px; display: none; text-align: center; border: 2px solid transparent; animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: none; animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         .result-card.active { display: block; }
 
         @keyframes popIn {
-            0% { transform: scale(0.9); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
+            0% { transform: scale(0.92) translateY(10px); opacity: 0; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
         }
 
-        /* Valid Card */
-        .result-card.valid { background: var(--success-bg); border-color: var(--success-color); }
-        .result-card.valid .status-icon { color: var(--success-color); font-size: 4rem; margin-bottom: 15px; }
-        .result-card.valid .status-text { color: var(--success-color); font-size: 1.6rem; font-weight: 800; text-transform: uppercase; margin-bottom: 25px; }
-        .ticket-info { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 20px; text-align: left; margin-bottom: 25px; }
-        .ticket-info .t-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 1.2rem; }
-        .ticket-info .t-row:last-child { margin-bottom: 0; }
-        .btn-confirm {
-            width: 100%; padding: 20px; font-size: 1.4rem; font-weight: 800; background: var(--success-color); color: white; border: none; border-radius: 12px; cursor: pointer; transition: 0.2s;
+        /* GLASSMORPHISM TICKET STUB DESIGN */
+        .ticket-container {
+            background: rgba(30, 30, 40, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
         }
-        .btn-confirm:hover { background: #059669; }
 
-        /* Used Card */
-        .result-card.used { background: var(--error-bg); border-color: var(--error-color); }
-        .result-card.used .status-icon { color: var(--error-color); font-size: 4rem; margin-bottom: 15px; }
-        .result-card.used .status-text { color: var(--error-color); font-size: 1.6rem; font-weight: 800; text-transform: uppercase; margin-bottom: 15px; }
-        .warning-msg { font-size: 1.3rem; color: white; font-weight: 600; line-height: 1.5; }
+        /* Glowing states */
+        .ticket-container.state-valid {
+            box-shadow: 0 10px 40px rgba(16, 185, 129, 0.2), inset 0 0 20px rgba(16, 185, 129, 0.05);
+            border-color: rgba(16, 185, 129, 0.35);
+        }
+        .ticket-container.state-used {
+            box-shadow: 0 10px 40px rgba(239, 68, 68, 0.2), inset 0 0 20px rgba(239, 68, 68, 0.05);
+            border-color: rgba(239, 68, 68, 0.35);
+        }
+        .ticket-container.state-invalid {
+            box-shadow: 0 10px 40px rgba(245, 158, 11, 0.2), inset 0 0 20px rgba(245, 158, 11, 0.05);
+            border-color: rgba(245, 158, 11, 0.35);
+        }
+        .ticket-container.state-notfound {
+            box-shadow: 0 10px 30px rgba(156, 163, 175, 0.08);
+            border-color: rgba(156, 163, 175, 0.18);
+        }
 
-        /* Invalid Card */
-        .result-card.invalid { background: var(--warning-bg); border-color: var(--warning-color); }
-        .result-card.invalid .status-icon { color: var(--warning-color); font-size: 4rem; margin-bottom: 15px; }
-        .result-card.invalid .status-text { color: var(--warning-color); font-size: 1.6rem; font-weight: 800; text-transform: uppercase; margin-bottom: 15px; }
+        /* Ticket Header (Movie Info Section) */
+        .ticket-header {
+            padding: 20px;
+            display: flex;
+            gap: 16px;
+            background: rgba(255, 255, 255, 0.01);
+            border-bottom: 2px dashed rgba(255, 255, 255, 0.12);
+            position: relative;
+        }
+
+        /* Semicircular notches at the separation line */
+        .ticket-header::before, .ticket-header::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            width: 20px;
+            height: 20px;
+            background-color: var(--bg-panel);
+            border-radius: 50%;
+            z-index: 10;
+        }
+        .ticket-header::before { left: -10px; }
+        .ticket-header::after { right: -10px; }
+
+        .ticket-poster-wrapper {
+            flex-shrink: 0;
+            width: 76px;
+            height: 110px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.6);
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .ticket-poster {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .ticket-movie-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            text-align: left;
+            flex: 1;
+            overflow: hidden;
+        }
+        .ticket-movie-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: white;
+            line-height: 1.3;
+            margin-bottom: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* Badges & Meta info */
+        .badge-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .badge {
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .badge-format {
+            background: linear-gradient(135deg, var(--primary-blue), #4f46e5);
+            color: white;
+        }
+        .badge-age { color: white; }
+        .badge-age.P { background: #10b981; }
+        .badge-age.K { background: #3b82f6; }
+        .badge-age.C13 { background: #f59e0b; }
+        .badge-age.C16 { background: #ec4899; }
+        .badge-age.C18 { background: #ef4444; }
+
+        .ticket-meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        .ticket-meta-item i {
+            color: var(--warning-color);
+            width: 14px;
+            text-align: center;
+        }
+
+        /* Ticket Body (Result and action button) */
+        .ticket-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .status-banner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 16px;
+            animation: pulse-status 2.5s infinite alternate ease-in-out;
+        }
+        @keyframes pulse-status {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.03); }
+        }
+
+        .status-banner i {
+            font-size: 3.2rem;
+            margin-bottom: 8px;
+        }
+        .status-banner-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        /* Details Grid */
+        .ticket-details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 16px;
+        }
+        .detail-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+        .detail-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+        .detail-value {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: white;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .detail-value.seats {
+            color: var(--warning-color);
+            font-size: 1.1rem;
+        }
+
+        /* Membership badges */
+        .tier-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-top: 4px;
+            width: fit-content;
+        }
+        .tier-badge.STANDARD { background: #4b5563; color: white; }
+        .tier-badge.VIP { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3); }
+        .tier-badge.PLATINUM { background: linear-gradient(135deg, #3b82f6, #8b5cf6); color: white; box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3); }
+
+        /* Booking code with copy option */
+        .booking-code-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+            padding: 6px 12px;
+            width: 100%;
+            margin-bottom: 16px;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+        .booking-code-text {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .copy-btn:hover { color: white; }
+        .copy-tooltip {
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #10b981;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: bold;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+            z-index: 50;
+        }
+        .copy-tooltip.show { opacity: 1; }
+
+        /* Combos section */
+        .combos-container {
+            width: 100%;
+            text-align: left;
+            margin-bottom: 16px;
+        }
+        .combos-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+        .combo-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 10px;
+            padding: 6px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            margin-bottom: 5px;
+            transition: transform 0.2s;
+        }
+        .combo-card:hover {
+            transform: translateX(4px);
+            background: rgba(255, 255, 255, 0.02);
+            border-color: rgba(255, 255, 255, 0.05);
+        }
+        .combo-image-box {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .combo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .combo-name {
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: white;
+        }
+        .combo-qty {
+            font-weight: 800;
+            color: var(--accent-orange);
+            font-size: 0.95rem;
+        }
+
+        /* Large confirm button with pulse effect */
+        .btn-confirm-glowing {
+            width: 100%;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--success-color), #059669);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.25);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-confirm-glowing:hover {
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+            transform: translateY(-2px);
+        }
+        .btn-confirm-glowing:active {
+            transform: translateY(1px);
+        }
+        .btn-confirm-glowing::after {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255, 255, 255, 0.15), transparent);
+            transform: rotate(30deg);
+            animation: shine 3s infinite linear;
+        }
+        @keyframes shine {
+            0% { transform: translate(-100%, -100%) rotate(30deg); }
+            100% { transform: translate(100%, 100%) rotate(30deg); }
+        }
+
+        /* Warnings & Used status information */
+        .warning-box {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 10px;
+            padding: 10px 12px;
+            width: 100%;
+            color: white;
+            font-size: 0.85rem;
+            line-height: 1.4;
+            text-align: left;
+            margin-bottom: 16px;
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+        .warning-box.orange {
+            background: rgba(245, 158, 11, 0.08);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+        .warning-box i { font-size: 1.1rem; margin-top: 2px; }
+        .warning-box.orange i { color: var(--warning-color); }
+        .warning-box.red i { color: var(--error-color); }
+
+        /* Fake camera scanline effect styling */
+        .camera-container::before {
+            content: 'LIVE FEED';
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            color: #ef4444;
+            font-weight: 700;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            background: rgba(0,0,0,0.6);
+            padding: 4px 8px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 5;
+            animation: blinker 1s linear infinite;
+        }
+        @keyframes blinker {
+            50% { opacity: 0.4; }
+        }
 
         /* History Area */
-        .history-area { flex: 1; padding: 30px; overflow-y: auto; background: var(--bg-dark); }
-        .history-title { font-size: 1.1rem; font-weight: 700; color: var(--text-muted); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px; }
+        .history-area { flex: 1; padding: 24px; overflow-y: auto; background: var(--bg-dark); }
+        .history-title { font-size: 1.05rem; font-weight: 700; color: var(--text-muted); margin-bottom: 16px; text-transform: uppercase; letter-spacing: 1px; }
         
         .history-item {
-            background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid var(--success-color);
+            background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid var(--success-color);
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            0% { transform: translateX(20px); opacity: 0; }
+            100% { transform: translateX(0); opacity: 1; }
         }
         .history-item.error { border-left-color: var(--error-color); }
-        .h-time { font-size: 1.1rem; font-weight: 700; color: white; }
-        .h-details { font-size: 0.9rem; color: var(--text-muted); margin-top: 5px; }
-        .h-status { font-weight: 800; font-size: 0.9rem; }
+        .h-time { font-size: 1.05rem; font-weight: 700; color: white; }
+        .h-details { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+        .h-status { font-weight: 800; font-size: 0.85rem; }
         .h-status.ok { color: var(--success-color); }
         .h-status.fail { color: var(--error-color); }
-
+        
+        #reader video {
+            width: 100% !important;
+            height: 100% !important;
+            object-fit: cover !important;
+            border-radius: 24px;
+        }
     </style>
 </head>
 <body>
 
     <!-- HEADER -->
     <div class="header">
-        <div class="header-info">
+        <div class="header-info" style="display: flex; align-items: center; gap: 20px;">
+            <a href="{% url 'pos_home' %}"
+                style="background: rgba(255,255,255,0.05); border-radius: 8px; padding: 10px 18px; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; font-weight: bold; color: white; border: 1px solid var(--border-color); transition: 0.2s; cursor: pointer;"
+                onmouseover="this.style.background='rgba(255,255,255,0.1)'; this.style.borderColor='var(--primary-blue)';"
+                onmouseout="this.style.background='rgba(255,255,255,0.05)'; this.style.borderColor='var(--border-color)';">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
             <div class="movie-title">Check-in Soát Vé</div>
             <div class="movie-meta">
                 <select id="showtime-select" style="background: var(--bg-card); color: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 1.1rem; font-weight: 600;">
@@ -184,9 +602,31 @@
         
         <!-- SCANNER AREA -->
         <div class="scanner-section">
+            <!-- Showtime Stats Panel -->
+            <div id="showtime-stats-panel" style="display: none; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 16px; padding: 20px; margin-bottom: 20px;">
+                <h3 style="font-size: 1.1rem; color: white; margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-chart-pie" style="color: var(--primary-blue);"></i>
+                    Thống kê suất chiếu: <span id="stats-movie-title" style="color: var(--warning-color);">...</span>
+                </h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
+                    <div style="background: rgba(0,0,0,0.2); border: 1px solid rgba(255,255,255,0.05); padding: 12px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase;">Vé đã bán</div>
+                        <div id="stats-total" style="font-size: 1.6rem; font-weight: 800; color: white;">0</div>
+                    </div>
+                    <div style="background: rgba(16, 185, 129, 0.05); border: 1px solid rgba(16, 185, 129, 0.1); padding: 12px; border-radius: 10px; text-align: center;">
+                        <div style="font-size: 0.75rem; color: var(--success-color); text-transform: uppercase;">Đã soát vé</div>
+                        <div id="stats-checked" style="font-size: 1.6rem; font-weight: 800; color: var(--success-color);">0</div>
+                    </div>
+                    <div id="stats-unchecked-card" style="background: rgba(245, 158, 11, 0.05); border: 1px solid rgba(245, 158, 11, 0.1); padding: 12px; border-radius: 10px; text-align: center; cursor: pointer; transition: 0.2s;" onmouseover="this.style.background='rgba(245,158,11,0.1)'" onmouseout="this.style.background='rgba(245, 158, 11, 0.05)'">
+                        <div style="font-size: 0.75rem; color: var(--warning-color); text-transform: uppercase;" id="stats-unchecked-label">Chưa đến</div>
+                        <div id="stats-unchecked" style="font-size: 1.6rem; font-weight: 800; color: var(--warning-color);">0</div>
+                    </div>
+                </div>
+            </div>
+            
             <div class="camera-container">
-                <div class="camera-feed"></div>
-                <div class="scan-overlay">
+                <div id="reader" style="width: 100%; height: 100%; object-fit: cover; background: #000;"></div>
+                <div class="scan-overlay" style="pointer-events: none; z-index: 10;">
                     <div class="scan-line"></div>
                 </div>
             </div>
@@ -203,41 +643,187 @@
             
             <div class="result-area">
                 <!-- IDLE -->
-                <div id="res-idle" class="result-card active" style="background: transparent; border: 2px dashed var(--border-color);">
+                <div id="res-idle" class="result-card active" style="background: transparent; border: 2px dashed var(--border-color); border-radius: 16px; padding: 40px 20px; text-align: center;">
                     <i class="fas fa-qrcode" style="font-size: 4rem; color: var(--border-color); margin-bottom: 20px;"></i>
                     <h3 style="color: var(--text-muted); font-size: 1.4rem;">Sẵn sàng soát vé...</h3>
                 </div>
 
                 <!-- VALID -->
-                <div id="res-valid" class="result-card valid">
-                    <i class="fas fa-check-circle status-icon"></i>
-                    <div class="status-text">Vé Hợp Lệ</div>
-                    <div class="ticket-info">
-                        <div class="t-row"><span>Khách:</span> <strong id="val-name">...</strong></div>
-                        <div class="t-row"><span>Ghế:</span> <strong id="val-seats" style="color: var(--warning-color); font-size: 1.4rem;">...</strong></div>
+                <div id="res-valid" class="ticket-container state-valid result-card">
+                    <!-- Ticket Header (Movie Info) -->
+                    <div class="ticket-header">
+                        <div class="ticket-poster-wrapper">
+                            <img id="val-poster" class="ticket-poster" src="" alt="Poster Phim">
+                        </div>
+                        <div class="ticket-movie-details">
+                            <div id="val-movie-title" class="ticket-movie-title">Tên Phim...</div>
+                            <div class="badge-row">
+                                <span id="val-format" class="badge badge-format">2D</span>
+                                <span id="val-age" class="badge badge-age C18">C18</span>
+                            </div>
+                            <div class="ticket-meta-item">
+                                <i class="far fa-clock"></i>
+                                <span id="val-time">...</span>
+                            </div>
+                            <div class="ticket-meta-item">
+                                <i class="fas fa-door-open"></i>
+                                <span id="val-room">...</span>
+                            </div>
+                        </div>
                     </div>
-                    <input type="hidden" id="pending-booking-id">
-                    <button class="btn-confirm" onclick="confirmCheckin()">XÁC NHẬN VÀO RẠP</button>
+                    
+                    <!-- Ticket Body -->
+                    <div class="ticket-body">
+                        <div class="status-banner" style="color: var(--success-color);">
+                            <i class="fas fa-check-circle"></i>
+                            <div class="status-banner-title">Vé Hợp Lệ</div>
+                        </div>
+                        
+                        <!-- Warning box for late arrival/ended showtime -->
+                        <div class="warning-box orange" id="val-time-warning" style="display: none; width: 100%; text-align: left; margin-bottom: 16px;">
+                            <i class="fas fa-exclamation-triangle" style="margin-top: 2px;"></i>
+                            <div id="val-time-warning-text">...</div>
+                        </div>
+                        
+                        <div class="ticket-details-grid">
+                            <div class="detail-card">
+                                <span class="detail-label"><i class="fas fa-user-circle"></i> Khách hàng</span>
+                                <span id="val-name" class="detail-value">...</span>
+                                <span id="val-tier" class="tier-badge STANDARD">Standard</span>
+                            </div>
+                            <div class="detail-card">
+                                <span class="detail-label"><i class="fas fa-chair"></i> Ghế ngồi</span>
+                                <span id="val-seats" class="detail-value seats">...</span>
+                            </div>
+                        </div>
+
+                        <!-- Monospace Booking Code -->
+                        <div class="booking-code-box">
+                            <span id="val-code" class="booking-code-text">CP-XXXXXXXX</span>
+                            <button class="copy-btn" onclick="copyBookingCode('val-code', this)" title="Sao chép mã đặt vé">
+                                <i class="far fa-copy"></i>
+                                <span class="copy-tooltip">Đã sao chép!</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Combos List -->
+                        <div id="val-combos" class="combos-container"></div>
+                        
+                        <input type="hidden" id="pending-booking-id">
+                        <button class="btn-confirm-glowing" onclick="confirmCheckin()">
+                            <i class="fas fa-ticket-alt"></i> XÁC NHẬN VÀO RẠP
+                        </button>
+                    </div>
                 </div>
 
-                <!-- USED -->
-                <div id="res-used" class="result-card used">
-                    <i class="fas fa-times-circle status-icon"></i>
-                    <div class="status-text">Vé Đã Sử Dụng</div>
-                    <div class="warning-msg">Vé này đã được check-in vào lúc <span id="used-time" style="color: yellow;">...</span></div>
+                <!-- USED / CANCELLED -->
+                <div id="res-used" class="ticket-container state-used result-card">
+                    <!-- Ticket Header -->
+                    <div class="ticket-header">
+                        <div class="ticket-poster-wrapper">
+                            <img id="used-poster" class="ticket-poster" src="" alt="Poster Phim">
+                        </div>
+                        <div class="ticket-movie-details">
+                            <div id="used-movie-title" class="ticket-movie-title">Tên Phim...</div>
+                            <div class="ticket-meta-item">
+                                <i class="far fa-clock"></i>
+                                <span id="used-time-show">...</span>
+                            </div>
+                            <div class="ticket-meta-item">
+                                <i class="fas fa-door-open"></i>
+                                <span id="used-room">...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Ticket Body -->
+                    <div class="ticket-body">
+                        <div class="status-banner" style="color: var(--error-color);">
+                            <i class="fas fa-times-circle"></i>
+                            <div class="status-banner-title" id="used-banner-title">Vé Đã Sử Dụng</div>
+                        </div>
+
+                        <div class="warning-box red" id="used-warning-box">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <div>
+                                Vé này đã thực hiện soát vé (Check-in) trước đó vào lúc: 
+                                <strong id="used-time" style="color: #ffc107; display: block; margin-top: 4px; font-size: 1rem;">...</strong>
+                            </div>
+                        </div>
+
+                        <div class="ticket-details-grid" style="margin-bottom: 0;">
+                            <div class="detail-card" style="grid-column: span 2;">
+                                <span class="detail-label">Thông tin vé</span>
+                                <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 0.9rem; margin-top: 4px;">
+                                    <span>Khách: <span id="used-customer" style="color: white;">...</span></span>
+                                    <span>Ghế: <span id="used-seats" style="color: var(--warning-color);">...</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- INVALID -->
-                <div id="res-invalid" class="result-card invalid">
-                    <i class="fas fa-exclamation-triangle status-icon"></i>
-                    <div class="status-text">Sai Suất Chiếu</div>
-                    <div class="warning-msg">Vé này thuộc phim: <strong id="inv-movie" style="color: yellow;">...</strong></div>
+                <!-- INVALID (WRONG SHOWTIME) -->
+                <div id="res-invalid" class="ticket-container state-invalid result-card">
+                    <!-- Ticket Header -->
+                    <div class="ticket-header">
+                        <div class="ticket-poster-wrapper">
+                            <img id="inv-poster" class="ticket-poster" src="" alt="Poster Phim">
+                        </div>
+                        <div class="ticket-movie-details">
+                            <div id="inv-movie-title" class="ticket-movie-title">Tên Phim...</div>
+                            <div class="ticket-meta-item">
+                                <i class="far fa-clock"></i>
+                                <span id="inv-time-show">...</span>
+                            </div>
+                            <div class="ticket-meta-item">
+                                <i class="fas fa-door-open"></i>
+                                <span id="inv-room">...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Ticket Body -->
+                    <div class="ticket-body">
+                        <div class="status-banner" style="color: var(--warning-color);">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div class="status-banner-title">Sai Suất Chiếu</div>
+                        </div>
+
+                        <div class="warning-box orange">
+                            <i class="fas fa-info-circle"></i>
+                            <div>
+                                Vé này không thuộc suất chiếu đang trực. 
+                                <span style="display: block; margin-top: 4px;">Vui lòng hướng dẫn khách hàng sang đúng phòng/giờ chiếu tương ứng.</span>
+                            </div>
+                        </div>
+
+                        <div class="ticket-details-grid" style="margin-bottom: 0;">
+                            <div class="detail-card" style="grid-column: span 2;">
+                                <span class="detail-label">Thông tin chi tiết suất chiếu của vé</span>
+                                <div style="font-weight: 700; color: white; margin-top: 4px; font-size: 0.95rem; line-height: 1.4;">
+                                    Phim: <span id="inv-movie" style="color: var(--warning-color);">...</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between; font-weight: 600; font-size: 0.85rem; margin-top: 6px; color: var(--text-muted);">
+                                    <span>Khách: <span id="inv-customer" style="color: white;">...</span></span>
+                                    <span>Ghế: <span id="inv-seats" style="color: white;">...</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- NOT FOUND -->
-                <div id="res-notfound" class="result-card invalid" style="background: rgba(255,255,255,0.05); border-color: var(--text-muted);">
-                    <i class="fas fa-search status-icon" style="color: var(--text-muted);"></i>
-                    <div class="status-text" style="color: var(--text-muted);">Không Tìm Thấy</div>
+                <div id="res-notfound" class="ticket-container state-notfound result-card">
+                    <div class="ticket-body" style="padding: 40px 20px;">
+                        <div class="status-banner" style="color: var(--text-muted);">
+                            <i class="fas fa-search-minus" style="font-size: 4rem; color: rgba(255,255,255,0.15);"></i>
+                            <div class="status-banner-title" style="margin-top: 15px; color: var(--text-muted);">Không Tìm Thấy Vé</div>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; text-align: center; line-height: 1.5; margin-top: 10px;">
+                            Mã đặt vé hoặc chuỗi quét QR không hợp lệ. Vui lòng nhập lại hoặc quét chính xác mã QR in trên vé của khách hàng.
+                        </p>
+                    </div>
                 </div>
             </div>
 
@@ -254,37 +840,249 @@
 
     <script>
         let checkinCount = 0;
+        let isScanningLocked = false;
+        let lastScannedCode = '';
+        let html5QrCode = null;
 
         function showResult(id) {
             document.querySelectorAll('.result-card').forEach(c => c.classList.remove('active'));
             document.getElementById('res-' + id).classList.add('active');
+            if (id === 'idle') {
+                isScanningLocked = false;
+                lastScannedCode = '';
+            }
         }
+
+        function copyBookingCode(elementId, btn) {
+            const codeText = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(codeText).then(() => {
+                const tooltip = btn.querySelector('.copy-tooltip');
+                tooltip.classList.add('show');
+                setTimeout(() => {
+                    tooltip.classList.remove('show');
+                }, 1500);
+            });
+        }
+
+        let statsUncheckedList = [];
+
+        function loadShowtimeStats() {
+            const showtimeId = document.getElementById('showtime-select').value;
+            if (!showtimeId) {
+                document.getElementById('showtime-stats-panel').style.display = 'none';
+                return;
+            }
+
+            fetch(`/pos/api/showtime-stats/?showtime_id=${showtimeId}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        document.getElementById('showtime-stats-panel').style.display = 'block';
+                        document.getElementById('stats-movie-title').innerText = data.movie_title + " (" + data.room_name + ")";
+                        document.getElementById('stats-total').innerText = data.total_tickets;
+                        document.getElementById('stats-checked').innerText = data.checked_in;
+                        document.getElementById('stats-unchecked').innerText = data.unchecked;
+                        
+                        const labelEl = document.getElementById('stats-unchecked-label');
+                        const cardEl = document.getElementById('stats-unchecked-card');
+                        if (data.has_started) {
+                            labelEl.innerText = 'Vắng mặt (Trễ)';
+                            cardEl.style.background = 'rgba(239, 68, 68, 0.08)';
+                            cardEl.style.borderColor = 'rgba(239, 68, 68, 0.2)';
+                            document.getElementById('stats-unchecked').style.color = 'var(--error-color)';
+                            labelEl.style.color = 'var(--error-color)';
+                        } else {
+                            labelEl.innerText = 'Chưa đến';
+                            cardEl.style.background = 'rgba(245, 158, 11, 0.05)';
+                            cardEl.style.borderColor = 'rgba(245, 158, 11, 0.1)';
+                            document.getElementById('stats-unchecked').style.color = 'var(--warning-color)';
+                            labelEl.style.color = 'var(--warning-color)';
+                        }
+
+                        statsUncheckedList = data.unchecked_list;
+                    }
+                })
+                .catch(err => {
+                    console.error("Lỗi khi tải thống kê suất chiếu:", err);
+                });
+        }
+
+        document.getElementById('showtime-select').addEventListener('change', loadShowtimeStats);
 
         function verifyTicket(id) {
             const showtimeId = document.getElementById('showtime-select').value;
             if(!showtimeId) { alert("Vui lòng chọn suất chiếu trước!"); return; }
             if(!id) return;
 
-            fetch(`/pos/api/verify-ticket/?booking_id=${id}&showtime_id=${showtimeId}`)
+            // Trim scan inputs
+            const queryId = id.trim();
+            if (isScanningLocked && queryId === lastScannedCode) return;
+            
+            isScanningLocked = true;
+            lastScannedCode = queryId;
+
+            // Cooldown 3 seconds for the same code
+            setTimeout(() => {
+                if (lastScannedCode === queryId) {
+                    lastScannedCode = '';
+                    isScanningLocked = false;
+                }
+            }, 3000);
+
+            fetch(`/pos/api/verify-ticket/?booking_id=${encodeURIComponent(queryId)}&showtime_id=${showtimeId}`)
                 .then(res => res.json())
                 .then(data => {
                     document.getElementById('manual-input').value = '';
                     if(data.status === 'valid') {
                         document.getElementById('val-name').innerText = data.customer;
                         document.getElementById('val-seats').innerText = data.seats;
+                        document.getElementById('val-movie-title').innerText = data.movie_title;
+                        document.getElementById('val-time').innerText = data.showtime_time;
+                        document.getElementById('val-room').innerText = data.showtime_room;
+                        document.getElementById('val-format').innerText = data.showtime_format;
+                        document.getElementById('val-code').innerText = data.booking_code;
+                        
+                        // Poster handling
+                        const posterEl = document.getElementById('val-poster');
+                        if (data.movie_poster) {
+                            posterEl.src = data.movie_poster;
+                            posterEl.style.display = 'block';
+                        } else {
+                            posterEl.src = ''; 
+                            posterEl.style.display = 'none';
+                        }
+                        
+                        // Age limit badge
+                        const ageEl = document.getElementById('val-age');
+                        ageEl.innerText = data.movie_age_limit;
+                        ageEl.className = 'badge badge-age ' + data.movie_age_limit;
+                        
+                        // Membership tier
+                        const tierEl = document.getElementById('val-tier');
+                        tierEl.innerText = data.membership_tier;
+                        tierEl.className = 'tier-badge ' + data.membership_tier;
+
                         document.getElementById('pending-booking-id').value = data.booking_id;
+                        
+                        // Time warning handling
+                        const warningEl = document.getElementById('val-time-warning');
+                        const warningTextEl = document.getElementById('val-time-warning-text');
+                        if (data.time_status && data.time_status !== 'upcoming') {
+                            warningEl.style.display = 'flex';
+                            warningTextEl.innerText = data.time_message;
+                            if (data.time_status === 'ended') {
+                                warningEl.className = 'warning-box red';
+                            } else {
+                                warningEl.className = 'warning-box orange';
+                            }
+                        } else {
+                            warningEl.style.display = 'none';
+                        }
+
+                        // Render combos
+                        const comboContainer = document.getElementById('val-combos');
+                        comboContainer.innerHTML = '';
+                        if (data.combos && data.combos.length > 0) {
+                            let comboHtml = '<div class="combos-title">Combo bắp nước kèm theo:</div>';
+                            data.combos.forEach(c => {
+                                let imgUrl = c.image_url;
+                                if (!imgUrl) {
+                                    if (c.category === 'BAP') {
+                                        imgUrl = "{% static 'bookings/images/popcorn.png' %}";
+                                    } else if (c.category === 'NUOC') {
+                                        imgUrl = "{% static 'bookings/images/drink.png' %}";
+                                    } else {
+                                        imgUrl = "{% static 'bookings/images/combo.png' %}";
+                                    }
+                                }
+                                
+                                comboHtml += `
+                                <div class="combo-card">
+                                    <div style="display: flex; align-items: center; gap: 12px; text-align: left;">
+                                        <div class="combo-image-box">
+                                            <img src="${imgUrl}" class="combo-img">
+                                        </div>
+                                        <div>
+                                            <div class="combo-name">${c.name}</div>
+                                        </div>
+                                    </div>
+                                    <span class="combo-qty">x${c.qty}</span>
+                                </div>`;
+                            });
+                            comboContainer.innerHTML = comboHtml;
+                        }
+                        
                         showResult('valid');
-                    } else if(data.status === 'used') {
-                        document.getElementById('used-time').innerText = data.time;
+                    } else if(data.status === 'used' || data.status === 'cancelled') {
+                        document.getElementById('used-movie-title').innerText = data.movie;
+                        document.getElementById('used-time-show').innerText = data.time_show || data.time || 'N/A';
+                        document.getElementById('used-room').innerText = data.room || 'N/A';
+                        
+                        const bannerTitle = document.getElementById('used-banner-title');
+                        const warningBox = document.getElementById('used-warning-box');
+                        
+                        if (data.status === 'used') {
+                            bannerTitle.innerText = "Vé Đã Sử Dụng";
+                            warningBox.className = "warning-box red";
+                            warningBox.innerHTML = `
+                                <i class="fas fa-exclamation-circle"></i>
+                                <div>
+                                    Vé này đã thực hiện soát vé (Check-in) trước đó vào lúc: 
+                                    <strong style="color: #ffc107; display: block; margin-top: 4px; font-size: 1rem;">${data.time}</strong>
+                                </div>
+                            `;
+                        } else {
+                            bannerTitle.innerText = "Vé Đã Hủy";
+                            warningBox.className = "warning-box red";
+                            warningBox.innerHTML = `
+                                <i class="fas fa-ban"></i>
+                                <div>
+                                    Giao dịch đặt vé này đã bị hủy trên hệ thống. 
+                                    <span style="display: block; margin-top: 4px; color: #ffc107;">Không chấp nhận soát vé vào rạp!</span>
+                                </div>
+                            `;
+                        }
+                        
+                        document.getElementById('used-customer').innerText = data.customer;
+                        document.getElementById('used-seats').innerText = data.seats;
+                        
+                        const posterEl = document.getElementById('used-poster');
+                        if (data.movie_poster) {
+                            posterEl.src = data.movie_poster;
+                            posterEl.style.display = 'block';
+                        } else {
+                            posterEl.src = '';
+                            posterEl.style.display = 'none';
+                        }
+                        
                         showResult('used');
-                        addToHistory(id, 'Đã dùng', false);
+                        addToHistory(data.booking_code || queryId, data.status === 'used' ? 'Đã dùng' : 'Đã hủy', false);
                     } else if(data.status === 'invalid_showtime') {
+                        document.getElementById('inv-movie-title').innerText = data.movie;
+                        document.getElementById('inv-time-show').innerText = data.time;
+                        document.getElementById('inv-room').innerText = data.room;
                         document.getElementById('inv-movie').innerText = data.movie + " (" + data.time + ")";
+                        document.getElementById('inv-customer').innerText = data.customer;
+                        document.getElementById('inv-seats').innerText = data.seats;
+                        
+                        const posterEl = document.getElementById('inv-poster');
+                        if (data.movie_poster) {
+                            posterEl.src = data.movie_poster;
+                            posterEl.style.display = 'block';
+                        } else {
+                            posterEl.src = '';
+                            posterEl.style.display = 'none';
+                        }
+                        
                         showResult('invalid');
-                        addToHistory(id, 'Sai suất', false);
+                        addToHistory(data.booking_code || queryId, 'Sai suất', false);
                     } else if(data.status === 'not_found') {
                         showResult('notfound');
                     }
+                })
+                .catch(err => {
+                    console.error("Lỗi khi kiểm tra vé:", err);
+                    showResult('notfound');
                 });
         }
 
@@ -303,11 +1101,18 @@
                 if(data.status === 'success') {
                     checkinCount++;
                     document.getElementById('counter-current').innerText = checkinCount;
-                    addToHistory(bookingId, 'Thành công', true);
+                    
+                    const code = document.getElementById('val-code').innerText;
+                    addToHistory(code, 'Thành công', true);
                     showResult('idle');
+                    loadShowtimeStats(); // Refresh showtime stats after check-in
                 } else {
                     alert(data.message);
                 }
+            })
+            .catch(err => {
+                console.error("Lỗi xác nhận Check-in:", err);
+                alert("Đã xảy ra lỗi kết nối khi xác nhận Check-in.");
             });
         }
 
@@ -321,11 +1126,122 @@
             item.innerHTML = `
                 <div>
                     <div class="h-time">${timeStr} <span class="h-status ${ok?'ok':'fail'}">• ${status}</span></div>
-                    <div class="h-details">ID: ${id}</div>
+                    <div class="h-details">Mã vé: ${id}</div>
                 </div>
             `;
             list.insertBefore(item, list.firstChild);
+            
+            // Limit list items to 15 to keep it clean
+            while (list.children.length > 15) {
+                list.removeChild(list.lastChild);
+            }
         }
+
+        function closeNoShowModal() {
+            document.getElementById('no-show-modal').style.display = 'none';
+        }
+
+        document.getElementById('stats-unchecked-card').onclick = () => {
+            if (statsUncheckedList.length === 0) {
+                alert("Tất cả khách hàng đã check-in vào rạp!");
+                return;
+            }
+            
+            const container = document.getElementById('no-show-list');
+            container.innerHTML = '';
+            
+            statsUncheckedList.forEach(item => {
+                const div = document.createElement('div');
+                div.style.background = 'rgba(255,255,255,0.03)';
+                div.style.border = '1px solid var(--border-color)';
+                div.style.borderRadius = '10px';
+                div.style.padding = '12px';
+                div.style.display = 'flex';
+                div.style.justifyContent = 'space-between';
+                div.style.alignItems = 'center';
+                div.style.marginBottom = '5px';
+                
+                div.innerHTML = `
+                    <div>
+                        <div style="font-weight: bold; color: white;">${item.customer}</div>
+                        <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">SĐT: ${item.phone}</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-weight: 800; color: var(--warning-color); font-size: 1.05rem;">Ghế: ${item.seats}</div>
+                        <div style="font-family: monospace; font-size: 0.8rem; color: var(--text-muted); margin-top: 4px;">Mã: ${item.booking_code}</div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            document.getElementById('no-show-modal').style.display = 'flex';
+        };
+
+        function startScanner() {
+            if (!html5QrCode) {
+                html5QrCode = new Html5Qrcode("reader");
+            }
+            
+            Html5Qrcode.getCameras().then(devices => {
+                if (devices && devices.length > 0) {
+                    let cameraId = devices[0].id;
+                    // Chọn camera sau (back/sau/rear) nếu có
+                    for (let device of devices) {
+                        if (device.label.toLowerCase().includes('back') || 
+                            device.label.toLowerCase().includes('sau') ||
+                            device.label.toLowerCase().includes('rear')) {
+                            cameraId = device.id;
+                            break;
+                        }
+                    }
+                    
+                    const config = { fps: 15, qrbox: (width, height) => {
+                        const size = Math.min(width, height) * 0.7;
+                        return { width: size, height: size };
+                    }};
+                    
+                    html5QrCode.start(
+                        cameraId, 
+                        config,
+                        (decodedText) => {
+                            verifyTicket(decodedText);
+                        },
+                        (errorMessage) => {
+                            // Bỏ qua để tránh spam log
+                        }
+                    ).catch(err => {
+                        console.error("Lỗi khởi động camera:", err);
+                    });
+                } else {
+                    console.warn("Không tìm thấy thiết bị camera.");
+                }
+            }).catch(err => {
+                console.error("Không lấy được danh sách camera:", err);
+            });
+        }
+        
+        window.addEventListener('DOMContentLoaded', () => {
+            startScanner();
+        });
     </script>
+
+    <!-- NO-SHOW CUSTOMERS MODAL -->
+    <div class="modal-overlay" id="no-show-modal" style="position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); backdrop-filter: blur(5px); z-index: 1100; display: none; align-items: center; justify-content: center;">
+        <div class="modal-box" style="width: 500px; max-width: 90%; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 20px; padding: 25px; text-align: left; display: flex; flex-direction: column; max-height: 80vh;">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 15px;">
+                <h3 style="font-size: 1.3rem; color: white; font-weight: 800; display: flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-users-slash" style="color: var(--warning-color);"></i>
+                    Danh sách khách chưa đến rạp
+                </h3>
+                <button onclick="closeNoShowModal()" style="background: none; border: none; color: var(--text-muted); font-size: 1.5rem; cursor: pointer; display: flex; align-items: center;"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="no-show-list" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 5px;">
+                <!-- Items injected here -->
+            </div>
+            <div style="margin-top: 20px; border-top: 1px solid var(--border-color); padding-top: 15px; display: flex; justify-content: flex-end;">
+                <button onclick="closeNoShowModal()" style="background: var(--bg-card); color: white; border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 20px; font-weight: bold; cursor: pointer;">Đóng</button>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

@@ -1,0 +1,160 @@
+{% extends 'bookings/manager/manager_base.html' %}
+{% load static %}
+
+{% block page_title %}Quản Lý Bình Luận{% endblock %}
+
+{% block content %}
+<!-- Django Messages Notification -->
+{% if messages %}
+<div style="margin-bottom: 20px;">
+    {% for message in messages %}
+    <div class="glass-panel {% if message.tags == 'success' %}msg-success{% elif message.tags == 'error' %}msg-danger{% else %}msg-warning{% endif %}" style="padding: 15px; margin-bottom: 10px; border-radius: 8px;">
+        <i class="fas {% if message.tags == 'success' %}fa-check-circle text-success{% elif message.tags == 'error' %}fa-exclamation-circle text-danger{% else %}fa-exclamation-triangle text-warning{% endif %}"></i> {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="reviews-container">
+    <!-- Filter & Search Bar -->
+    <div class="glass-panel" style="margin-bottom: 25px; padding: 20px;">
+        <form method="get" action="{% url 'manager:reviews' %}" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+            <div style="flex-grow: 1; min-width: 250px; position: relative;">
+                <i class="fas fa-search" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted);"></i>
+                <input type="text" name="q" value="{{ query }}" placeholder="Tìm theo tên phim, người dùng, hoặc nội dung..." style="width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 12px 12px 12px 45px; border-radius: 8px; outline: none; transition: 0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border-color)'">
+            </div>
+
+            <div style="width: 180px; position: relative;">
+                <select name="rating" style="width: 100%; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 12px; border-radius: 8px; outline: none; appearance: none; cursor: pointer; transition: 0.3s;" onfocus="this.style.borderColor='var(--primary)'" onblur="this.style.borderColor='var(--border-color)'">
+                    <option value="">Tất cả đánh giá</option>
+                    <option value="5" {% if rating_filter == '5' %}selected{% endif %}>5 Sao (★★★★★)</option>
+                    <option value="4" {% if rating_filter == '4' %}selected{% endif %}>4 Sao (★★★★☆)</option>
+                    <option value="3" {% if rating_filter == '3' %}selected{% endif %}>3 Sao (★★★☆☆)</option>
+                    <option value="2" {% if rating_filter == '2' %}selected{% endif %}>2 Sao (★★☆☆☆)</option>
+                    <option value="1" {% if rating_filter == '1' %}selected{% endif %}>1 Sao (★☆☆☆☆)</option>
+                </select>
+                <i class="fas fa-chevron-down" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none;"></i>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="padding: 12px 24px; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-filter"></i> Lọc dữ liệu
+            </button>
+            
+            {% if query or rating_filter %}
+            <a href="{% url 'manager:reviews' %}" class="btn btn-outline" style="padding: 12px 24px; display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-times"></i> Xóa bộ lọc
+            </a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- Reviews List Panel -->
+    <div class="glass-panel" style="padding: 0; overflow: hidden;">
+        <div style="padding: 20px 24px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+            <h3 style="margin: 0; font-size: 1.2rem; font-weight: 700;">Danh sách bình luận & đánh giá ({{ reviews|length }})</h3>
+        </div>
+        
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.95rem;">
+                <thead>
+                    <tr style="background: rgba(0,0,0,0.25); border-bottom: 1px solid var(--border-color);">
+                        <th style="padding: 18px 24px; width: 120px;">Người dùng</th>
+                        <th style="padding: 18px 24px; width: 180px;">Phim</th>
+                        <th style="padding: 18px 24px; width: 140px;">Đánh giá</th>
+                        <th style="padding: 18px 24px;">Nội dung bình luận</th>
+                        <th style="padding: 18px 24px; width: 150px;">Thời gian</th>
+                        <th style="padding: 18px 24px; width: 100px; text-align: center;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in reviews %}
+                    <tr class="review-row" style="border-bottom: 1px solid var(--border-color); transition: background 0.2s;">
+                        <!-- User -->
+                        <td style="padding: 18px 24px;">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <div class="user-avatar-placeholder" style="width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #e50914, #ff4d4d); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem;">
+                                    {{ r.user.username|slice:":1"|upper }}
+                                </div>
+                                <span style="font-weight: 600; color: #fff;">{{ r.user.username }}</span>
+                            </div>
+                        </td>
+                        
+                        <!-- Movie -->
+                        <td style="padding: 18px 24px;">
+                            <strong style="color: var(--primary);">{{ r.movie.title }}</strong>
+                        </td>
+                        
+                        <!-- Rating -->
+                        <td style="padding: 18px 24px;">
+                            <div class="star-rating" style="color: #f59e0b; font-size: 0.95rem;">
+                                {% if r.rating == 5 %}
+                                    <span>★★★★★</span>
+                                {% elif r.rating == 4 %}
+                                    <span>★★★★☆</span>
+                                {% elif r.rating == 3 %}
+                                    <span>★★★☆☆</span>
+                                {% elif r.rating == 2 %}
+                                    <span>★★☆☆☆</span>
+                                {% elif r.rating == 1 %}
+                                    <span>★☆☆☆☆</span>
+                                {% endif %}
+                            </div>
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">({{ r.rating }}/5 sao)</span>
+                        </td>
+                        
+                        <!-- Comment content -->
+                        <td style="padding: 18px 24px; line-height: 1.5; color: #d1d5db; max-width: 350px; word-wrap: break-word;">
+                            {{ r.comment }}
+                        </td>
+                        
+                        <!-- Date -->
+                        <td style="padding: 18px 24px; color: var(--text-muted); font-size: 0.85rem;">
+                            {{ r.created_at|date:"H:i - d/m/Y" }}
+                        </td>
+                        
+                        <!-- Action -->
+                        <td style="padding: 18px 24px; text-align: center;">
+                            <form method="post" action="{% url 'manager:reviews' %}" onsubmit="return confirmDelete(event, '{{ r.user.username }}', '{{ r.movie.title }}')">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="delete">
+                                <input type="hidden" name="review_id" value="{{ r.id }}">
+                                <button type="submit" class="btn btn-danger" style="padding: 8px 12px; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 5px;">
+                                    <i class="fas fa-trash-alt"></i> Xóa
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="padding: 50px; text-align: center; color: var(--text-muted);">
+                            <i class="fas fa-comments" style="font-size: 3rem; margin-bottom: 15px; display: block; color: var(--border-color);"></i>
+                            Chưa tìm thấy bình luận nào phù hợp.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(event, username, movieTitle) {
+    event.preventDefault();
+    const form = event.target;
+    if (confirm(`Bạn có chắc chắn muốn xóa bình luận của user "${username}" về phim "${movieTitle}"? Hành động này sẽ được ghi nhận và không thể phục hồi.`)) {
+        form.submit();
+    }
+}
+</script>
+
+<style>
+    .msg-success { border-left: 4px solid var(--success); background: rgba(16, 185, 129, 0.05); }
+    .msg-danger { border-left: 4px solid var(--danger); background: rgba(239, 68, 68, 0.05); }
+    .msg-warning { border-left: 4px solid var(--warning); background: rgba(245, 158, 11, 0.05); }
+
+    .review-row:hover {
+        background: rgba(255, 255, 255, 0.015);
+    }
+</style>
+{% endblock %}

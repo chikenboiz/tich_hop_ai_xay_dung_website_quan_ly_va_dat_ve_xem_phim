@@ -9,4 +9,5 @@ urlpatterns = [
     path('reports/', manager_views.manager_reports, name='reports'),
     path('staff/', manager_views.manager_staff, name='staff'),
     path('notifications/', manager_views.manager_notifications, name='notifications'),
+    path('reviews/', manager_views.manager_reviews, name='reviews'),
 ]

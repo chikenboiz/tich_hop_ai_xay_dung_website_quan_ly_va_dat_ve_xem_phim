@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from django.urls import reverse
-from .models import Movie, Room, Seat, Showtime, Booking, Service, Promotion, Review, BookingService, Favorite, UserProfile, Genre
+from .models import Movie, Room, Seat, Showtime, Booking, Service, Promotion, Review, BookingService, Favorite, UserProfile, Genre, StaffShift, Notification, StaffAttendance
 
 from django.contrib import messages
 
@@ -83,10 +83,24 @@ class PromotionAdmin(admin.ModelAdmin):
 
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
-    list_display = ('user', 'movie', 'rating', 'created_at')
-    list_filter = ('rating', 'movie')
-    search_fields = ('user__username', 'movie__title')
+    list_display = ('user', 'movie', 'rating', 'created_at', 'has_reply')
+    list_filter = ('rating', 'movie', 'replied_at')
+    search_fields = ('user__username', 'movie__title', 'comment', 'admin_reply')
     autocomplete_fields = ['user', 'movie']
+    
+    fieldsets = (
+        ('Thông tin đánh giá', {
+            'fields': ('user', 'movie', 'rating', 'comment', 'created_at')
+        }),
+        ('Phản hồi của Admin', {
+            'fields': ('admin_reply', 'replied_at')
+        }),
+    )
+    readonly_fields = ('created_at', 'replied_at')
+
+    @admin.display(boolean=True, description='Đã phản hồi')
+    def has_reply(self, obj):
+        return bool(obj.admin_reply)
 
 @admin.register(Favorite)
 class FavoriteAdmin(admin.ModelAdmin):
@@ -137,3 +151,23 @@ class UserProfileAdmin(admin.ModelAdmin):
     def make_customer(self, request, queryset):
         queryset.update(role='customer')
         self.message_user(request, "Đã cập nhật quyền Customer cho các user đã chọn.", messages.SUCCESS)
+
+@admin.register(StaffShift)
+class StaffShiftAdmin(admin.ModelAdmin):
+    list_display = ('user', 'date', 'shift_type', 'is_overtime', 'is_night_shift')
+    list_filter = ('shift_type', 'date')
+    search_fields = ('user__username', 'user__first_name', 'user__last_name')
+
+@admin.register(Notification)
+class NotificationAdmin(admin.ModelAdmin):
+    list_display = ('title', 'level', 'target', 'sender', 'created_at')
+    list_filter = ('level', 'target', 'created_at')
+    search_fields = ('title', 'content', 'sender__username')
+
+@admin.register(StaffAttendance)
+class StaffAttendanceAdmin(admin.ModelAdmin):
+    list_display = ('user', 'date', 'shift', 'check_in_time', 'check_out_time', 'status')
+    list_filter = ('status', 'date')
+    search_fields = ('user__username', 'user__first_name', 'user__last_name', 'note')
+    date_hierarchy = 'date'
+

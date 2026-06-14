@@ -1,61 +1,166 @@
 {% load humanize %}
 {% load vn_filters %}
 <!DOCTYPE html>
-<html>
+<html lang="vi">
 <head>
-    <style>
-        .container { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; }
-        .header { background: #e50914; color: white; padding: 20px; text-align: center; }
-        .content { padding: 30px; }
-        .ticket-info { margin-bottom: 20px; border-bottom: 1px dashed #ccc; padding-bottom: 20px; }
-        .label { color: #888; font-size: 14px; }
-        .value { font-weight: bold; font-size: 18px; margin-bottom: 10px; }
-        .qr-section { text-align: center; margin-top: 20px; }
-        .qr-code { width: 200px; height: 200px; }
-        .footer { background: #f9f9f9; padding: 15px; text-align: center; font-size: 12px; color: #777; }
-        .booking-code { font-size: 24px; color: #e50914; font-weight: bold; margin: 10px 0; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xác nhận vé — ChickenCinema</title>
 </head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>CinemaPro</h1>
-            <p>Xác nhận đặt vé thành công</p>
-        </div>
-        <div class="content">
-            <p>Xin chào <strong>{{ booking.customer_name|default:booking.user.get_full_name|default:booking.user.username }}</strong>,</p>
-            <p>Cảm ơn bạn đã lựa chọn CinemaPro. Dưới đây là thông tin vé của bạn:</p>
-            
-            <div class="ticket-info">
-                <div class="label">Phim</div>
-                <div class="value">{{ movie.title }}</div>
-                
-                <div class="label">Thời gian</div>
-                <div class="value">{{ showtime.start_time|date:"H:i - l, d/m/Y" }}</div>
-                
-                <div class="label">Phòng chiếu</div>
-                <div class="value">{{ showtime.room.name }}</div>
-                
-                <div class="label">Số ghế</div>
-                <div class="value">{{ booking.seats }}</div>
-                
-                <div class="label">Tổng tiền</div>
-                <div class="value">{{ booking.total_price|vn_currency }}Đ</div>
-            </div>
+<body style="margin:0; padding:0; background-color:#0d0d1a; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;">
 
-            <div class="qr-section">
-                <p>Mã đặt vé của bạn:</p>
-                <div class="booking-code">[{{ booking.booking_code }}]</div>
-                {% if booking.qr_code %}
-                <img src="cid:qrcode" class="qr-code" alt="QR Code">
-                <p style="font-size: 14px; color: #555;">Dùng mã QR này để check-in tại rạp</p>
-                {% endif %}
+<table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#0d0d1a; padding: 40px 20px;">
+  <tr>
+    <td align="center">
+
+      <!-- Main card -->
+      <table width="600" cellpadding="0" cellspacing="0" border="0" style="max-width:600px; width:100%; border-radius:20px; overflow:hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.6);">
+
+        <!-- Header -->
+        <tr>
+          <td style="background: linear-gradient(135deg, #e50914 0%, #b00710 100%); padding: 36px 40px; text-align:center;">
+            <div style="display:inline-block; background:rgba(255,255,255,0.12); border:2px solid rgba(255,255,255,0.3); border-radius:12px; padding:8px 22px; margin-bottom:16px;">
+              <span style="color:white; font-size:22px; font-weight:900; letter-spacing:3px;">🎬 ChickenCinema</span>
             </div>
-        </div>
-        <div class="footer">
-            <p>Đây là email tự động, vui lòng không phản hồi.</p>
-            <p>&copy; 2026 CinemaPro System</p>
-        </div>
-    </div>
+            <h1 style="margin:0; color:white; font-size:28px; font-weight:900; letter-spacing:1px;">Vé của bạn đã sẵn sàng!</h1>
+            <p style="margin:10px 0 0; color:rgba(255,255,255,0.85); font-size:15px;">Thanh toán thành công • Xác nhận đặt vé</p>
+          </td>
+        </tr>
+
+        <!-- Greeting -->
+        <tr>
+          <td style="background:#1a1a2e; padding: 32px 40px 0;">
+            <p style="margin:0; color:#ccc; font-size:16px; line-height:1.7;">
+              Xin chào <strong style="color:white;">{{ booking.customer_name|default:booking.user.get_full_name|default:booking.user.username }}</strong>,<br>
+              Cảm ơn bạn đã đặt vé tại <strong style="color:#e50914;">ChickenCinema</strong>. Vé của bạn đã được xác nhận và sẵn sàng để sử dụng!
+            </p>
+          </td>
+        </tr>
+
+        <!-- Ticket body -->
+        <tr>
+          <td style="background:#1a1a2e; padding: 28px 40px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0d0d24; border-radius:16px; overflow:hidden; border:1px solid rgba(255,255,255,0.08);">
+
+              <!-- Movie title bar -->
+              <tr>
+                <td colspan="2" style="background:linear-gradient(90deg, #e50914, #ff4757); padding: 20px 28px;">
+                  <p style="margin:0; color:rgba(255,255,255,0.75); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:2px;">Tên phim</p>
+                  <h2 style="margin:6px 0 0; color:white; font-size:22px; font-weight:900; line-height:1.3;">{{ movie.title }}</h2>
+                </td>
+              </tr>
+
+              <!-- Info rows -->
+              <tr>
+                <td style="padding:20px 28px 0;" width="50%">
+                  <p style="margin:0; color:#888; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px;">Suất chiếu</p>
+                  <p style="margin:6px 0 0; color:white; font-size:16px; font-weight:700;">{{ showtime.start_time|date:"H:i" }}</p>
+                  <p style="margin:2px 0 0; color:#aaa; font-size:13px;">{{ showtime.start_time|date:"l, d/m/Y" }}</p>
+                </td>
+                <td style="padding:20px 28px 0;" width="50%">
+                  <p style="margin:0; color:#888; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px;">Phòng chiếu</p>
+                  <p style="margin:6px 0 0; color:white; font-size:16px; font-weight:700;">{{ showtime.room.name }}</p>
+                  <p style="margin:2px 0 0; color:#aaa; font-size:13px;">{{ showtime.format_type }}{% if showtime.subtitle_type %} • {{ showtime.subtitle_type }}{% endif %}</p>
+                </td>
+              </tr>
+
+              <tr>
+                <td style="padding:20px 28px 0;" width="50%">
+                  <p style="margin:0; color:#888; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px;">Ghế ngồi</p>
+                  <p style="margin:6px 0 0; color:white; font-size:16px; font-weight:700; letter-spacing:2px;">{{ booking.seats }}</p>
+                </td>
+                <td style="padding:20px 28px 0;" width="50%">
+                  <p style="margin:0; color:#888; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px;">Tổng thanh toán</p>
+                  <p style="margin:6px 0 0; color:#e50914; font-size:20px; font-weight:900;">{{ booking.total_price|vn_currency }}Đ</p>
+                </td>
+              </tr>
+
+              <!-- Dashed divider -->
+              <tr>
+                <td colspan="2" style="padding: 28px 0 0;">
+                  <div style="border-top: 2px dashed rgba(255,255,255,0.1); margin: 0 28px; position:relative;">
+                    <div style="position:absolute; left:-40px; top:-12px; width:24px; height:24px; background:#0d0d1a; border-radius:50%;"></div>
+                    <div style="position:absolute; right:-40px; top:-12px; width:24px; height:24px; background:#0d0d1a; border-radius:50%;"></div>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Booking code + QR -->
+              <tr>
+                <td colspan="2" style="padding: 28px; text-align:center;">
+                  <p style="margin:0 0 8px; color:#888; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:2px;">Mã đặt vé</p>
+                  <div style="display:inline-block; background:linear-gradient(135deg, #e50914, #b00710); border-radius:12px; padding:10px 28px; margin-bottom:20px;">
+                    <span style="color:white; font-size:26px; font-weight:900; letter-spacing:4px; font-family:'Courier New',monospace;">{{ booking.booking_code }}</span>
+                  </div>
+
+                  {% if booking.qr_code %}
+                  <br>
+                  <div style="background:white; display:inline-block; padding:12px; border-radius:14px; margin-bottom:12px;">
+                    <img src="cid:qrcode" width="160" height="160" alt="QR Code" style="display:block; border-radius:6px;">
+                  </div>
+                  <p style="margin:0; color:#888; font-size:13px;">Xuất trình mã QR này tại quầy check-in</p>
+                  {% endif %}
+                </td>
+              </tr>
+
+            </table>
+          </td>
+        </tr>
+
+        <!-- Services section (if any) -->
+        {% if booking.bookingservice_set.all %}
+        <tr>
+          <td style="background:#1a1a2e; padding: 0 40px 28px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#0d0d24; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,0.08);">
+              <tr>
+                <td style="padding:18px 24px; border-bottom:1px solid rgba(255,255,255,0.06);">
+                  <p style="margin:0; color:#888; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1.5px;">🍿 Combo bắp nước</p>
+                </td>
+              </tr>
+              {% for bs in booking.bookingservice_set.all %}
+              <tr>
+                <td style="padding:14px 24px; border-bottom:1px solid rgba(255,255,255,0.04);">
+                  <table width="100%" cellpadding="0" cellspacing="0" border="0">
+                    <tr>
+                      <td style="color:white; font-size:14px; font-weight:600;">{{ bs.service.name }}</td>
+                      <td style="color:#aaa; font-size:14px; text-align:right;">x{{ bs.quantity }}</td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              {% endfor %}
+            </table>
+          </td>
+        </tr>
+        {% endif %}
+
+        <!-- Tips section -->
+        <tr>
+          <td style="background:#1a1a2e; padding: 0 40px 32px;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background:rgba(229,9,20,0.08); border:1px solid rgba(229,9,20,0.2); border-radius:12px; padding:18px 22px;">
+              <tr>
+                <td style="padding:18px 22px;">
+                  <p style="margin:0 0 10px; color:#e50914; font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:1px;">💡 Lưu ý quan trọng</p>
+                  <p style="margin:0 0 6px; color:#ccc; font-size:13px; line-height:1.6;">• Vui lòng đến rạp trước giờ chiếu ít nhất <strong style="color:white;">15 phút</strong>.</p>
+                  <p style="margin:0 0 6px; color:#ccc; font-size:13px; line-height:1.6;">• Xuất trình <strong style="color:white;">mã QR</strong> hoặc <strong style="color:white;">mã đặt vé</strong> tại quầy check-in.</p>
+                  <p style="margin:0; color:#ccc; font-size:13px; line-height:1.6;">• Vé đã mua <strong style="color:white;">không được hoàn, đổi</strong> sau khi xác nhận.</p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- Footer -->
+        <tr>
+          <td style="background:#111122; padding: 24px 40px; text-align:center; border-top:1px solid rgba(255,255,255,0.06);">
+            <p style="margin:0 0 6px; color:#666; font-size:12px;">Email này được gửi tự động, vui lòng không phản hồi.</p>
+            <p style="margin:0; color:#666; font-size:12px;">&copy; 2026 ChickenCinema — Rạp Chiếu Phim Chất Lượng Cao</p>
+          </td>
+        </tr>
+
+      </table>
+    </td>
+  </tr>
+</table>
 </body>
 </html>

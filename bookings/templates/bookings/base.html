@@ -5,17 +5,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="CinemaPro - Đặt vé xem phim trực tuyến cực nhanh, chọn chỗ ngồi đẹp nhất.">
-    <meta property="og:title" content="CinemaPro - Nơi Tận Hưởng Phim Rạp">
+    <meta name="description" content="ChickenCinema - Đặt vé xem phim trực tuyến cực nhanh, chọn chỗ ngồi đẹp nhất.">
+    <meta property="og:title" content="ChickenCinema - Nơi Tận Hưởng Phim Rạp">
     <meta property="og:description" content="Hệ thống rạp chiếu phim đỉnh cao, ưu đãi mỗi ngày.">
     <meta property="og:type" content="website">
-    <title>{% block title %}CinemaPro - Rạp Chiếu Phim{% endblock %}</title>
+    <title>{% block title %}ChickenCinema - Rạp Chiếu Phim{% endblock %}</title>
     <!-- Google Fonts: Be Vietnam Pro -->
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Font Awesome 6 (Local static to prevent Tracking Prevention storage warnings) -->
+    <link rel="stylesheet" href="{% static 'bookings/fontawesome/css/all.min.css' %}">
     <!-- Main Style -->
-    <link rel="stylesheet" href="{% static 'bookings/css/style.css' %}?v=3">
+    <link rel="stylesheet" href="{% static 'bookings/css/style.css' %}?v=10">
     {% block extra_css %}{% endblock %}
 </head>
 
@@ -41,7 +41,97 @@
     <!-- ===== AUTH MODAL ===== -->
     {% include 'bookings/partials/_auth_modal.html' %}
 
+    <!-- Video Modal Popup -->
+    <div id="videoModal" class="modal-overlay" onclick="if(event.target===this) closeModal()">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <iframe id="videoFrame" class="modal-iframe" src="" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+    </div>
+
+    <!-- Custom Cinema Alert Modal -->
+    <div id="cinemaAlertModal" class="modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 999999; opacity: 0; transition: opacity 0.25s ease;" onclick="if(event.target===this) closeCinemaAlert()">
+        <div class="modal-content" style="background: rgba(18, 18, 18, 0.85); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 35px 30px; border-radius: 20px; max-width: 440px; width: 90%; text-align: center; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.5); transform: scale(0.9); transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);">
+            <button onclick="closeCinemaAlert()" style="position: absolute; top: 18px; right: 20px; background: none; border: none; color: rgba(255,255,255,0.4); font-size: 1.6rem; cursor: pointer; line-height: 1; transition: color 0.2s;">&times;</button>
+            <div id="cinemaAlertIcon" style="font-size: 3.5rem; margin-bottom: 20px; display: inline-block;"></div>
+            <h3 id="cinemaAlertTitle" style="font-size: 1.45rem; font-weight: 900; color: white; margin: 0 0 12px 0; letter-spacing: 0.5px; text-transform: uppercase;"></h3>
+            <p id="cinemaAlertMessage" style="font-size: 0.92rem; color: var(--text-secondary); line-height: 1.6; margin: 0 0 25px 0; white-space: pre-line; text-align: center;"></p>
+            <button onclick="closeCinemaAlert()" style="background: var(--gradient-brand); color: white; border: none; padding: 12px 35px; border-radius: 50px; font-weight: 800; cursor: pointer; transition: transform 0.2s; font-size: 0.88rem; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 4px 15px rgba(229, 9, 20, 0.3);">Xác Nhận</button>
+        </div>
+    </div>
+
     <script>
+        // Custom Alert Modal override globally
+        window.alert = function(message) {
+            let title = "Thông báo";
+            let iconClass = "fas fa-info-circle";
+            let iconColor = "var(--accent-gold)";
+            
+            if (message.includes("thành công") || message.includes("Thành công") || message.includes("success")) {
+                title = "Thành công";
+                iconClass = "fas fa-check-circle";
+                iconColor = "#10b981";
+            } else if (message.includes("Lỗi") || message.includes("lỗi") || message.includes("error") || message.includes("thất bại") || message.includes("Thất bại") || message.includes("chưa được")) {
+                title = "Thông báo";
+                iconClass = "fas fa-exclamation-circle";
+                iconColor = "#ef4444";
+            } else if (message.includes("Platinum") || message.includes("thăng hạng")) {
+                title = "✨ ĐẶC QUYỀN PLATINUM ✨";
+                iconClass = "fas fa-crown";
+                iconColor = "var(--accent-gold)";
+            }
+            
+            document.getElementById('cinemaAlertTitle').innerText = title;
+            document.getElementById('cinemaAlertMessage').innerText = message;
+            
+            const iconDiv = document.getElementById('cinemaAlertIcon');
+            iconDiv.innerHTML = `<i class="${iconClass}"></i>`;
+            iconDiv.style.color = iconColor;
+            
+            const modal = document.getElementById('cinemaAlertModal');
+            modal.style.display = 'flex';
+            // Trigger animation
+            setTimeout(() => {
+                modal.style.opacity = '1';
+                modal.querySelector('.modal-content').style.transform = 'scale(1)';
+            }, 10);
+            document.body.style.overflow = 'hidden'; // Prevent scroll
+        };
+        
+        function closeCinemaAlert() {
+            const modal = document.getElementById('cinemaAlertModal');
+            modal.style.opacity = '0';
+            modal.querySelector('.modal-content').style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                modal.style.display = 'none';
+                document.body.style.overflow = ''; // Restore scroll
+            }, 250);
+        }
+
+        // Global Video Modal Helpers
+        function openModal(url) {
+            if (!url) { alert("Trailer chưa được cập nhật!"); return; }
+            
+            // Regex to extract YouTube ID
+            const regex = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/;
+            const match = url.match(regex);
+            let embedUrl = url;
+            
+            if (match && match[1]) {
+                embedUrl = "https://www.youtube-nocookie.com/embed/" + match[1] + "?autoplay=1&rel=0&enablejsapi=1";
+            }
+
+            const modal = document.getElementById('videoModal');
+            modal.style.display = 'flex';
+            document.getElementById('videoFrame').src = embedUrl;
+            document.body.style.overflow = 'hidden'; // Prevent scroll
+        }
+        function closeModal() {
+            document.getElementById('videoModal').style.display = 'none';
+            document.getElementById('videoFrame').src = '';
+            document.body.style.overflow = ''; // Restore scroll
+        }
+
         // Theme Toggle Logic
         document.addEventListener('DOMContentLoaded', () => {
             const themeBtn = document.getElementById('theme-toggle');

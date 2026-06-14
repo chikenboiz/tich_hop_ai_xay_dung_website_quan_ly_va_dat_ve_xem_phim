@@ -4,11 +4,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Manager Dashboard - CinemaPro{% endblock %}</title>
+    <title>{% block title %}Manager Dashboard - ChickenCinema{% endblock %}</title>
     <!-- Google Fonts: Be Vietnam Pro -->
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- Font Awesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Font Awesome 6 (Local static to prevent Tracking Prevention storage warnings) -->
+    <link rel="stylesheet" href="{% static 'bookings/fontawesome/css/all.min.css' %}">
     
     <style>
         :root {
@@ -239,6 +239,11 @@
             <li>
                 <a href="{% url 'manager:notifications' %}" class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
                     <i class="fas fa-bell"></i> Thông Báo Nội Bộ
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'manager:reviews' %}" class="{% if request.resolver_match.url_name == 'reviews' %}active{% endif %}">
+                    <i class="fas fa-comments"></i> Quản Lý Bình Luận
                 </a>
             </li>
         </ul>

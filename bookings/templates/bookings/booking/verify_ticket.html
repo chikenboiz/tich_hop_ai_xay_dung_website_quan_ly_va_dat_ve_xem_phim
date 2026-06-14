@@ -3,7 +3,7 @@
 {% load humanize %}
 {% load vn_filters %}
 
-{% block title %}Xác Minh Vé — {{ booking_code }} | CinemaPro{% endblock %}
+{% block title %}Xác Minh Vé — {{ booking_code }} | ChickenCinema{% endblock %}
 
 {% block content %}
 <style>
@@ -261,7 +261,7 @@
             <div class="code-badge">{{ booking_code }}</div>
         </div>
         <div class="verify-body error-body">
-            <p>Mã vé <strong>{{ booking_code }}</strong> không tồn tại trong hệ thống CinemaPro.</p>
+            <p>Mã vé <strong>{{ booking_code }}</strong> không tồn tại trong hệ thống ChickenCinema.</p>
             <p>Vui lòng kiểm tra lại mã QR hoặc liên hệ nhân viên hỗ trợ.</p>
         </div>
 
@@ -316,6 +316,38 @@
                 <div class="label-sm">Ghế ngồi</div>
                 <div class="seat-val">{{ booking.seats }}</div>
             </div>
+
+            {% if booking.bookingservice_set.all %}
+            <div style="margin-top: 20px;">
+                <div style="font-size: 0.75rem; text-transform: uppercase; color: #999; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; text-align: left;">Combo bắp nước kèm theo</div>
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    {% for bs in booking.bookingservice_set.all %}
+                    <div style="display: flex; align-items: center; justify-content: space-between; background: #f8f9fa; border-radius: 12px; padding: 10px 16px; border: 1px solid #eee;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 48px; height: 48px; border-radius: 8px; overflow: hidden; background: #eee; display: flex; align-items: center; justify-content: center;">
+                                {% if bs.service.image %}
+                                    <img src="{{ bs.service.image.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                    {% if bs.service.category == 'BAP' %}
+                                        <img src="{% static 'bookings/images/popcorn.png' %}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    {% elif bs.service.category == 'NUOC' %}
+                                        <img src="{% static 'bookings/images/drink.png' %}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    {% else %}
+                                        <img src="{% static 'bookings/images/combo.png' %}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                            <div style="text-align: left;">
+                                <div style="font-weight: 700; color: #1a1a2e; font-size: 0.9rem;">{{ bs.service.name }}</div>
+                                <div style="font-size: 0.75rem; color: #777;">{{ bs.service.description|default:"Combo thơm ngon tại quầy." }}</div>
+                            </div>
+                        </div>
+                        <div style="font-weight: 800; color: #1a1a2e; font-size: 1rem;">x{{ bs.quantity }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
 
             <hr class="dashed-div">
 

@@ -21,22 +21,37 @@ logger = logging.getLogger(__name__)
 
 # Configure Gemini Client
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-MODEL_ID = "gemini-flash-latest"
-MODEL_FALLBACK = "gemini-2.0-flash"
+
+# Danh sách model theo thứ tự ưu tiên: nếu model trước hết quota → tự động thử model tiếp theo
+MODEL_PRIORITY = [
+    "gemini-2.5-flash",       # Ưu tiên 1: nhanh, thông minh
+    "gemini-2.0-flash-lite",  # Ưu tiên 2: nhẹ hơn, quota riêng
+    "gemini-2.5-flash-lite",  # Ưu tiên 3: bản lite của 2.5
+]
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # PHẦN 1: LẤY DỮ LIỆU PHIM (có cache 5 phút)
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 def _get_movie_data():
-    """Lấy toàn bộ thông tin phim, cache 5 phút để giảm query DB."""
+    """Lấy toàn bộ thông tin phim hoạt động trong vòng 30 ngày qua hoặc sắp chiếu, cache 5 phút để giảm query DB."""
     CACHE_KEY = "chatbot_movie_data"
     cached = cache.get(CACHE_KEY)
     if cached:
         return cached
 
     try:
-        movies = Movie.objects.prefetch_related("genres").all()
+        from django.db.models import Q
+        now = timezone.now()
+        one_month_ago = now - timezone.timedelta(days=30)
+        one_month_ago_date = one_month_ago.date()
+
+        # Lọc lấy các phim: có suất chiếu từ 30 ngày trước đến tương lai, hoặc phim mới/sắp ra mắt từ 30 ngày trước đến tương lai
+        movies = Movie.objects.filter(
+            Q(showtime__start_time__gte=one_month_ago) |
+            Q(release_date__gte=one_month_ago_date)
+        ).prefetch_related("genres").distinct()
+
         lines = []
         for i, m in enumerate(movies, 1):
             genres = ", ".join(g.name for g in m.genres.all()) or "Chưa phân loại"
@@ -51,7 +66,7 @@ def _get_movie_data():
                 f"  - Mô tả: {desc}\n"
                 f"  - Giới hạn tuổi: {m.age_limit}\n"
                 f"  - Thời lượng: {m.duration} phút\n"
-                f"  - Điểm đánh giá: {m.vote_average}/10\n"
+                f"  - Điểm đánh giá: {m.vote_average}/5\n"
                 f"  - ID: {m.id}"
             )
         result = "\n\n".join(lines) if lines else "Hiện chưa có phim nào."
@@ -154,7 +169,7 @@ def _get_user_context(user):
 def _build_system_instruction(movie_data, showtime_data, user_context):
     user_section = f"\nTHÔNG TIN KHÁCH HÀNG:\n{user_context}" if user_context else ""
 
-    return f"""Bạn là trợ lý AI của rạp chiếu phim CinemaPro tại Việt Nam.
+    return f"""Bạn là trợ lý AI của rạp chiếu phim ChickenCinema tại Việt Nam.
 
 NHIỆM VỤ:
 - Tư vấn phim phù hợp với sở thích, độ tuổi, tâm trạng của khách hàng
@@ -169,7 +184,7 @@ PHONG CÁCH:
 - Luôn kết thúc bằng câu hỏi mở thân thiện
 
 GIỚI HẠN:
-- CHỈ tư vấn về phim và dịch vụ rạp CinemaPro
+- CHỈ tư vấn về phim và dịch vụ rạp ChickenCinema
 - Nếu hỏi ngoài phạm vi (thời tiết, toán học, chính trị...): trả lời "Mình chỉ tư vấn về phim thôi bạn nhé! Bạn muốn xem phim gì hôm nay? 🎬"
 - KHÔNG bịa đặt thông tin: nếu không có lịch chiếu → nói thật
 
@@ -190,19 +205,60 @@ LỊCH CHIẾU HÔM NAY & NGÀY MAI:
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # PHẦN 5: PARSE RESPONSE TỪ GEMINI
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+def _extract_json_object(text):
+    """
+    Tìm và trích xuất JSON object đầu tiên trong text bằng cách đếm ngoặc nhọn.
+    Xử lý được JSON lồng nhau (mảng movies chứa objects {}).
+    Trả về (json_string, end_index) hoặc (None, -1) nếu không tìm thấy.
+    """
+    start = text.find('{')
+    if start == -1:
+        return None, -1
+
+    depth = 0
+    in_string = False
+    escape_next = False
+
+    for i, char in enumerate(text[start:], start):
+        if escape_next:
+            escape_next = False
+            continue
+        if char == '\\' and in_string:
+            escape_next = True
+            continue
+        if char == '"':
+            in_string = not in_string
+        if not in_string:
+            if char == '{':
+                depth += 1
+            elif char == '}':
+                depth -= 1
+                if depth == 0:
+                    return text[start:i + 1], i + 1
+    return None, -1
+
+
 def _parse_response(raw_text):
     """
     Thử parse JSON từ response Gemini.
-    Nếu thành công → trả về dict với 'text' và 'movies'.
+    Xử lý nhiều trường hợp:
+    - JSON thuần
+    - JSON bọc trong markdown code block
+    - JSON lẫn với text thừa trước/sau (model đôi khi trả về cả 2)
+    - JSON lồng nhau (movies array chứa objects)
     Nếu không phải JSON → trả về text thuần (không crash).
     """
-    try:
-        # Làm sạch markdown code block nếu có
-        cleaned = raw_text.strip()
-        if cleaned.startswith("```"):
-            cleaned = "\n".join(cleaned.split("\n")[1:])
-            cleaned = cleaned.rstrip("`").strip()
+    import re
 
+    cleaned = raw_text.strip()
+
+    # ── Bước 1: Thử bóc JSON từ markdown code block (```json ... ```) ──
+    md_match = re.search(r"```(?:json)?\s*(\{[\s\S]*?\})\s*```", cleaned)
+    if md_match:
+        cleaned = md_match.group(1).strip()
+
+    # ── Bước 2: Thử parse thẳng toàn bộ text ──
+    try:
         data = json.loads(cleaned)
         if "text" in data:
             return {
@@ -212,6 +268,25 @@ def _parse_response(raw_text):
             }
     except (json.JSONDecodeError, TypeError):
         pass
+
+    # ── Bước 3: Tìm JSON object bằng đếm ngoặc (xử lý JSON lồng nhau + text thừa) ──
+    json_str, end_idx = _extract_json_object(cleaned)
+    if json_str:
+        try:
+            data = json.loads(json_str)
+            if "text" in data:
+                # Ghép thêm phần text thừa sau JSON (nếu có) vào cuối response
+                extra_text = cleaned[end_idx:].strip()
+                response_text = data.get("text", "")
+                if extra_text:
+                    response_text = response_text.rstrip() + "\n\n" + extra_text
+                return {
+                    "response": response_text,
+                    "movies": data.get("movies", []),
+                    "status": "success"
+                }
+        except (json.JSONDecodeError, TypeError):
+            pass
 
     # Fallback: trả về text thuần, không có gợi ý phim
     return {"response": raw_text, "movies": [], "status": "success"}
@@ -233,9 +308,11 @@ def chat_api(request):
         if not user_message:
             return JsonResponse({"error": "Tin nhắn trống"}, status=400)
 
-        # ── Chuẩn hóa lịch sử hội thoại ──
+        # ── Chuẩn hóa lịch sử hội thoại (chỉ giữ 3 lượt gần nhất = 6 messages) ──
+        MAX_HISTORY_TURNS = 5
+        recent_history = history_data[-(MAX_HISTORY_TURNS * 2):]  # mỗi lượt = 1 user + 1 model
         formatted_history = []
-        for h in history_data:
+        for h in recent_history:
             role = "user" if h["role"] == "user" else "model"
             parts = h.get("parts", [])
             if parts:
@@ -255,44 +332,46 @@ def chat_api(request):
         full_message = f"{system_instruction}\n\n---\nKhách hàng: {user_message}"
         contents = formatted_history + [types.Content(role="user", parts=[types.Part(text=full_message)])]
 
-        # ── Gọi Gemini API ──
-        try:
-            response = client.models.generate_content(
-                model=MODEL_ID,
-                contents=contents
-            )
-        except Exception as e:
-            error_msg = str(e)
-            error_lower = error_msg.lower()
+        # ── Gọi Gemini API với cơ chế thử nhiều model ──
+        response = None
+        last_error = None
 
-            # Xử lý lỗi Quota (giữ nguyên từ code cũ)
-            if "429" in error_msg or "quota exceeded" in error_lower or "resource_exhausted" in error_lower:
-                return JsonResponse({
-                    "response": "Mình đang bận xíu, bạn đợi khoảng 1 phút rồi hỏi lại nhé! 😊",
-                    "movies": [],
-                    "status": "success"
-                })
+        def _is_quota_error(err_msg):
+            el = err_msg.lower()
+            return ("429" in err_msg or "quota" in el or "resource_exhausted" in el or
+                    "503" in err_msg or "unavailable" in el)
 
-            # Xử lý quá tải → thử model dự phòng (giữ nguyên từ code cũ)
-            elif "503" in error_msg or "unavailable" in error_lower:
-                try:
-                    response = client.models.generate_content(
-                        model=MODEL_FALLBACK,
-                        contents=contents
-                    )
-                except Exception:
+        for model_name in MODEL_PRIORITY:
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=contents
+                )
+                logger.info(f"[Chatbot] Dùng model: {model_name}")
+                break  # Thành công → thoát vòng lặp
+            except Exception as e:
+                last_error = e
+                error_msg = str(e)
+                if _is_quota_error(error_msg):
+                    logger.warning(f"[Chatbot] Model {model_name} hết quota, thử model tiếp theo...")
+                    continue  # Thử model tiếp theo
+                else:
+                    # Lỗi khác (không phải quota) → báo lỗi luôn
+                    logger.error(f"[Chatbot] Lỗi kỹ thuật tại {model_name}: {error_msg}")
                     return JsonResponse({
-                        "response": "Hệ thống đang quá tải. Bạn đợi một chút rồi nhắn lại cho mình nhé! 🍿",
+                        "response": "Xin lỗi, mình gặp chút sự cố kỹ thuật. Bạn thử lại sau nhé! 🎞️",
                         "movies": [],
                         "status": "success"
                     })
-            else:
-                logger.error(f"[Chatbot] Gemini API error: {error_msg}")
-                return JsonResponse({
-                    "response": "Xin lỗi, mình gặp chút sự cố kỹ thuật. Bạn thử lại sau nhé! 🎞️",
-                    "movies": [],
-                    "status": "success"
-                })
+
+        if response is None:
+            # Tất cả model đều hết quota
+            logger.error(f"[Chatbot] Tất cả model đều hết quota: {last_error}")
+            return JsonResponse({
+                "response": "Hệ thống AI đang bận, bạn thử lại sau vài phút nhé! 😊 Trong lúc chờ, bạn có thể xem lịch chiếu trực tiếp trên trang web.",
+                "movies": [],
+                "status": "success"
+            })
 
         # ── Parse và trả về kết quả ──
         return JsonResponse(_parse_response(response.text))

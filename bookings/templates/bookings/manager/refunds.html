@@ -4,93 +4,167 @@
 {% block page_title %}Duyệt Hoàn Vé{% endblock %}
 
 {% block content %}
+<!-- Hiển thị các thông điệp thông báo từ Django Backend -->
+{% if messages %}
+<div style="margin-bottom: 20px;">
+    {% for message in messages %}
+    <div class="glass-panel {% if message.tags == 'success' %}msg-success{% elif message.tags == 'error' %}msg-danger{% else %}msg-warning{% endif %}" style="padding: 15px; margin-bottom: 10px;">
+        <i class="fas {% if message.tags == 'success' %}fa-check-circle text-success{% elif message.tags == 'error' %}fa-exclamation-circle text-danger{% else %}fa-exclamation-triangle text-warning{% endif %}"></i> {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
 <div class="refunds-layout">
     <!-- Left Panel: List -->
     <div class="glass-panel list-panel">
         <div class="tabs">
-            <button class="tab-btn active">Chờ duyệt ({{ pending_count|default:"3" }})</button>
-            <button class="tab-btn">Đã duyệt</button>
-            <button class="tab-btn">Từ chối</button>
+            <a href="?tab=pending" class="tab-btn {% if active_tab == 'pending' %}active{% endif %}" style="text-decoration: none; text-align: center;">Chờ duyệt ({{ pending_count }})</a>
+            <a href="?tab=refunded" class="tab-btn {% if active_tab == 'refunded' %}active{% endif %}" style="text-decoration: none; text-align: center;">Đã duyệt ({{ refunded_count }})</a>
+            <a href="?tab=rejected" class="tab-btn {% if active_tab == 'rejected' %}active{% endif %}" style="text-decoration: none; text-align: center;">Từ chối ({{ rejected_count }})</a>
         </div>
         
         <div class="request-list">
-            <!-- MOCK DATA -->
-            <div class="request-card active">
-                <div class="req-avatar">NV</div>
-                <div class="req-info">
-                    <h4>Nguyễn Văn A (Nhân viên)</h4>
-                    <p>Booking ID: #BK10293</p>
-                    <span class="req-time">10 phút trước</span>
+            {% for b in bookings %}
+            <a href="?tab={{ active_tab }}&id={{ b.id }}" class="request-card {% if selected_booking.id == b.id %}active{% endif %}" style="text-decoration: none; color: inherit; display: flex;">
+                <div class="req-avatar">
+                    {% if b.momo_trans_id %}ON{% else %}POS{% endif %}
                 </div>
-                <div class="req-amount">240.000 đ</div>
-            </div>
-            
-            <div class="request-card">
-                <div class="req-avatar">KH</div>
                 <div class="req-info">
-                    <h4>Trần Thị B (Khách Online)</h4>
-                    <p>Booking ID: #BK10290</p>
-                    <span class="req-time">1 giờ trước</span>
+                    <h4>{% if b.customer_name %}{{ b.customer_name }}{% else %}{{ b.user.username }}{% endif %}</h4>
+                    <p>Booking ID: #{{ b.id }}</p>
+                    <span class="req-time">{{ b.created_at|date:"H:i - d/m/Y" }}</span>
                 </div>
-                <div class="req-amount">120.000 đ</div>
+                <div class="req-amount">{{ b.total_price|floatformat:0 }}đ</div>
+            </a>
+            {% empty %}
+            <div style="padding: 30px; text-align: center; color: var(--text-muted);">
+                <i class="fas fa-folder-open" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
+                Không có dữ liệu
             </div>
-            
-            <div class="request-card">
-                <div class="req-avatar">NV</div>
-                <div class="req-info">
-                    <h4>Lê Văn C (Nhân viên)</h4>
-                    <p>Booking ID: #BK10285</p>
-                    <span class="req-time">2 giờ trước</span>
-                </div>
-                <div class="req-amount">350.000 đ</div>
-            </div>
+            {% endfor %}
         </div>
     </div>
 
     <!-- Right Panel: Details -->
+    {% if selected_booking %}
     <div class="glass-panel detail-panel">
         <div class="detail-header">
             <h3>Chi tiết yêu cầu hoàn vé</h3>
-            <span class="badge badge-warning">Đang chờ</span>
+            <span class="badge {% if selected_booking.status == 'REFUND_PENDING' or selected_booking.status == 'BLOCKED_AGE' %}badge-warning{% elif selected_booking.status == 'REFUNDED' %}badge-success{% else %}badge-danger{% endif %}">
+                {{ selected_booking.get_status_display }}
+            </span>
         </div>
         
         <div class="detail-content">
             <div class="info-group">
-                <label>Người yêu cầu:</label>
-                <p>Nguyễn Văn A (Nhân viên Quầy 1)</p>
+                <label>Người mua vé:</label>
+                <p>
+                    {% if selected_booking.customer_name %}
+                        {{ selected_booking.customer_name }} ({% if selected_booking.customer_phone %}{{ selected_booking.customer_phone }}{% else %}Khách vãng lai{% endif %})
+                    {% else %}
+                        {{ selected_booking.user.first_name }} {{ selected_booking.user.last_name }} ({{ selected_booking.user.username }})
+                    {% endif %}
+                </p>
             </div>
             
             <div class="info-group">
                 <label>Mã Booking:</label>
-                <p class="highlight">#BK10293</p>
+                <p class="highlight">#{{ selected_booking.id }}</p>
             </div>
             
             <div class="ticket-details box-dark">
                 <h4>Thông tin vé</h4>
                 <ul>
-                    <li><strong>Phim:</strong> Dune: Hành Tinh Cát 2 (IMAX)</li>
-                    <li><strong>Suất chiếu:</strong> 14:00 - 15/05/2026 - Phòng 1</li>
-                    <li><strong>Ghế:</strong> G8, G9</li>
-                    <li><strong>Combo:</strong> 1x Popcorn Phô mai, 2x Coke lớn</li>
-                    <li><strong>Tổng tiền:</strong> <span class="highlight">240.000 đ</span></li>
-                    <li><strong>Thanh toán:</strong> MoMo (Đã thanh toán)</li>
+                    <li><strong>Phim:</strong> {{ selected_booking.showtime.movie.title }} ({{ selected_booking.showtime.format_type }})</li>
+                    <li><strong>Nhãn độ tuổi:</strong> <span class="badge badge-danger">{{ selected_booking.showtime.movie.age_limit }}</span></li>
+                    <li><strong>Suất chiếu:</strong> {{ selected_booking.showtime.start_time|date:"H:i - d/m/Y" }} - Phòng {{ selected_booking.showtime.room.name }}</li>
+                    <li><strong>Ghế:</strong> {{ selected_booking.seats }}</li>
+                    <li><strong>Combo bắp nước:</strong> 
+                        {% for cs in selected_combos %}
+                            {{ cs.quantity }}x {{ cs.service.name }}{% if not forloop.last %}, {% endif %}
+                        {% empty %}
+                            Không có
+                        {% endfor %}
+                    </li>
+                    <li><strong>Tổng tiền:</strong> <span class="highlight">{{ selected_booking.total_price|floatformat:0 }} đ</span></li>
+                    <li><strong>Thanh toán:</strong> 
+                        {% if selected_booking.momo_trans_id %}
+                            {% if "VNPAY-" in selected_booking.momo_trans_id %}
+                                VNPAY (Mã GD: {{ selected_booking.momo_trans_id }})
+                            {% elif "POS-" in selected_booking.momo_trans_id %}
+                                POS ({{ selected_booking.momo_trans_id }})
+                            {% else %}
+                                MoMo (Mã GD: {{ selected_booking.momo_trans_id }})
+                            {% endif %}
+                        {% else %}
+                            Tiền mặt / POS Quầy
+                        {% endif %}
+                    </li>
                 </ul>
             </div>
             
             <div class="reason-box box-dark">
-                <h4>Lý do hoàn vé:</h4>
-                <p>"Khách hàng bận việc đột xuất, yêu cầu hoàn vé theo quy định (trước 2 tiếng)."</p>
+                <h4>Trạng thái & Nghiệp vụ:</h4>
+                <p>
+                    {% if selected_booking.status == 'BLOCKED_AGE' %}
+                        <strong>[Yêu cầu từ lối vào]</strong>: Vé bị chặn do không đủ tuổi quy định của phim (Nhãn {{ selected_booking.showtime.movie.age_limit }}). Ghế đã được giải phóng trên sơ đồ.
+                        <br><br>
+                        <strong>Luồng tiền xử lý</strong>:
+                        <span class="highlight">Chính sách hoàn tiền</span>: Cả vé mua Online (MoMo) và mua tại quầy POS bị chặn do không đủ tuổi đều được **hoàn lại 100% số tiền**. Vui lòng nhấn **PHÊ DUYỆT** để hoàn tất giao dịch.
+                    {% elif selected_booking.status == 'BLOCKED_AGE_NO_REFUND' %}
+                        Vé online bị khóa do vi phạm giới hạn độ tuổi (chính sách cũ không hoàn tiền).
+                    {% elif selected_booking.status == 'REFUNDED' %}
+                        Giao dịch đã được duyệt hoàn tiền thành công. Trạng thái ghế ngồi đã được thu hồi và hoàn trả.
+                    {% else %}
+                        Yêu cầu hoàn trả vé từ phía khách hàng. Đơn hàng hợp lệ được xử lý hoàn trả trước suất chiếu tối thiểu 30 phút.
+                        {% if selected_booking.refund_reason %}
+                            <br><br>
+                            <strong>Lý do hoàn vé:</strong> <span style="color: var(--warning); font-style: normal;">{{ selected_booking.refund_reason }}</span>
+                        {% endif %}
+                    {% endif %}
+                </p>
             </div>
         </div>
         
+        {% if selected_booking.status == 'REFUND_PENDING' or selected_booking.status == 'BLOCKED_AGE' %}
         <div class="detail-actions">
-            <button class="btn btn-danger btn-lg"><i class="fas fa-times"></i> TỪ CHỐI</button>
-            <button class="btn btn-success btn-lg"><i class="fas fa-check"></i> DUYỆT HOÀN TIỀN</button>
+            <form method="post" style="display: flex; flex-direction: column; gap: 15px; width: 100%;">
+                {% csrf_token %}
+                <input type="hidden" name="booking_id" value="{{ selected_booking.id }}">
+                {% if selected_booking.status != 'BLOCKED_AGE' %}
+                <input type="text" name="reason" class="form-control" placeholder="Lý do từ chối (nếu có)..." style="background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); color: white; padding: 12px; border-radius: 8px;">
+                {% endif %}
+                <div style="display: flex; gap: 20px; width: 100%;">
+                    {% if selected_booking.status != 'BLOCKED_AGE' %}
+                    <button type="submit" name="action" value="reject" class="btn btn-danger btn-lg"><i class="fas fa-times"></i> TỪ CHỐI</button>
+                    {% endif %}
+                    <button type="submit" name="action" value="approve" class="btn btn-success btn-lg"><i class="fas fa-check"></i> PHÊ DUYỆT</button>
+                </div>
+            </form>
         </div>
+        {% endif %}
     </div>
+    {% else %}
+    <div class="glass-panel detail-panel" style="display: flex; justify-content: center; align-items: center; text-align: center;">
+        <i class="fas fa-undo-alt" style="font-size: 3rem; margin-bottom: 20px; color: var(--text-muted);"></i>
+        <h3>Không có yêu cầu hoàn vé</h3>
+        <p style="color: var(--text-muted);">Chọn một yêu cầu ở cột bên trái để xem chi tiết.</p>
+    </div>
+    {% endif %}
 </div>
 
 <style>
+    .msg-success {
+        border-left: 5px solid var(--success) !important;
+    }
+    .msg-danger {
+        border-left: 5px solid var(--danger) !important;
+    }
+    .msg-warning {
+        border-left: 5px solid var(--warning) !important;
+    }
+
     .refunds-layout {
         display: grid;
         grid-template-columns: 1fr 2fr;

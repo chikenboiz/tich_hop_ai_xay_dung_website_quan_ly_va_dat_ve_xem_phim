@@ -1,0 +1,215 @@
+{% extends "admin/base.html" %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+/* ======================================================
+   ChickenCinema Admin - Force-Clear Input Styling
+   Inline style to override Jazzmin/Bootstrap/AdminLTE
+   ====================================================== */
+
+/* All form text inputs */
+.change-form input[type="text"],
+.change-form input[type="email"],
+.change-form input[type="password"],
+.change-form input[type="number"],
+.change-form input[type="url"],
+.change-form input[type="tel"],
+.change-form input[type="date"],
+.change-form input[type="datetime-local"],
+.change-form input[type="time"],
+.change-form input[type="search"],
+.change-form textarea,
+.related-widget-wrapper input[type="text"],
+.related-widget-wrapper input[type="search"],
+.form-control,
+#content input[type="text"],
+#content input[type="email"],
+#content input[type="number"],
+#content input[type="date"],
+#content input[type="datetime-local"],
+#content input[type="time"],
+#content input[type="url"],
+#content textarea {
+    background-color: #ffffff !important;
+    border: 2px solid #3b82f6 !important;
+    border-radius: 7px !important;
+    color: #111827 !important;
+    padding: 9px 14px !important;
+    font-size: 0.92rem !important;
+    line-height: 1.45 !important;
+    box-shadow: 0 1px 4px rgba(59,130,246,0.10), inset 0 1px 2px rgba(0,0,0,0.04) !important;
+    transition: border-color .2s, box-shadow .2s !important;
+    min-width: 240px;
+    max-width: 100%;
+    display: inline-block;
+}
+
+/* Focus */
+.change-form input[type="text"]:focus,
+.change-form input[type="email"]:focus,
+.change-form input[type="password"]:focus,
+.change-form input[type="number"]:focus,
+.change-form input[type="url"]:focus,
+.change-form input[type="tel"]:focus,
+.change-form input[type="date"]:focus,
+.change-form input[type="datetime-local"]:focus,
+.change-form input[type="time"]:focus,
+.change-form input[type="search"]:focus,
+.change-form textarea:focus,
+.form-control:focus,
+#content input:focus,
+#content textarea:focus {
+    border-color: #1d4ed8 !important;
+    box-shadow: 0 0 0 3px rgba(29,78,216,0.20) !important;
+    outline: none !important;
+    background-color: #f0f6ff !important;
+}
+
+/* Textarea */
+.change-form textarea,
+#content textarea {
+    min-height: 110px !important;
+    resize: vertical !important;
+}
+
+/* Readonly/disabled */
+.change-form input[readonly],
+.change-form input[disabled],
+.change-form textarea[readonly],
+.change-form select[disabled],
+#content input[readonly],
+#content input[disabled] {
+    background-color: #f1f5f9 !important;
+    border-color: #94a3b8 !important;
+    color: #64748b !important;
+    cursor: not-allowed !important;
+}
+
+/* Select (native) */
+.change-form select,
+#content select {
+    background-color: #ffffff !important;
+    border: 2px solid #3b82f6 !important;
+    border-radius: 7px !important;
+    color: #111827 !important;
+    padding: 8px 32px 8px 12px !important;
+    font-size: 0.92rem !important;
+    line-height: 1.45 !important;
+    box-shadow: 0 1px 4px rgba(59,130,246,0.10) !important;
+    cursor: pointer !important;
+    min-width: 240px;
+}
+
+.change-form select:focus,
+#content select:focus {
+    border-color: #1d4ed8 !important;
+    box-shadow: 0 0 0 3px rgba(29,78,216,0.20) !important;
+    outline: none !important;
+}
+
+/* Select2 widget (autocomplete fields) */
+.select2-container--default .select2-selection--single {
+    background-color: #ffffff !important;
+    border: 2px solid #3b82f6 !important;
+    border-radius: 7px !important;
+    height: 42px !important;
+    padding: 0 12px !important;
+    display: flex !important;
+    align-items: center !important;
+    transition: border-color .2s, box-shadow .2s !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: #111827 !important;
+    font-size: 0.92rem !important;
+    line-height: 40px !important;
+    padding: 0 !important;
+}
+
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 40px !important;
+    right: 8px !important;
+}
+
+.select2-container--default.select2-container--focus .select2-selection--single,
+.select2-container--default.select2-container--open .select2-selection--single {
+    border-color: #1d4ed8 !important;
+    box-shadow: 0 0 0 3px rgba(29,78,216,0.20) !important;
+    outline: none !important;
+}
+
+.select2-dropdown {
+    border: 2px solid #1d4ed8 !important;
+    border-radius: 8px !important;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.14) !important;
+}
+
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+    background-color: #1d4ed8 !important;
+}
+
+.select2-search--dropdown .select2-search__field {
+    border: 1.5px solid #3b82f6 !important;
+    border-radius: 5px !important;
+    padding: 6px 10px !important;
+    font-size: 0.9rem !important;
+    color: #111827 !important;
+    background: #fff !important;
+}
+
+/* Form row backgrounds for better contrast */
+.form-row {
+    padding: 10px 8px !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    background-color: #fafbff !important;
+    border-radius: 4px !important;
+    margin-bottom: 2px !important;
+}
+
+.form-row:last-child {
+    border-bottom: none !important;
+}
+
+.form-row:hover {
+    background-color: #eff6ff !important;
+}
+
+/* Labels */
+.form-row label {
+    font-weight: 700 !important;
+    color: #1e293b !important;
+    font-size: 0.875rem !important;
+}
+
+/* Fieldsets */
+fieldset.module {
+    border: 1.5px solid #bfdbfe !important;
+    border-radius: 10px !important;
+    padding: 16px 20px !important;
+    margin-bottom: 20px !important;
+    background: #f8faff !important;
+    box-shadow: 0 2px 8px rgba(59,130,246,0.07) !important;
+}
+
+fieldset.module h2 {
+    font-size: 0.9rem !important;
+    font-weight: 800 !important;
+    color: #1d4ed8 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.6px !important;
+    border-bottom: 2px solid #bfdbfe !important;
+    padding-bottom: 8px !important;
+    margin-bottom: 14px !important;
+    background: transparent !important;
+}
+
+/* Help text */
+.help, p.help {
+    color: #64748b !important;
+    font-size: 0.78rem !important;
+    font-style: italic !important;
+    margin-top: 3px !important;
+}
+</style>
+{% endblock %}

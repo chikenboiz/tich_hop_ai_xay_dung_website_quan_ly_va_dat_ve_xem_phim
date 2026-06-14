@@ -186,14 +186,22 @@ header {
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     border-bottom: 1px solid var(--glass-border);
-    padding: 0.85rem 3rem;
+    padding: 0.85rem 0;
     position: sticky;
     top: 0;
     z-index: 2000;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+}
+
+.header-container {
+    max-width: 1228px;
+    margin: 0 auto;
+    width: 100%;
+    padding: 0 2rem;
+    box-sizing: border-box;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
 }
 
 .logo {
@@ -221,24 +229,44 @@ nav {
 }
 
 nav a {
-    font-weight: 500;
-    font-size: 0.9rem;
+    font-weight: 600;
+    font-size: 0.92rem;
     color: var(--text-secondary);
-    padding: 7px 14px;
-    border-radius: var(--radius-pill);
-    transition: all var(--t-fast) var(--ease);
+    padding: 6px 4px;
+    margin: 0 10px;
+    transition: color var(--t-fast) var(--ease);
     white-space: nowrap;
+    position: relative;
 }
 
 nav a:hover {
     color: var(--text-primary);
-    background: var(--glass-bg-hover);
+    background: none;
 }
 
 nav a.active {
     color: var(--text-primary);
-    background: var(--primary-soft);
-    font-weight: 600;
+    background: none;
+    font-weight: 700;
+}
+
+nav a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 0;
+    height: 2px;
+    background: var(--primary);
+    transition: width var(--t-fast) var(--ease);
+}
+
+nav a.active::after, nav a:hover::after {
+    width: 100%;
+}
+
+nav a.user-chip::after, nav a.btn-nav::after, nav form button::after {
+    display: none;
 }
 
 nav .btn-nav {
@@ -269,7 +297,7 @@ nav form {
     background: none;
 }
 
-nav form button {
+nav form button.btn-logout {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     color: var(--text-secondary);
@@ -286,7 +314,7 @@ nav form button {
     padding: 0;
 }
 
-nav form button:hover {
+nav form button.btn-logout:hover {
     background: rgba(229, 9, 20, 0.2);
     border-color: var(--primary);
     color: var(--primary);
@@ -312,7 +340,9 @@ nav form button:hover {
 
 main {
     padding: 1.5rem 2rem 3rem;
-    max-width: 1440px;
+    max-width: 1228px;
+    width: 100%;
+    box-sizing: border-box;
     margin: 0 auto;
     min-height: 85vh;
     animation: pageFadeIn 0.7s var(--ease) both;
@@ -483,7 +513,7 @@ footer {
     color: white;
     padding: 12px 28px;
     border: none;
-    border-radius: var(--radius-pill);
+    border-radius: 8px;
     font-weight: 700;
     font-size: 0.9rem;
     cursor: pointer;
@@ -1101,4 +1131,181 @@ input::placeholder, textarea::placeholder {
     height: 100%;
     border-radius: 15px;
     border: none;
+}
+
+/* Modernized Footer column layout */
+.footer-logo-custom {
+    font-size: 1.85rem;
+    font-weight: 900;
+    letter-spacing: -1px;
+    background: var(--gradient-brand);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+    display: inline-block;
+}
+
+.footer-social-custom {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.social-circle-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.05rem;
+    transition: all var(--t-normal) var(--ease-bounce);
+}
+
+.social-circle-btn:hover {
+    transform: translateY(-4px) scale(1.08);
+    background: var(--gradient-brand);
+    border-color: transparent;
+    box-shadow: var(--shadow-glow);
+}
+
+/* ============================================================
+   GENRE FILTER BAR
+   ============================================================ */
+.genre-filter-bar {
+    display: flex;
+    gap: 12px;
+    margin: 40px 0 30px;
+    overflow-x: auto;
+    padding-bottom: 12px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.15) transparent; /* For Firefox & standards-compliant browsers */
+    -webkit-overflow-scrolling: touch;
+}
+
+.genre-filter-bar::-webkit-scrollbar {
+    height: 6px;
+}
+
+.genre-filter-bar::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+.genre-filter-bar::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.15) !important;
+    border-radius: var(--radius-pill);
+}
+
+.genre-filter-bar::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.3) !important;
+}
+
+.genre-pill {
+    padding: 10px 24px;
+    border-radius: var(--radius-pill);
+    background: var(--glass-bg);
+    border: 1.5px solid var(--glass-border);
+    color: var(--text-secondary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all var(--t-fast) var(--ease);
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.genre-pill:hover {
+    background: var(--glass-bg-hover);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: var(--text-primary);
+    transform: translateY(-2px);
+}
+
+.genre-pill.active {
+    background: var(--gradient-brand);
+    border-color: transparent;
+    color: white;
+    box-shadow: var(--shadow-glow);
+}
+
+.genre-pill.active:hover {
+    color: white;
+    transform: translateY(-2px);
+}
+
+/* ============================================================
+   RESPONSIVE DESIGN (Tối ưu giao diện trên Điện thoại)
+   ============================================================ */
+@media (max-width: 768px) {
+    /* 1. Tối ưu hóa Navbar */
+    .header-container {
+        flex-direction: column;
+        padding: 0.6rem 1rem;
+        gap: 12px;
+    }
+    
+    nav {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+    }
+    
+    nav a {
+        margin: 0 6px;
+        font-size: 0.85rem;
+        padding: 4px 2px;
+    }
+    
+    .user-chip {
+        padding: 4px 10px;
+        font-size: 0.8rem;
+    }
+
+    /* 2. Tối ưu hóa vùng chứa chính (main) */
+    main {
+        padding: 1rem 1rem 2rem;
+    }
+
+    /* 3. Tối ưu hóa Lưới phim (Movie Grid) */
+    .movie-row {
+        grid-template-columns: repeat(2, 1fr) !important; /* Luôn hiển thị 2 cột trên điện thoại */
+        gap: 12px;
+    }
+    
+    .movie-card {
+        height: 210px; /* Thu nhỏ chiều cao thẻ phim */
+    }
+
+    .movie-card:hover {
+        transform: translateY(-5px) scale(1.02); /* Giảm hiệu ứng hover dịch chuyển quá mạnh trên touch screen */
+    }
+
+    /* 4. Tối ưu hóa biểu mẫu (Form Đăng nhập / Đăng ký) */
+    form {
+        padding: 20px 16px;
+        margin: 20px auto;
+        width: 100%;
+        max-width: 100%;
+    }
+
+    /* 5. Tối ưu hóa Footer */
+    .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+        padding: 0 1.5rem;
+    }
+    
+    .footer-bottom {
+        padding: 15px 1.5rem;
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
 }

@@ -20,3 +20,16 @@ def youtube_embed(url):
         return f"https://www.youtube-nocookie.com/embed/{video_id}?autoplay=1&rel=0&enablejsapi=1"
     
     return url
+
+@register.filter(name='dict_get')
+def dict_get(dictionary, key):
+    if not isinstance(dictionary, dict):
+        return None
+    return dictionary.get(key)
+
+@register.filter(name='split')
+def split(value, key):
+    if not isinstance(value, str):
+        return [value]
+    return [item.strip() for item in value.split(key) if item.strip()]
+

@@ -478,10 +478,11 @@
                     <div class="seat-block">
                         {% for seat in row_data.seats %}
                             <div class="seat {% if seat.type == 'VIP' %}vip{% elif seat.type == 'COUPLE' %}couple{% endif %} {% if seat.is_booked %}sold{% elif seat.is_broken %}broken{% endif %}" 
+                                 id="{{ seat.unique_id }}"
                                  data-id="{{ seat.unique_id }}" 
                                  data-type="{{ seat.type }}" 
                                  data-price="{{ seat.price|stringformat:'f' }}">
-                                <span class="seat-label" style="{% if not seat.is_broken %}display: none;{% endif %}">
+                                <span class="seat-label" {% if not seat.is_broken %}style="display: none;"{% endif %}>
                                     {% if seat.is_broken %}<i class="fas fa-times"></i>{% else %}{{ seat.unique_id }}{% endif %}
                                 </span>
                                 <div class="tooltip">{{ seat.unique_id }}<br>{{ seat.type }} - {{ seat.price|vn_currency }}đ</div>
@@ -538,21 +539,153 @@
     </div>
 
     <script>
-        // JS Logic for selecting seats
+        const showtimeId = "{{ showtime.id|stringformat:'d' }}";
         const selectedSeats = new Map();
 
+        // Tự sinh sessionId cho phiên POS hoặc lấy từ sessionStorage
+        let sessionId = sessionStorage.getItem('pos_seat_session_id');
+        if (!sessionId) {
+            sessionId = Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+            sessionStorage.setItem('pos_seat_session_id', sessionId);
+        }
+
+        // Khởi tạo kết nối WebSocket
+        let ws;
+        let reconnectTimeout = null;
+
+        function connectWebSocket() {
+            const wsScheme = window.location.protocol === 'https:' ? 'wss' : 'ws';
+            const wsUrl = `${wsScheme}://${window.location.host}/ws/seats/${showtimeId}/?session_id=${sessionId}`;
+            
+            console.log(`Connecting to WebSocket POS: ${wsUrl}`);
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                console.log("WebSocket POS connected successfully!");
+                if (reconnectTimeout) {
+                    clearTimeout(reconnectTimeout);
+                    reconnectTimeout = null;
+                }
+            };
+
+            ws.onmessage = (event) => {
+                try {
+                    const data = JSON.parse(event.data);
+                    console.log("POS WS Received:", data);
+                    
+                    if (data.type === 'init_state') {
+                        // Reset các ghế đang bị giữ bởi phiên khác
+                        document.querySelectorAll('.seat.held').forEach(el => el.classList.remove('held'));
+                        // Đánh dấu các ghế bị giữ bởi phiên khác
+                        data.held_seats.forEach(seatId => {
+                            const el = document.getElementById(seatId);
+                            if (el && !el.classList.contains('sold') && !el.classList.contains('broken')) {
+                                el.classList.add('held');
+                            }
+                        });
+                    } else if (data.type === 'seat_held') {
+                        const el = document.getElementById(data.seat_id);
+                        if (el && !el.classList.contains('sold') && !el.classList.contains('broken')) {
+                            el.classList.add('held');
+                            // Nếu trùng với ghế nhân viên đang chọn, bắt buộc hủy chọn
+                            if (selectedSeats.has(data.seat_id)) {
+                                selectedSeats.delete(data.seat_id);
+                                el.classList.remove('selected');
+                                const label = el.querySelector('.seat-label');
+                                if (label) label.style.display = 'none';
+                                updateCart();
+                                alert(`Ghế ${data.seat_id} vừa bị một người khác chọn mất.`);
+                            }
+                        }
+                    } else if (data.type === 'seat_released') {
+                        const el = document.getElementById(data.seat_id);
+                        if (el) {
+                            el.classList.remove('held');
+                        }
+                    } else if (data.type === 'seats_released') {
+                        data.seat_ids.forEach(seatId => {
+                            const el = document.getElementById(seatId);
+                            if (el) {
+                                el.classList.remove('held');
+                            }
+                        });
+                    } else if (data.type === 'seats_booked') {
+                        data.seat_ids.forEach(seatId => {
+                            const el = document.getElementById(seatId);
+                            if (el) {
+                                el.classList.remove('held');
+                                el.classList.remove('selected');
+                                el.classList.add('sold');
+                                
+                                // Nếu trùng với ghế đang chọn
+                                if (selectedSeats.has(seatId)) {
+                                    selectedSeats.delete(seatId);
+                                    const label = el.querySelector('.seat-label');
+                                    if (label) label.style.display = 'none';
+                                    updateCart();
+                                    alert(`Ghế ${seatId} vừa được mua thành công bởi người khác.`);
+                                }
+                            }
+                        });
+                    } else if (data.type === 'error') {
+                        alert(data.message);
+                    }
+                } catch (err) {
+                    console.error("Error parsing WS message:", err);
+                }
+            };
+
+            ws.onclose = (e) => {
+                console.log("WebSocket POS disconnected. Reconnecting in 3s...", e.reason);
+                if (!reconnectTimeout) {
+                    reconnectTimeout = setTimeout(() => {
+                        reconnectTimeout = null;
+                        connectWebSocket();
+                    }, 3000);
+                }
+            };
+
+            ws.onerror = (err) => {
+                console.error("WebSocket POS error:", err);
+                ws.close();
+            };
+        }
+
+        connectWebSocket();
+
+        // Sự kiện chọn ghế
         document.querySelectorAll('.seat:not(.sold):not(.locked):not(.broken)').forEach(seat => {
             seat.addEventListener('click', function() {
-                const id = this.getAttribute('data-id');
+                if (!ws || ws.readyState !== WebSocket.OPEN) {
+                    alert("Đang mất kết nối với hệ thống thời gian thực. Vui lòng đợi trong giây lát.");
+                    return;
+                }
+
+                const id = this.getAttribute('id');
                 const type = this.getAttribute('data-type');
                 const price = parseInt(this.getAttribute('data-price'));
                 const label = this.querySelector('.seat-label');
 
+                if (this.classList.contains('held')) {
+                    alert("Ghế này đang được giữ bởi người khác.");
+                    return;
+                }
+
                 if (this.classList.contains('selected')) {
+                    // Gửi tín hiệu giải phóng ghế qua WS
+                    ws.send(JSON.stringify({ action: 'deselect', seat_id: id }));
+                    
                     this.classList.remove('selected');
                     selectedSeats.delete(id);
                     if (label) label.style.display = 'none';
                 } else {
+                    if (selectedSeats.size >= 8) {
+                        alert("Không được chọn quá 8 ghế.");
+                        return;
+                    }
+                    // Gửi tín hiệu chọn ghế qua WS
+                    ws.send(JSON.stringify({ action: 'select', seat_id: id }));
+                    
                     this.classList.add('selected');
                     selectedSeats.set(id, {id, type, price});
                     if (label) label.style.display = 'block';

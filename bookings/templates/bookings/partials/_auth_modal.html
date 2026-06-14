@@ -1,11 +1,11 @@
 <div id="auth-modal-overlay" class="qb-overlay" onclick="handleAuthOverlayClick(event)">
     <div class="qb-modal" style="max-width: 450px; padding: 0; overflow: hidden; display: flex; flex-direction: column; max-height: 90vh;">
-        <button class="qb-close" onclick="closeAuthModal()" style="z-index: 10;">✕</button>
+        <button class="qb-close" type="button" onclick="closeAuthModal()" style="z-index: 10;">✕</button>
         
         <!-- Tabs -->
         <div style="display: flex; background: rgba(255,255,255,0.03); border-bottom: 1px solid rgba(255,255,255,0.08); flex-shrink: 0;">
-            <button id="tab-login" onclick="switchAuthTab('login')" style="flex: 1; padding: 18px; background: none; border: none; color: white; cursor: pointer; font-weight: 800; font-size: 0.95rem; border-bottom: 3px solid var(--primary); transition: all 0.3s; letter-spacing: 1px;">ĐĂNG NHẬP</button>
-            <button id="tab-register" onclick="switchAuthTab('register')" style="flex: 1; padding: 18px; background: none; border: none; color: rgba(255,255,255,0.4); cursor: pointer; font-weight: 800; font-size: 0.95rem; border-bottom: 3px solid transparent; transition: all 0.3s; letter-spacing: 1px;">ĐĂNG KÝ</button>
+            <button id="tab-login" type="button" onclick="switchAuthTab('login')" style="flex: 1; padding: 18px; background: none; border: none; color: white; cursor: pointer; font-weight: 800; font-size: 0.95rem; border-bottom: 3px solid var(--primary); transition: all 0.3s; letter-spacing: 1px; display: flex; align-items: center; justify-content: center;">ĐĂNG NHẬP</button>
+            <button id="tab-register" type="button" onclick="switchAuthTab('register')" style="flex: 1; padding: 18px; background: none; border: none; color: rgba(255,255,255,0.4); cursor: pointer; font-weight: 800; font-size: 0.95rem; border-bottom: 3px solid transparent; transition: all 0.3s; letter-spacing: 1px; display: flex; align-items: center; justify-content: center;">ĐĂNG KÝ</button>
         </div>
 
         <div style="padding: 40px; overflow-y: auto; flex: 1;">

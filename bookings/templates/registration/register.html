@@ -1,7 +1,7 @@
 {% extends 'bookings/base.html' %}
 {% load socialaccount %}
 
-{% block title %}Đăng ký – CinemaPro{% endblock %}
+{% block title %}Đăng ký – ChickenCinema{% endblock %}
 
 {% block content %}
 <style>
@@ -71,7 +71,7 @@
         background: var(--gradient-brand);
         color: white;
         border: none;
-        border-radius: var(--radius-pill);
+        border-radius: 8px;
         font-size: 1rem;
         font-weight: 800;
         cursor: pointer;
@@ -117,7 +117,7 @@
         justify-content: center;
         gap: 12px;
         text-decoration: none;
-        border-radius: var(--radius-pill);
+        border-radius: 8px;
         font-weight: 700;
         font-size: 0.95rem;
         transition: all 0.3s var(--ease);
@@ -143,7 +143,7 @@
 </style>
 
 <div class="auth-container">
-    <h2 class="auth-title">Tham gia CinemaPro</h2>
+    <h2 class="auth-title">Tham gia ChickenCinema</h2>
     <form method="post" class="auth-form">
         {% csrf_token %}
         {{ form.as_p }}

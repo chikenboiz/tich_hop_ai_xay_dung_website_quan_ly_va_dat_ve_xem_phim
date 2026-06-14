@@ -213,9 +213,15 @@
         <div class="service-card" data-category="{{ service.category }}">
             <div class="service-image-box">
                 {% if service.image %}
-                <img src="{{ service.image.url }}" style="width:100%; height:100%; object-fit:cover;">
+                    <img src="{{ service.image.url }}" style="width:100%; height:100%; object-fit:cover;">
                 {% else %}
-                {% if "Bắp" in service.name %}🍿{% elif "Nước" in service.name %}🥤{% else %}🍔{% endif %}
+                    {% if service.category == 'BAP' %}
+                        <img src="{% static 'bookings/images/popcorn.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                    {% elif service.category == 'NUOC' %}
+                        <img src="{% static 'bookings/images/drink.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                    {% else %}
+                        <img src="{% static 'bookings/images/combo.png' %}" style="width:100%; height:100%; object-fit:cover;">
+                    {% endif %}
                 {% endif %}
             </div>
             <div class="service-info">
@@ -258,7 +264,7 @@
 <script id="services-data" type="application/json">
     [
         {% for s in services %}
-        { "id": "{{ s.id }}", "price": {{ s.price|stringformat:"f" }} }{% if not forloop.last %},{% endif %}
+        { "id": "{{ s.id }}", "price": {{ s.price|stringformat:'f' }} }{% if not forloop.last %},{% endif %}
         {% endfor %}
     ]
 </script>

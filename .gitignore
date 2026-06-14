@@ -42,3 +42,5 @@ htmlcov/
 check_db.py
 verify_ui.py
 ngrok.exe
+fa_temp/
+

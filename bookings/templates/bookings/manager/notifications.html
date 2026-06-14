@@ -4,54 +4,49 @@
 {% block page_title %}Thông Báo Nội Bộ{% endblock %}
 
 {% block content %}
+<!-- Hiển thị các thông điệp thông báo từ Django Backend -->
+{% if messages %}
+<div style="margin-bottom: 20px;">
+    {% for message in messages %}
+    <div class="glass-panel {% if message.tags == 'success' %}msg-success{% elif message.tags == 'error' %}msg-danger{% else %}msg-warning{% endif %}" style="padding: 15px; margin-bottom: 10px;">
+        <i class="fas {% if message.tags == 'success' %}fa-check-circle text-success{% elif message.tags == 'error' %}fa-exclamation-circle text-danger{% else %}fa-exclamation-triangle text-warning{% endif %}"></i> {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
 <div class="notifications-layout">
     <!-- Left: History -->
     <div class="glass-panel history-panel">
         <div class="panel-header">
-            <h3 style="margin: 0;">Lịch sử thông báo</h3>
-            <div class="search-box">
-                <i class="fas fa-search"></i>
-                <input type="text" placeholder="Tìm kiếm...">
-            </div>
+            <h3 style="margin: 0;">Lịch sử thông báo ({{ notifications|length }})</h3>
         </div>
         
         <div class="notification-list">
-            <!-- MOCK DATA -->
+            {% for noti in notifications %}
             <div class="noti-item">
                 <div class="noti-header">
-                    <span class="badge badge-danger">Khẩn cấp</span>
-                    <span class="noti-time">10:30 - Hôm nay</span>
+                    {% if noti.level == 'urgent' %}
+                        <span class="badge badge-danger">Khẩn cấp</span>
+                    {% elif noti.level == 'important' %}
+                        <span class="badge badge-warning">Quan trọng</span>
+                    {% else %}
+                        <span class="badge badge-success">Thông thường</span>
+                    {% endif %}
+                    <span class="noti-time">{{ noti.created_at|date:"H:i - d/m/Y" }}</span>
                 </div>
-                <h4 class="noti-title">Hệ thống thanh toán MoMo đang bảo trì</h4>
-                <p class="noti-desc">Nhân viên POS vui lòng hướng dẫn khách thanh toán tiền mặt hoặc thẻ ngân hàng cho đến khi có thông báo mới.</p>
-                <div class="noti-meta">
-                    <span><i class="fas fa-user-circle"></i> Gửi đến: Toàn bộ nhân viên</span>
-                </div>
-            </div>
-            
-            <div class="noti-item">
-                <div class="noti-header">
-                    <span class="badge badge-warning">Quan trọng</span>
-                    <span class="noti-time">08:00 - Hôm qua</span>
-                </div>
-                <h4 class="noti-title">Cập nhật chính sách hoàn vé mới</h4>
-                <p class="noti-desc">Khách hàng chỉ được hoàn vé trước 2 tiếng so với giờ chiếu. Vui lòng nắm rõ để giải thích cho khách.</p>
-                <div class="noti-meta">
-                    <span><i class="fas fa-user-circle"></i> Gửi đến: Toàn bộ nhân viên</span>
+                <h4 class="noti-title">{{ noti.title }}</h4>
+                <p class="noti-desc" style="white-space: pre-wrap; color: #d1d5db; font-size: 0.9rem; line-height: 1.5; margin-bottom: 10px;">{{ noti.content }}</p>
+                <div class="noti-meta" style="font-size: 0.8rem; color: var(--text-muted); border-top: 1px dashed var(--border-color); padding-top: 10px;">
+                    <span><i class="fas fa-user-circle"></i> Người gửi: <strong>{{ noti.sender.username }}</strong> | Gửi đến: <strong>{{ noti.get_target_display }}</strong></span>
                 </div>
             </div>
-            
-            <div class="noti-item">
-                <div class="noti-header">
-                    <span class="badge badge-success">Thông thường</span>
-                    <span class="noti-time">14:00 - 05/05/2026</span>
-                </div>
-                <h4 class="noti-title">Lịch dọn vệ sinh rạp cuối ngày</h4>
-                <p class="noti-desc">Ca tối chú ý xịt khử khuẩn phòng chiếu 1 và 2 sau suất chiếu cuối.</p>
-                <div class="noti-meta">
-                    <span><i class="fas fa-user-circle"></i> Gửi đến: Ca Tối</span>
-                </div>
+            {% empty %}
+            <div style="padding: 30px; text-align: center; color: var(--text-muted);">
+                <i class="fas fa-folder-open" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
+                Chưa có thông báo nào được gửi
             </div>
+            {% endfor %}
         </div>
     </div>
 
@@ -59,26 +54,26 @@
     <div class="glass-panel compose-panel">
         <h3 style="margin-top: 0; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 15px;">Soạn thông báo mới</h3>
         
-        <form>
+        <form method="post">
+            {% csrf_token %}
             <div class="form-group">
                 <label>Tiêu đề thông báo</label>
-                <input type="text" class="form-control" placeholder="Nhập tiêu đề ngắn gọn...">
+                <input type="text" name="title" class="form-control" placeholder="Nhập tiêu đề ngắn gọn..." required style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 12px; border-radius: 8px; width: 100%;">
             </div>
             
-            <div class="form-row">
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
                 <div class="form-group">
                     <label>Đối tượng nhận</label>
-                    <select class="form-control">
-                        <option>Toàn bộ nhân viên</option>
-                        <option>Chỉ Ca Sáng</option>
-                        <option>Chỉ Ca Trưa</option>
-                        <option>Chỉ Ca Tối</option>
-                        <option>Chọn cá nhân cụ thể...</option>
+                    <select name="target" class="form-control" required style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 12px; border-radius: 8px; width: 100%;">
+                        <option value="ALL">Toàn bộ nhân viên</option>
+                        <option value="MORNING">Chỉ Ca Sáng</option>
+                        <option value="AFTERNOON">Chỉ Ca Chiều</option>
+                        <option value="EVENING">Chỉ Ca Tối</option>
                     </select>
                 </div>
                 <div class="form-group">
                     <label>Mức độ</label>
-                    <select class="form-control">
+                    <select name="level" class="form-control" required style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 12px; border-radius: 8px; width: 100%;">
                         <option value="normal">Thông thường</option>
                         <option value="important">Quan trọng (Màu vàng)</option>
                         <option value="urgent">Khẩn cấp (Màu đỏ)</option>
@@ -88,28 +83,27 @@
             
             <div class="form-group">
                 <label>Nội dung chi tiết</label>
-                <!-- Fake Rich Text Editor Toolbar -->
-                <div class="editor-toolbar">
-                    <button type="button"><i class="fas fa-bold"></i></button>
-                    <button type="button"><i class="fas fa-italic"></i></button>
-                    <button type="button"><i class="fas fa-underline"></i></button>
-                    <button type="button"><i class="fas fa-list-ul"></i></button>
-                    <button type="button"><i class="fas fa-link"></i></button>
-                </div>
-                <textarea class="form-control editor-area" rows="10" placeholder="Viết nội dung thông báo vào đây..."></textarea>
+                <textarea name="content" class="form-control" rows="8" placeholder="Viết nội dung thông báo vào đây..." required style="background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: white; padding: 12px; border-radius: 8px; width: 100%; font-family: inherit; resize: none;"></textarea>
             </div>
             
-            <div class="form-actions">
-                <label class="schedule-checkbox">
-                    <input type="checkbox"> Lên lịch gửi sau
-                </label>
-                <button type="button" class="btn btn-primary btn-lg"><i class="fas fa-paper-plane"></i> GỬI THÔNG BÁO</button>
+            <div class="form-actions" style="margin-top: auto; display: flex; justify-content: flex-end; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;"><i class="fas fa-paper-plane"></i> GỬI THÔNG BÁO</button>
             </div>
         </form>
     </div>
 </div>
 
 <style>
+    .msg-success {
+        border-left: 5px solid var(--success) !important;
+    }
+    .msg-danger {
+        border-left: 5px solid var(--danger) !important;
+    }
+    .msg-warning {
+        border-left: 5px solid var(--warning) !important;
+    }
+
     .notifications-layout {
         display: grid;
         grid-template-columns: 1fr 1fr;

@@ -11,4 +11,6 @@ urlpatterns = [
     path('api/find-user/', pos_views.api_find_user, name='pos_api_find_user'),
     path('api/verify-ticket/', pos_views.api_verify_ticket, name='pos_api_verify_ticket'),
     path('api/confirm-checkin/', pos_views.api_confirm_checkin, name='pos_api_confirm_checkin'),
+    path('api/showtime-stats/', pos_views.api_showtime_stats, name='pos_api_showtime_stats'),
+    path('api/request-refund/', pos_views.api_request_refund, name='pos_api_request_refund'),
 ]

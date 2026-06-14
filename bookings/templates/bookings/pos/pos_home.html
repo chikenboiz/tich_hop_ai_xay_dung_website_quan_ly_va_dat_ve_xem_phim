@@ -402,6 +402,28 @@
         .format-imax { background: linear-gradient(45deg, #2563eb, #8b5cf6); }
         .format-std { background: #333; }
 
+        /* Attendance Indicator Classes to prevent inline style lint errors */
+        .attendance-btn {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .attendance-btn.checked-in {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success-green);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+        .attendance-btn.not-checked-in {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-orange);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
     </style>
 </head>
 <body>
@@ -412,14 +434,28 @@
             <div class="logo"><i class="fas fa-ticket-alt"></i> CINEMA POS</div>
         </div>
         <div class="header-right">
+            <!-- Chỉ báo điểm danh -->
+            <a href="{% url 'pos_management' %}?tab=attendance" class="attendance-btn {% if is_checked_in %}checked-in{% else %}not-checked-in{% endif %}">
+                {% if is_checked_in %}
+                    <i class="fas fa-check-circle"></i> Đang làm việc
+                {% else %}
+                    <i class="fas fa-exclamation-triangle"></i> Chưa điểm danh
+                {% endif %}
+            </a>
+            <!-- Nút Soát vé (Check-in) -->
+            <a href="{% url 'pos_checkin' %}" class="attendance-btn" style="background: rgba(37, 99, 235, 0.15); color: #3b82f6; border: 1px solid rgba(37, 99, 235, 0.3); text-decoration: none;">
+                <i class="fas fa-qrcode"></i> Soát Vé
+            </a>
             <div class="realtime-clock" id="clock">18:45:22</div>
-            <div class="staff-info">
-                <div class="staff-avatar" id="staff-initial">{{ request.user.first_name|default:request.user.username|make_list|first|upper }}</div>
-                <div>
-                    <div style="font-weight: 600;" id="staff-name">{{ request.user.get_full_name|default:request.user.username }}</div>
-                    <div style="font-size: 0.8rem; color: var(--text-muted);" id="staff-shift">Ca Tối (18h - 24h)</div>
+            <a href="{% url 'pos_management' %}" style="text-decoration: none; color: inherit;">
+                <div class="staff-info">
+                    <div class="staff-avatar" id="staff-initial">{{ request.user.first_name|default:request.user.username|make_list|first|upper }}</div>
+                    <div>
+                        <div style="font-weight: 600;" id="staff-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);" id="staff-shift">Ca Tối (18h - 24h)</div>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
     </header>
 
@@ -432,6 +468,19 @@
                 <input type="text" id="movie-search" placeholder="🔍 Tìm kiếm phim đang chiếu..." onkeyup="searchMovie()">
             </div>
             <div class="movie-list">
+                <!-- Nút chọn Tất cả phim -->
+                <div class="movie-item {% if not selected_movie %}active{% endif %}" onclick="window.location.href='?movie_id='">
+                    <div class="movie-poster" style="display:flex; align-items:center; justify-content:center; text-align:center; background: rgba(255,255,255,0.05); font-size: 1.5rem; color: var(--primary-blue);">
+                        <i class="fas fa-th-list"></i>
+                    </div>
+                    <div class="movie-info">
+                        <div class="movie-title">Tất cả phim</div>
+                        <div class="movie-meta">
+                            <span>Lịch chiếu chung</span>
+                        </div>
+                    </div>
+                </div>
+
                 {% for movie in movies %}
                 <div class="movie-item {% if selected_movie and movie.id == selected_movie.id %}active{% endif %}" onclick="window.location.href='?movie_id={{ movie.id }}'">
                     {% if movie.poster %}
@@ -468,12 +517,26 @@
                     </div>
                 </div>
             </div>
+            {% else %}
+            <div class="selected-movie-header">
+                <div>
+                    <h1 class="selected-movie-title">Lịch Chiếu Phim Theo Ngày</h1>
+                    <p style="color: var(--text-muted);">Hiển thị toàn bộ lịch chiếu của các phim trong hệ thống</p>
+                </div>
+            </div>
+            {% endif %}
 
             <!-- Date Tabs -->
             <div class="date-tabs">
                 {% for date_str, data in grouped_showtimes.items %}
                 <div class="date-tab {% if forloop.first %}active{% endif %}" onclick="switchDateTab('{{ date_str }}', this)">
-                    <div class="tab-day">{{ data.date_obj|date:"l" }}</div>
+                    <div class="tab-day">
+                        {% if data.date_obj == today %}
+                            Hôm nay
+                        {% else %}
+                            {{ data.date_obj|date:"l" }}
+                        {% endif %}
+                    </div>
                     <div class="tab-date">{{ data.date_obj|date:"d/m" }}</div>
                 </div>
                 {% endfor %}
@@ -484,43 +547,64 @@
                 {% for date_str, data in grouped_showtimes.items %}
                 <div id="date-{{ date_str }}" class="date-content {% if not forloop.first %}d-none{% endif %}">
                     
-                    {% for format, slots in data.formats.items %}
-                    <div class="format-group">
-                        <div class="format-title">
-                            <span class="{% if format == 'IMAX' %}format-imax{% else %}format-std{% endif %}" style="padding: 4px 10px; border-radius: 4px; color: white; font-weight: bold; letter-spacing: 1px;">{{ format }}</span>
-                        </div>
-                        <div class="slots-grid">
-                            {% for slot in slots %}
-                            <div class="slot-card {% if slot.is_full %}disabled{% endif %}">
-                                {% if slot.is_full %}
-                                <div class="status-badge badge-full">Đã đầy</div>
-                                {% elif slot.almost_full %}
-                                <div class="status-badge badge-warning">Sắp hết</div>
-                                {% endif %}
-                                
-                                <div class="slot-time">{{ slot.time }}</div>
-                                <div class="slot-info">
-                                    <span><i class="fas fa-door-open"></i> {{ slot.room }}</span>
-                                    <span class="slot-seats {% if slot.is_full %}text-danger{% elif slot.almost_full %}text-warning{% else %}text-success{% endif %}">{{ slot.available }} / {{ slot.total }} ghế</span>
+                    {% for movie, formats in data.movies.items %}
+                    <div class="movie-section" style="margin-bottom: 30px; background: var(--bg-panel); border: 1px solid var(--border-color); padding: 20px; border-radius: 16px;">
+                        <div class="movie-section-header" style="display: flex; gap: 20px; margin-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 15px;">
+                            {% if movie.poster %}
+                            <img src="{{ movie.poster.url }}" style="width: 50px; height: 75px; object-fit: cover; border-radius: 6px;" alt="{{ movie.title }}">
+                            {% else %}
+                            <div style="width: 50px; height: 75px; background: #333; display: flex; align-items: center; justify-content: center; border-radius: 6px; font-size: 8px;">No Poster</div>
+                            {% endif %}
+                            <div>
+                                <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 8px; color: white;">{{ movie.title }}</h3>
+                                <div style="display: flex; gap: 15px; font-size: 0.85rem; color: var(--text-muted); align-items: center; margin-top: 5px;">
+                                    <span class="age-badge age-{{ movie.age_limit }}">{{ movie.age_limit }}</span>
+                                    <span>🕒 {{ movie.duration }} phút</span>
+                                    <span>|</span>
+                                    <span>{% for genre in movie.genres.all %}{{ genre.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
                                 </div>
-                                {% if slot.is_full %}
-                                <button class="btn-select"><i class="fas fa-ban"></i> HẾT VÉ</button>
-                                {% else %}
-                                <button class="btn-select" data-url="{% url 'pos_select_seat' slot.id %}" onclick="window.location.href=this.dataset.url">Chọn Suất</button>
-                                {% endif %}
                             </div>
-                            {% endfor %}
                         </div>
+                        
+                        {% for format, slots in formats.items %}
+                        <div class="format-group" style="margin-bottom: 15px;">
+                            <div class="format-title" style="font-size: 0.95rem; font-weight: 600; color: var(--text-muted); margin-bottom: 10px; display: flex; align-items: center; gap: 10px;">
+                                <span class="{% if format == 'IMAX' %}format-imax{% else %}format-std{% endif %}" style="padding: 2px 8px; border-radius: 4px; color: white; font-weight: bold; letter-spacing: 1px; font-size: 0.8rem;">{{ format }}</span>
+                            </div>
+                            <div class="slots-grid">
+                                {% for slot in slots %}
+                                <div class="slot-card {% if slot.is_full %}disabled{% endif %}">
+                                    {% if slot.is_full %}
+                                    <div class="status-badge badge-full">Đã đầy</div>
+                                    {% elif slot.almost_full %}
+                                    <div class="status-badge badge-warning">Sắp hết</div>
+                                    {% endif %}
+                                    
+                                    <div class="slot-time">{{ slot.time }}</div>
+                                    <div class="slot-info">
+                                        <span><i class="fas fa-door-open"></i> {{ slot.room }}</span>
+                                        <span class="slot-seats {% if slot.is_full %}text-danger{% elif slot.almost_full %}text-warning{% else %}text-success{% endif %}">{{ slot.available }} / {{ slot.total }} ghế</span>
+                                    </div>
+                                    {% if slot.is_full %}
+                                    <button class="btn-select"><i class="fas fa-ban"></i> HẾT VÉ</button>
+                                    {% else %}
+                                    <button class="btn-select" data-url="{% url 'pos_select_seat' slot.id %}" onclick="window.location.href=this.dataset.url">Chọn Suất</button>
+                                    {% endif %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% empty %}
+                    <div style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:300px; color: var(--text-muted); font-size:1.1rem; gap: 15px;">
+                        <i class="far fa-calendar-times" style="font-size: 3rem; opacity: 0.3;"></i>
+                        <span>Không có lịch chiếu nào trong ngày được chọn.</span>
                     </div>
                     {% endfor %}
                 </div>
                 {% endfor %}
             </div>
-            {% else %}
-            <div style="display:flex; justify-content:center; align-items:center; height:100%; color: var(--text-muted); font-size:1.5rem;">
-                Vui lòng chọn một bộ phim ở danh sách bên trái.
-            </div>
-            {% endif %}
         </main>
     </div>
 

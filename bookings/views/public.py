@@ -53,6 +53,7 @@ def register_view(request):
 
 # 1. Trang chủ: Danh sách phim
 def home(request):
+    from django.db.models import Count
     query = request.GET.get('q', '')
     now = timezone.now().date()
     
@@ -91,6 +92,7 @@ def home(request):
                 search_results = Movie.objects.filter(genres=genre).exclude(poster__in=['', None]).order_by('-vote_average')
                 filter_title = f"Thể loại: {genre.name}"
                 is_filter = True
+                active_genre_id = genre_id
             except (ValueError, Genre.DoesNotExist):
                 pass
                 
@@ -100,7 +102,10 @@ def home(request):
                 'search_results': search_results, 
                 'query': query,
                 'filter_title': filter_title,
-                'is_filter': is_filter
+                'is_filter': is_filter,
+                'genres': Genre.objects.annotate(num_movies=Count('movies')).filter(num_movies__gt=0),
+                'movie_type': movie_type,
+                'active_genre_id': active_genre_id if 'active_genre_id' in locals() else None
             })
     
     # Standard Home Dashboard
@@ -116,6 +121,21 @@ def home(request):
     if not now_showing:
         now_showing = list(Movie.objects.exclude(poster__in=['', None]).filter(release_date__lte=now).order_by('-release_date').prefetch_related('genres')[:6])
         cache.set('now_showing_v2', now_showing, 60 * 15)
+    
+    # Cache Popular Movies based on actual customer ratings (Review model)
+    popular_movies = cache.get('popular_movies_v2')
+    if not popular_movies:
+        from django.db.models import Avg, Count
+        from django.db.models.functions import Coalesce
+        popular_movies = list(
+            Movie.objects.exclude(poster__in=['', None])
+            .annotate(
+                avg_customer_rating=Coalesce(Avg('reviews__rating'), 0.0),
+                num_reviews=Count('reviews')
+            )
+            .order_by('-avg_customer_rating', '-num_reviews', '-vote_average', '-release_date')[:3]
+        )
+        cache.set('popular_movies_v2', popular_movies, 60 * 15)
     
     # Hero Movie Logic: Pick one with backdrop from now_showing, or fallback
     hero_movie = next((m for m in now_showing if m.backdrop), None)
@@ -178,7 +198,7 @@ def home(request):
     genre_recommendations = cache.get('genre_recommendations_v2')
     if genre_recommendations is None:
         genre_recommendations = []
-        selected_genres = Genre.objects.filter(name__in=['Hành động', 'Kinh dị', 'Tình cảm', 'Hài', 'Viễn tưởng'])
+        selected_genres = Genre.objects.filter(name__in=['Hành Động', 'Kinh Dị', 'Tình Cảm', 'Hài Hước', 'Viễn Tưởng'])
         for g in selected_genres:
             g_movies = list(Movie.objects.filter(genres=g).exclude(poster__in=['', None]).order_by('-vote_average')[:5])
             if g_movies:
@@ -191,11 +211,13 @@ def home(request):
     context = {
         'hot_movies': hot_movies,
         'now_showing': now_showing,
+        'popular_movies': popular_movies,
         'coming_soon': coming_soon,
         'reviews': latest_reviews,
         'recommendations': recommendations,
         'genre_recommendations': genre_recommendations,
         'hero_movie': hero_movie,
+        'genres': Genre.objects.annotate(num_movies=Count('movies')).filter(num_movies__gt=0),
     }
     return render(request, 'bookings/pages/home.html', context)
 
@@ -225,8 +247,8 @@ def movie_detail(request, movie_id):
 
     if request.method == "POST" and request.user.is_authenticated:
         rating = request.POST.get('rating')
-        comment = request.POST.get('comment')
-        if rating and comment:
+        comment = request.POST.get('comment', '')
+        if rating:
             Review.objects.update_or_create(
                 user=request.user,
                 movie=movie,
@@ -257,11 +279,16 @@ def toggle_favorite(request, movie_id):
 # 3. Sơ đồ ghế: Xử lý hiển thị lưới ghế nâng cao
 def select_seat(request, showtime_id):
     from django.contrib import messages
+    from ..utils import cleanup_expired_bookings
     try:
         showtime = Showtime.objects.get(pk=showtime_id)
     except Showtime.DoesNotExist:
         messages.error(request, "Suất chiếu không tồn tại hoặc đã bị hủy.")
         return redirect('home')
+    
+    # Tự động dọn dẹp các vé PENDING hết hạn
+    cleanup_expired_bookings(showtime)
+    
     room = showtime.room
     
     # --- Auto-generate seats for demo if room is empty ---
@@ -330,11 +357,37 @@ def create_booking(request, showtime_id):
     if not request.user.is_authenticated:
         return JsonResponse({"status": "error", "message": "Vui lòng đăng nhập để tiếp tục."}, status=401)
     
+    from ..utils import cleanup_expired_bookings
     if request.method == "POST":
         try:
             data = json.loads(request.body)
             selected_seats = data.get('seats', [])
             showtime = get_object_or_404(Showtime, pk=showtime_id)
+            
+            # Xác thực độ tuổi khi đặt vé phim
+            movie = showtime.movie
+            age_limit = movie.age_limit
+            required_age = 0
+            if age_limit == 'C13':
+                required_age = 13
+            elif age_limit == 'C16':
+                required_age = 16
+            elif age_limit == 'C18':
+                required_age = 18
+            
+            print(f"DEBUG: view got movie={movie}, age_limit={age_limit}, required_age={required_age}")
+            
+            if required_age > 0:
+                user_profile, _ = UserProfile.objects.get_or_create(user=request.user)
+                print(f"DEBUG: view got user={request.user}, profile ID={user_profile.id}, profile age={user_profile.age}")
+                if not user_profile.age or user_profile.age < required_age:
+                    return JsonResponse({
+                        "status": "error", 
+                        "message": f"Phim '{movie.title}' yêu cầu độ tuổi tối thiểu là {required_age} tuổi (Nhãn {age_limit}). Tuổi hiện tại của bạn là {user_profile.age or 'chưa cập nhật'}. Vui lòng cập nhật đầy đủ thông tin Họ tên và Tuổi của bạn tại trang Hồ sơ cá nhân trước khi đặt vé!"
+                    })
+            
+            # Tự động dọn dẹp các vé PENDING hết hạn
+            cleanup_expired_bookings(showtime)
 
             # Use transaction.atomic() with explicit context manager check or cast if needed, 
             # but usually importing from django.db.transaction directly helps.
@@ -372,6 +425,21 @@ def create_booking(request, showtime_id):
                     status='PENDING' 
                 )
             
+            # Gửi tín hiệu WebSocket thông báo ghế đã được đặt thành công
+            from channels.layers import get_channel_layer
+            from asgiref.sync import async_to_sync
+            try:
+                channel_layer = get_channel_layer()
+                async_to_sync(channel_layer.group_send)(
+                    f"showtime_{showtime_id}",
+                    {
+                        "type": "seats_booked",
+                        "seat_ids": selected_seats
+                    }
+                )
+            except Exception as wse:
+                pass
+
             # Trả về URL bước tiếp theo
             return JsonResponse({
                 "status": "success", 
@@ -456,7 +524,7 @@ def booking_payment(request, booking_id):
         # Save info first
         booking.save()
 
-        if pay_method == 'momo':
+        if pay_method in ('momo', 'vnpay', 'atm', 'visa'):
             # AJAX will handle this, but for standard POST:
             return redirect('booking_payment', booking_id=booking.id)
         else:
@@ -515,10 +583,15 @@ def momo_ipn(request):
             if result_code == 0:
                 booking_id = order_id.split('_')[0]
                 try:
-                    booking = Booking.objects.get(pk=booking_id)
+                    booking = Booking.objects.select_related('user').get(pk=booking_id)
                     if booking.status == 'PENDING':
                         booking.status = 'CONFIRMED'
                         booking.momo_trans_id = trans_id
+                        # Đảm bảo customer_email được lưu (fallback sang user.email nếu chưa nhập)
+                        if not booking.customer_email and booking.user and booking.user.email:
+                            booking.customer_email = booking.user.email
+                        if not booking.customer_name and booking.user:
+                            booking.customer_name = booking.user.get_full_name() or booking.user.username
                         booking.save()
                         generate_qr(booking)
                         send_ticket_email(booking)
@@ -532,7 +605,19 @@ def momo_return(request):
     order_id = request.GET.get('orderId', '')
     booking_id = order_id.split('_')[0] if order_id else None
     
-    if result_code == 0:
+    if result_code == 0 and booking_id:
+        # Backup: confirm ngay tại đây phòng trường hợp IPN chưa kịp chạy
+        try:
+            booking = Booking.objects.select_related('user').get(pk=booking_id)
+            if booking.status == 'PENDING':
+                booking.status = 'CONFIRMED'
+                if not booking.customer_email and booking.user and booking.user.email:
+                    booking.customer_email = booking.user.email
+                if not booking.customer_name and booking.user:
+                    booking.customer_name = booking.user.get_full_name() or booking.user.username
+                booking.save()
+        except Booking.DoesNotExist:
+            pass
         return redirect('booking_success', booking_id=booking_id)
     else:
         messages.error(request, f"Thanh toán thất bại: {request.GET.get('message')}")
@@ -571,10 +656,10 @@ def booking_success(request, booking_id):
         
     # Generate booking code if not exists
     if not booking.booking_code:
-        import random, string
-        code = 'CP' + ''.join(random.choices(string.digits, k=6))
+        from ..utils import generate_booking_code
+        code = generate_booking_code()
         while Booking.objects.filter(booking_code=code).exists():
-            code = 'CP' + ''.join(random.choices(string.digits, k=6))
+            code = generate_booking_code()
         booking.booking_code = code
         booking.save()
     elif just_confirmed:
@@ -584,11 +669,11 @@ def booking_success(request, booking_id):
     if not booking.qr_code:
         generate_qr(booking)
 
-    # Gửi email nếu chưa gửi (kiểm tra qua session flag để tránh gửi lại khi F5)
-    session_key = f'email_sent_booking_{booking_id}'
-    if not request.session.get(session_key):
+    # Gửi email dựa trên flag email_sent trong DB (đáng tin cậy hơn session)
+    # Reload để lấy trạng thái mới nhất từ DB
+    booking.refresh_from_db()
+    if not booking.email_sent:
         send_ticket_email(booking)
-        request.session[session_key] = True
         
     return render(request, 'bookings/booking/booking_success.html', {'booking': booking})
 
@@ -605,16 +690,63 @@ def my_bookings(request):
 def profile_view(request):
     profile, created = UserProfile.objects.get_or_create(user=request.user)
     
+    # Synchronize points and membership tier dynamically based on confirmed bookings
+    confirmed_bookings = Booking.objects.filter(user=request.user, status='CONFIRMED')
+    total_spent = sum(b.total_price for b in confirmed_bookings)
+    
+    # Base welcome reward (500 XP) + 1 XP for every 1,000 VND spent
+    calculated_points = 500 + int(total_spent / 1000)
+    
+    profile.points = calculated_points
+    if calculated_points >= 3000:
+        profile.membership_tier = 'PLATINUM'
+    elif calculated_points >= 1500:
+        profile.membership_tier = 'VIP'
+    else:
+        profile.membership_tier = 'STANDARD'
+    profile.save()
+    
     if request.method == "POST":
-        phone = request.POST.get('phone')
-        if phone:
-            profile.phone_number = phone
-            profile.save()
-            from django.contrib import messages
-            messages.success(request, "Cập nhật thông tin thành công!")
+        action = request.POST.get('action')
+        if action == 'delete_review':
+            review_id = request.POST.get('review_id')
+            if review_id:
+                Review.objects.filter(id=review_id, user=request.user).delete()
+                messages.success(request, "Đã xóa bình luận của bạn thành công!")
             return redirect('profile')
 
-    bookings_count = Booking.objects.filter(user=request.user, status='CONFIRMED').count()
+        phone = request.POST.get('phone')
+        avatar = request.FILES.get('avatar')
+        fullname = request.POST.get('fullname')
+        age = request.POST.get('age')
+        
+        profile.phone_number = phone
+        if avatar:
+            profile.avatar = avatar
+            
+        if fullname:
+            fullname = fullname.strip()
+            parts = fullname.split()
+            if len(parts) > 1:
+                request.user.first_name = parts[-1]
+                request.user.last_name = " ".join(parts[:-1])
+            else:
+                request.user.first_name = fullname
+                request.user.last_name = ""
+            request.user.save()
+            
+        if age:
+            try:
+                profile.age = int(age)
+            except ValueError:
+                pass
+                
+        profile.save()
+        
+        messages.success(request, "Cập nhật thông tin thành công!")
+        return redirect('profile')
+
+    bookings_count = confirmed_bookings.count()
     
     # Logic for "Loyal Customer": >= 3 bookings or >= 50 points
     is_loyal = bookings_count >= 3 or profile.points >= 50
@@ -623,11 +755,15 @@ def profile_view(request):
     favorites = Favorite.objects.filter(user=request.user).select_related('movie').order_by('-created_at')
     favorite_movies = [fav.movie for fav in favorites]
     
+    # Fetch user reviews
+    user_reviews = Review.objects.filter(user=request.user).select_related('movie').order_by('-created_at')
+    
     context = {
         'profile': profile,
         'bookings_count': bookings_count,
         'is_loyal': is_loyal,
         'favorite_movies': favorite_movies,
+        'user_reviews': user_reviews,
     }
     return render(request, 'bookings/pages/profile.html', context)
 
@@ -647,10 +783,6 @@ def showtimes_view(request):
         movies_with_showtimes[st.movie].append(st)
         
     return render(request, 'bookings/pages/showtimes.html', {'movies_with_showtimes': movies_with_showtimes})
-
-def theaters_view(request):
-    rooms = Room.objects.all()
-    return render(request, 'bookings/pages/theaters.html', {'rooms': rooms})
 
 def contact_view(request):
     return render(request, 'bookings/pages/contact.html')
@@ -686,8 +818,10 @@ def api_get_showtimes_by_date(request):
             start_time__date=target_date
         ).select_related('movie', 'room').order_by('start_time')
         
+        today = timezone.now().date()
         data = []
         for st in showtimes:
+            movie_status = "Đang chiếu" if st.movie.release_date <= today else "Suất chiếu sớm"
             data.append({
                 'id': st.id,
                 'movie_title': st.movie.title,
@@ -696,10 +830,12 @@ def api_get_showtimes_by_date(request):
                 'movie_duration': st.movie.duration,
                 'genres': [g.name for g in st.movie.genres.all()],
                 'start_time': timezone.localtime(st.start_time).strftime('%H:%M'),
+                'start_time_iso': timezone.localtime(st.start_time).isoformat(),
                 'room_name': st.room.name,
                 'format_type': st.format_type,
                 'available_seats': st.room.total_seats - Booking.objects.filter(showtime=st).exclude(status='CANCELLED').count(), # Simplified
                 'total_seats': st.room.total_seats,
+                'movie_status': movie_status,
             })
         
         return JsonResponse({"status": "success", "data": data})
@@ -723,3 +859,151 @@ def verify_ticket(request, booking_code):
         'is_valid': is_valid,
         'booking_code': booking_code,
     })
+
+
+def get_client_ip(request):
+    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if x_forwarded_for:
+        ip = x_forwarded_for.split(',')[0].strip()
+    else:
+        ip = request.META.get('REMOTE_ADDR')
+    return ip
+
+
+@login_required
+def init_vnpay_payment(request, booking_id):
+    booking = get_object_or_404(Booking, pk=booking_id, user=request.user)
+    
+    # Recalculate total including services (combo)
+    seat_price = 0
+    for s_id in booking.seats.split(','):
+        row = s_id[0]
+        num = int(s_id[1:])
+        try:
+            seat = Seat.objects.get(room=booking.showtime.room, row=row, number=num)
+            price = calculate_ticket_price(booking.showtime, seat.seat_type)
+        except Seat.DoesNotExist:
+            price = booking.showtime.base_price
+        seat_price += price
+    
+    svc_price = sum(item.service.price * item.quantity for item in BookingService.objects.filter(booking=booking))
+    final_total = seat_price + svc_price
+    
+    if booking.total_price != final_total:
+        booking.total_price = final_total
+        booking.save()
+        
+    from ..vnpay import VNPay
+    vnp = VNPay()
+    
+    import uuid
+    vnp_TxnRef = f"{booking.id}_{uuid.uuid4().hex[:8]}"
+    
+    local_time = timezone.localtime(timezone.now())
+    vnp_CreateDate = local_time.strftime('%Y%m%d%H%M%S')
+    
+    ip_addr = get_client_ip(request)
+    if not ip_addr or ip_addr in ('127.0.0.1', 'localhost', '::1'):
+        ip_addr = '127.0.0.1'
+        
+    vnp.request_data = {
+        'vnp_Version': '2.1.0',
+        'vnp_Command': 'pay',
+        'vnp_TmnCode': settings.VNPAY_TMN_CODE,
+        'vnp_Amount': int(booking.total_price * 100),
+        'vnp_CreateDate': vnp_CreateDate,
+        'vnp_CurrCode': 'VND',
+        'vnp_IpAddr': ip_addr,
+        'vnp_Locale': 'vn',
+        'vnp_OrderInfo': f"Thanh toan ve xem phim ChickenCinema - Don hang #{booking.id}",
+        'vnp_OrderType': 'billpayment',
+        'vnp_ReturnUrl': request.build_absolute_uri('/booking/vnpay/return/'),
+        'vnp_TxnRef': vnp_TxnRef,
+    }
+    
+    pay_url = vnp.get_payment_url(settings.VNPAY_PAYMENT_URL, settings.VNPAY_HASH_SECRET)
+    return JsonResponse({
+        'status': 'success',
+        'payUrl': pay_url
+    })
+
+
+def vnpay_return(request):
+    from ..vnpay import VNPay
+    vnp = VNPay()
+    vnp.response_data = request.GET.dict()
+    
+    is_valid = vnp.validate_response(settings.VNPAY_HASH_SECRET)
+    
+    if is_valid:
+        vnp_ResponseCode = request.GET.get('vnp_ResponseCode')
+        vnp_TxnRef = request.GET.get('vnp_TxnRef')
+        booking_id = vnp_TxnRef.split('_')[0] if vnp_TxnRef else None
+        
+        if vnp_ResponseCode == '00' and booking_id:
+            try:
+                booking = Booking.objects.select_related('user').get(pk=booking_id)
+                if booking.status == 'PENDING':
+                    booking.status = 'CONFIRMED'
+                    booking.momo_trans_id = f"VNPAY-{request.GET.get('vnp_TransactionNo')}"
+                    
+                    if not booking.customer_email and booking.user and booking.user.email:
+                        booking.customer_email = booking.user.email
+                    if not booking.customer_name and booking.user:
+                        booking.customer_name = booking.user.get_full_name() or booking.user.username
+                    booking.save()
+                    generate_qr(booking)
+                    send_ticket_email(booking)
+            except Booking.DoesNotExist:
+                pass
+            return redirect('booking_success', booking_id=booking_id)
+        else:
+            messages.error(request, f"Thanh toán thất bại. Mã lỗi VNPAY: {vnp_ResponseCode}")
+            return redirect('booking_payment', booking_id=booking_id)
+    else:
+        messages.error(request, "Chữ ký VNPAY không hợp lệ hoặc dữ liệu bị thay đổi.")
+        vnp_TxnRef = request.GET.get('vnp_TxnRef')
+        booking_id = vnp_TxnRef.split('_')[0] if vnp_TxnRef else None
+        return redirect('booking_payment', booking_id=booking_id)
+
+
+@csrf_exempt
+def vnpay_ipn(request):
+    from ..vnpay import VNPay
+    vnp = VNPay()
+    vnp.response_data = request.GET.dict()
+    
+    is_valid = vnp.validate_response(settings.VNPAY_HASH_SECRET)
+    
+    if is_valid:
+        vnp_ResponseCode = request.GET.get('vnp_ResponseCode')
+        vnp_TxnRef = request.GET.get('vnp_TxnRef')
+        booking_id = vnp_TxnRef.split('_')[0] if vnp_TxnRef else None
+        
+        if booking_id:
+            try:
+                booking = Booking.objects.select_related('user').get(pk=booking_id)
+                
+                if vnp_ResponseCode == '00':
+                    if booking.status == 'PENDING':
+                        booking.status = 'CONFIRMED'
+                        booking.momo_trans_id = f"VNPAY-{request.GET.get('vnp_TransactionNo')}"
+                        
+                        if not booking.customer_email and booking.user and booking.user.email:
+                            booking.customer_email = booking.user.email
+                        if not booking.customer_name and booking.user:
+                            booking.customer_name = booking.user.get_full_name() or booking.user.username
+                        booking.save()
+                        generate_qr(booking)
+                        send_ticket_email(booking)
+                        return JsonResponse({"RspCode": "00", "Message": "Confirm Success"})
+                    elif booking.status == 'CONFIRMED':
+                        return JsonResponse({"RspCode": "02", "Message": "Order already confirmed"})
+                else:
+                    return JsonResponse({"RspCode": "00", "Message": "Confirm Success"})
+            except Booking.DoesNotExist:
+                return JsonResponse({"RspCode": "01", "Message": "Order not found"})
+        return JsonResponse({"RspCode": "99", "Message": "Invalid fields"})
+    else:
+        return JsonResponse({"RspCode": "97", "Message": "Invalid Signature"})
+

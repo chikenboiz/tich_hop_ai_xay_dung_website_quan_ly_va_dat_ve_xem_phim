@@ -15,7 +15,6 @@ urlpatterns = [
     path('booking-success/<int:booking_id>/', views.booking_success, name='booking_success'),
     path('verify-ticket/<str:booking_code>/', views.verify_ticket, name='verify_ticket'),
     path('showtimes/', views.showtimes_view, name='showtimes'),
-    path('theaters/', views.theaters_view, name='theaters'),
     path('my-bookings/', views.my_bookings, name='my_bookings'),
     path('profile/', views.profile_view, name='profile'),
     path('contact/', views.contact_view, name='contact'),
@@ -29,6 +28,11 @@ urlpatterns = [
     path('booking/momo/ipn/', views.momo_ipn, name='momo_ipn'),
     path('booking/momo/return/', views.momo_return, name='momo_return'),
     path('booking/momo/status/<int:booking_id>/', views.check_payment_status, name='momo_status'),
+    
+    # VNPAY Integration
+    path('booking/vnpay/init/<int:booking_id>/', views.init_vnpay_payment, name='vnpay_init'),
+    path('booking/vnpay/ipn/', views.vnpay_ipn, name='vnpay_ipn'),
+    path('booking/vnpay/return/', views.vnpay_return, name='vnpay_return'),
     
     # Auth URLs
     path('register/', views.register_view, name='register'),

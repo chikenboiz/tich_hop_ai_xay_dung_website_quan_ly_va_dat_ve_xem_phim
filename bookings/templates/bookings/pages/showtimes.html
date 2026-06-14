@@ -1,13 +1,13 @@
 {% extends 'bookings/base.html' %}
 {% load static %}
 
-{% block title %}Lịch Chiếu - CinemaPro{% endblock %}
+{% block title %}Lịch Chiếu - ChickenCinema{% endblock %}
 
 {% block extra_css %}
 <style>
     .showtimes-container { margin-top: 100px; margin-bottom: 80px; }
     .date-tabs {
-        display: flex; gap: 15px; margin-bottom: 40px; overflow-x: auto;
+        display: flex; gap: 15px; margin-bottom: 30px; overflow-x: auto;
         padding-bottom: 15px; scrollbar-width: none;
     }
     .date-tabs::-webkit-scrollbar { display: none; }
@@ -16,6 +16,7 @@
         background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
         padding: 15px 25px; border-radius: 16px; cursor: pointer;
         transition: all 0.3s var(--ease); text-align: center; min-width: 120px;
+        flex-shrink: 0;
     }
     .date-tab:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.2); transform: translateY(-3px); }
     .date-tab.active { background: var(--gradient-brand); border-color: transparent; box-shadow: var(--shadow-glow); }
@@ -23,6 +24,91 @@
     .tab-day { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; opacity: 0.7; margin-bottom: 4px; }
     .tab-date { font-size: 1.2rem; font-weight: 800; }
     .date-tab.active .tab-day, .date-tab.active .tab-date { opacity: 1; color: white; }
+
+    /* Format Filter Bar */
+    .format-filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 35px;
+        flex-wrap: wrap;
+    }
+
+    .format-filter-label {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-right: 4px;
+        white-space: nowrap;
+    }
+
+    .format-pills {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .format-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 20px;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        border: 1.5px solid rgba(255,255,255,0.12);
+        background: rgba(255,255,255,0.04);
+        color: var(--text-secondary);
+        transition: all 0.25s ease;
+        user-select: none;
+        letter-spacing: 0.5px;
+    }
+
+    .format-pill:hover {
+        border-color: rgba(255,255,255,0.3);
+        background: rgba(255,255,255,0.08);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .format-pill.active {
+        background: rgba(229, 9, 20, 0.15);
+        border-color: var(--primary);
+        color: white;
+        box-shadow: 0 0 16px rgba(229, 9, 20, 0.25);
+    }
+
+    .format-pill.all.active {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.5);
+        color: white;
+        box-shadow: none;
+    }
+
+    .format-pill.imax.active {
+        background: rgba(59, 130, 246, 0.15);
+        border-color: #3b82f6;
+        color: #93c5fd;
+        box-shadow: 0 0 16px rgba(59, 130, 246, 0.2);
+    }
+
+    .format-pill.threeD.active {
+        background: rgba(16, 185, 129, 0.15);
+        border-color: #10b981;
+        color: #6ee7b7;
+        box-shadow: 0 0 16px rgba(16, 185, 129, 0.2);
+    }
+
+    .format-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+        flex-shrink: 0;
+    }
 
     .movie-showtime-card {
         background: var(--glass-bg); backdrop-filter: blur(12px); border-radius: 20px;
@@ -37,7 +123,7 @@
         border-radius: 12px; 
         box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
     }
-    .movie-content { flex: 1; }
+    .movie-content { flex: 1; min-width: 0; }
     .movie-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 15px; }
     
     .slots-container { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
@@ -47,11 +133,47 @@
         transition: all 0.25s var(--ease); text-align: center;
     }
     .slot-item:hover { background: var(--primary); border-color: var(--primary); transform: scale(1.05); box-shadow: 0 8px 20px rgba(229,9,20,0.3); }
+    .slot-item.disabled {
+        background: rgba(255, 255, 255, 0.02) !important;
+        border-color: rgba(255, 255, 255, 0.05) !important;
+        color: rgba(255, 255, 255, 0.15) !important;
+        pointer-events: none;
+        cursor: not-allowed;
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    .slot-format-badge {
+        display: inline-block;
+        font-size: 0.6rem;
+        font-weight: 900;
+        padding: 2px 7px;
+        border-radius: 4px;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+    .slot-format-2D { background: rgba(255,255,255,0.1); color: #ccc; }
+    .slot-format-3D { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.3); }
+    .slot-format-IMAX { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.3); }
+
     .slot-time { font-size: 1.1rem; font-weight: 800; display: block; }
     .slot-info { font-size: 0.75rem; opacity: 0.6; }
 
     #loading-state, #error-state { text-align: center; padding: 60px; font-size: 1.2rem; color: #aaa; }
     .btn-retry { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; margin-top: 15px; cursor: pointer; }
+
+    .no-results-format {
+        text-align: center;
+        padding: 50px 20px;
+        color: var(--text-muted);
+    }
+    .no-results-format i { font-size: 3rem; opacity: 0.2; display: block; margin-bottom: 15px; }
+
+    @media (max-width: 768px) {
+        .movie-showtime-card { flex-direction: column; }
+        .movie-poster { width: 100%; height: 220px; }
+        .movie-title { font-size: 1.4rem; }
+    }
 </style>
 {% endblock %}
 
@@ -62,6 +184,25 @@
     <!-- Date Selection Tabs -->
     <div class="date-tabs" id="date-tabs">
         <!-- Generated by JS -->
+    </div>
+
+    <!-- Format Filter Bar -->
+    <div class="format-filter-bar">
+        <span class="format-filter-label"><i class="fas fa-filter" style="margin-right: 4px;"></i> Loại phim:</span>
+        <div class="format-pills">
+            <div class="format-pill all active" data-format="ALL" onclick="setFormatFilter('ALL', this)">
+                <span class="format-dot"></span> Tất cả
+            </div>
+            <div class="format-pill" data-format="2D" onclick="setFormatFilter('2D', this)">
+                <span class="format-dot"></span> 2D
+            </div>
+            <div class="format-pill threeD" data-format="3D" onclick="setFormatFilter('3D', this)">
+                <span class="format-dot"></span> 3D
+            </div>
+            <div class="format-pill imax" data-format="IMAX" onclick="setFormatFilter('IMAX', this)">
+                <span class="format-dot"></span> IMAX
+            </div>
+        </div>
     </div>
 
     <!-- Results Area -->
@@ -75,6 +216,17 @@
         const dateTabs = document.getElementById('date-tabs');
         const resultsArea = document.getElementById('showtimes-results');
         
+        let currentData = null;
+        let activeFormat = 'ALL';
+        
+        // Helper to format local YYYY-MM-DD
+        function getLocalDateString(d) {
+            const year = d.getFullYear();
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+        
         // Generate next 7 days
         const days = [];
         const today = new Date();
@@ -85,7 +237,7 @@
         }
 
         days.forEach((date, idx) => {
-            const dateStr = date.toISOString().split('T')[0];
+            const dateStr = getLocalDateString(date);
             const dayName = i18nDay(date.getDay());
             const dateDisplay = date.getDate() + '/' + (date.getMonth() + 1);
             
@@ -112,15 +264,11 @@
                 const response = await fetch(`/api/showtimes-by-date/?date=${date}`);
                 const json = await response.json();
                 
-                if (!response.ok) {
-                    throw new Error(json.error || 'Lỗi từ máy chủ');
-                }
+                if (!response.ok) throw new Error(json.error || 'Lỗi từ máy chủ');
+                if (json.status !== 'success') throw new Error(json.error || 'Dữ liệu không hợp lệ');
                 
-                if (json.status !== 'success') {
-                    throw new Error(json.error || 'Dữ liệu không hợp lệ');
-                }
-                
-                renderResults(json.data);
+                currentData = json.data;
+                renderResults(currentData, activeFormat);
             } catch (err) {
                 console.error("Showtimes Error:", err);
                 resultsArea.innerHTML = `
@@ -132,7 +280,21 @@
             }
         }
 
-        function renderResults(data) {
+        window.setFormatFilter = function(format, el) {
+            activeFormat = format;
+            
+            // Update pill UI
+            document.querySelectorAll('.format-pill').forEach(p => {
+                p.classList.remove('active');
+            });
+            el.classList.add('active');
+            
+            if (currentData) {
+                renderResults(currentData, activeFormat);
+            }
+        };
+
+        function renderResults(data, formatFilter) {
             if (!data || data.length === 0) {
                 resultsArea.innerHTML = '<div id="loading-state">Hôm nay hiện chưa có lịch chiếu. Vui lòng quay lại sau!</div>';
                 return;
@@ -141,6 +303,9 @@
             // Group by movie
             const grouped = {};
             data.forEach(st => {
+                // Apply format filter
+                if (formatFilter !== 'ALL' && st.format_type !== formatFilter) return;
+
                 if (!grouped[st.movie_id]) {
                     grouped[st.movie_id] = {
                         title: st.movie_title,
@@ -153,6 +318,57 @@
                 grouped[st.movie_id].slots.push(st);
             });
 
+            // Check if any movies survive filtering
+            if (Object.keys(grouped).length === 0) {
+                const formatLabel = formatFilter === 'ALL' ? 'hôm nay' : formatFilter;
+                resultsArea.innerHTML = `
+                    <div class="no-results-format">
+                        <i class="fas fa-film"></i>
+                        <p style="font-size: 1.1rem; font-weight: 600; color: white; margin-bottom: 8px;">Không có suất chiếu ${formatLabel}</p>
+                        <p style="font-size: 0.9rem;">Hôm nay chưa có lịch chiếu định dạng <strong>${formatFilter}</strong>. Hãy thử chọn loại phim khác!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Calculate status for each movie in real-time
+            const now = new Date();
+            for (const mid in grouped) {
+                const movie = grouped[mid];
+                let allFuture = true;
+                let allEnded = true;
+
+                movie.slots.forEach(s => {
+                    const startTime = new Date(s.start_time_iso);
+                    const endTime = new Date(startTime.getTime() + movie.duration * 60000);
+
+                    s.is_passed = now >= startTime;
+
+                    if (now >= startTime) allFuture = false;
+                    if (now < endTime) allEnded = false;
+                });
+
+                let status = "Đang chiếu";
+                let statusColor = "var(--primary)";
+
+                if (allFuture) {
+                    status = "Sắp chiếu";
+                    statusColor = "#5dade2";
+                } else if (allEnded) {
+                    status = "Đã chiếu hết";
+                    statusColor = "#888888";
+                }
+
+                movie.status = status;
+                movie.statusColor = statusColor;
+            }
+
+            const formatBadgeClass = {
+                '2D': 'slot-format-2D',
+                '3D': 'slot-format-3D',
+                'IMAX': 'slot-format-IMAX',
+            };
+
             let html = '';
             for (const mid in grouped) {
                 const movie = grouped[mid];
@@ -161,18 +377,21 @@
                         <img src="${movie.poster || 'https://placehold.co/600x900?text=No+Poster'}" class="movie-poster" alt="${movie.title}">
                         <div class="movie-content">
                             <h2 class="movie-title">${movie.title}</h2>
-                            <p style="opacity: 0.7; margin-bottom: 10px;">🕒 ${movie.duration} phút | <span style="color: var(--primary);">Đang chiếu</span></p>
+                            <p style="opacity: 0.7; margin-bottom: 10px;">🕒 ${movie.duration} phút | <span style="color: ${movie.statusColor}; font-weight: 700;">${movie.status}</span></p>
                             <div style="margin-bottom: 15px; display: flex; gap: 8px; flex-wrap: wrap;">
                                 ${movie.genres ? movie.genres.map(g => `<span style="font-size: 0.75rem; background: rgba(255,255,255,0.05); padding: 3px 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);">${g}</span>`).join('') : ''}
                             </div>
                             
-                            <h4 style="font-weight: 700;">Suất chiếu:</h4>
+                            <h4 style="font-weight: 700; margin-bottom: 10px;">Suất chiếu:</h4>
                             <div class="slots-container">
                                 ${movie.slots.map(s => `
-                                    <a href="/select-seat/${s.id}/" class="slot-item">
+                                    <a ${s.is_passed ? '' : `href="/select-seat/${s.id}/"`} class="slot-item ${s.is_passed ? 'disabled' : ''}">
+                                        <span class="slot-format-badge ${formatBadgeClass[s.format_type] || 'slot-format-2D'}">${s.format_type}</span>
                                         <span class="slot-time">${s.start_time}</span>
-                                        <span class="slot-info">${s.format_type} • ${s.room_name}</span>
-                                        <span class="slot-info" style="display:block; margin-top:2px; font-size:0.65rem;">Trống ${s.available_seats}/${s.total_seats}</span>
+                                        <span class="slot-info">${s.room_name}</span>
+                                        <span class="slot-info" style="display:block; margin-top:2px; font-size:0.65rem;">
+                                            ${s.is_passed ? 'Đã chiếu' : `Trống ${s.available_seats}/${s.total_seats}`}
+                                        </span>
                                     </a>
                                 `).join('')}
                             </div>
@@ -184,7 +403,7 @@
         }
 
         // Initial load
-        fetchShowtimes(today.toISOString().split('T')[0]);
+        fetchShowtimes(getLocalDateString(today));
     });
 </script>
 {% endblock %}

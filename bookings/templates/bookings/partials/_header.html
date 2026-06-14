@@ -1,49 +1,50 @@
 <header>
-    <a href="{% url 'home' %}" class="logo">CINEPRO<span style="font-weight:300; opacity:0.7;"> TICKET</span></a>
+    <div class="header-container">
+        <a href="{% url 'home' %}" class="logo">ChickenCinema</a>
 
-    <nav>
-        <a href="{% url 'home' %}" class="{% if request.path == '/' %}active{% endif %}">
-            <i class="fas fa-home" style="font-size:0.8rem;"></i> Trang chủ
-        </a>
-        <a href="{% url 'showtimes' %}" class="{% if request.resolver_match.url_name == 'showtimes' %}active{% endif %}">
-            <i class="fas fa-calendar-alt" style="font-size:0.8rem;"></i> Lịch chiếu
-        </a>
-        <a href="{% url 'theaters' %}" class="{% if request.resolver_match.url_name == 'theaters' %}active{% endif %}">
-            <i class="fas fa-film" style="font-size:0.8rem;"></i> Rạp
-        </a>
-        <a href="{% url 'contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">
-            <i class="fas fa-phone-alt" style="font-size:0.8rem;"></i> Liên hệ
-        </a>
+        <nav>
+            <a href="{% url 'home' %}" class="{% if request.path == '/' %}active{% endif %}">Phim</a>
+            <a href="{% url 'showtimes' %}" class="{% if request.resolver_match.url_name == 'showtimes' %}active{% endif %}">Lịch chiếu</a>
+            <a href="{% url 'contact' %}" class="{% if request.resolver_match.url_name == 'contact' %}active{% endif %}">Tin tức & Liên hệ</a>
 
-        {% if user.is_authenticated %}
-        <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
-            <i class="fas fa-user-circle" style="font-size:0.8rem;"></i> Hồ sơ
-        </a>
-        <a href="{% url 'my_bookings' %}" class="{% if request.resolver_match.url_name == 'my_bookings' %}active{% endif %}">
-            <i class="fas fa-ticket-alt" style="font-size:0.8rem;"></i> Vé của tôi
-        </a>
-        <a href="{% url 'profile' %}" class="user-chip" style="text-decoration: none;">
-            <i class="fas fa-user-circle" style="color: var(--primary);"></i>
-            {{ user.username }}
-        </a>
-        {% if user.is_staff %}
-        <a href="/admin/" title="Trang Quản Trị" style="color: #ffd700; margin-right: 15px;">
-            <i class="fas fa-user-shield"></i>
-        </a>
-        {% endif %}
-        <form action="{% url 'logout' %}" method="post" style="display:inline; margin:0; padding:0; border:none; background:none; max-width:unset;">
-            {% csrf_token %}
-            <button type="submit" title="Đăng xuất">
-                <i class="fas fa-sign-out-alt"></i>
+            <!-- Header Search Bar -->
+            <form action="{% url 'home' %}" method="GET" style="position: relative; margin: 0 15px; display: inline-flex; align-items: center; max-width: 260px; padding: 0; background: none; border: none; box-shadow: none;">
+                <input type="text" name="q" placeholder="Tìm kiếm phim..." value="{{ query|default:'' }}" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: white; padding: 8px 36px 8px 16px; border-radius: 20px; font-size: 0.85rem; outline: none; width: 170px; transition: all var(--t-fast); margin: 0;">
+                <button type="button" onclick="this.closest('form').submit();" style="position: absolute; right: 12px; background: transparent !important; border: none !important; box-shadow: none !important; color: rgba(255,255,255,0.5) !important; cursor: pointer; padding: 0; display: flex; align-items: center; width: auto; height: auto;">
+                    <i class="fas fa-search" style="font-size: 0.85rem;"></i>
+                </button>
+            </form>
+
+            {% if user.is_authenticated %}
+            <a href="{% url 'profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">Hồ sơ</a>
+            <a href="{% url 'my_bookings' %}" class="{% if request.resolver_match.url_name == 'my_bookings' %}active{% endif %}">Vé của tôi</a>
+            <a href="{% url 'profile' %}" class="user-chip" style="text-decoration: none;">
+                {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}" alt="Avatar" style="width: 20px; height: 20px; border-radius: 50%; object-fit: cover; border: 1px solid var(--accent-gold); margin-left: -4px;">
+                {% else %}
+                    <i class="fas fa-user-circle" style="color: var(--primary);"></i>
+                {% endif %}
+                {{ user.username }}
+            </a>
+            {% if user.is_staff %}
+            <a href="/admin/" title="Trang Quản Trị" style="color: #ffd700; margin-right: 15px;">
+                <i class="fas fa-user-shield"></i>
+            </a>
+            {% endif %}
+            <form action="{% url 'logout' %}" method="post" style="display:inline; margin:0; padding:0; border:none; background:none; max-width:unset;">
+                {% csrf_token %}
+                <button type="submit" title="Đăng xuất" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </form>
+            {% else %}
+            <a href="javascript:void(0)" onclick="openAuthModal('login')">Đăng nhập</a>
+            <a href="javascript:void(0)" onclick="openAuthModal('register')" class="btn-nav">Đăng ký</a>
+            {% endif %}
+            
+            <button id="theme-toggle" class="btn-icon" style="background: none; border: none; color: var(--text-primary); cursor: pointer; font-size: 1.2rem; margin-left: 10px;" title="Đổi màu nền">
+                <i class="fas fa-sun"></i>
             </button>
-        </form>
-        {% else %}
-        <a href="javascript:void(0)" onclick="openAuthModal('login')">Đăng nhập</a>
-        <a href="javascript:void(0)" onclick="openAuthModal('register')" class="btn-nav">Đăng ký</a>
-        {% endif %}
-        
-        <button id="theme-toggle" class="btn-icon" style="background: none; border: none; color: var(--text-primary); cursor: pointer; font-size: 1.2rem; margin-left: 10px;" title="Đổi màu nền">
-            <i class="fas fa-sun"></i>
-        </button>
-    </nav>
+        </nav>
+    </div>
 </header>

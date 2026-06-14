@@ -1,0 +1,575 @@
+TRƯỜNG ĐẠI HỌC LÂM NGHIỆP
+KHOA KỸ THUẬT VÀ CÔNG NGHỆ
+
+
+
+BÁO CÁO
+ĐỒ ÁN KHÓA LUẬN TỐT NGHIỆP
+
+ĐỀ TÀI: TÍCH HỢP AI XÂY DỰNG WEBSITE QUẢN LÝ VÀ ĐẶT VÉ XEM PHIM TRỰC TUYẾN CHO RẠP CHIẾU PHIM ĐỘC LẬP
+
+Ngành: Hệ Thống Thông Tin
+Mã ngành: 7480104
+
+
+Giáo viên thực hiện :
+Th.S Nguyễn Việt Tiệp
+Sinh viên thực hiện :
+Võ Mạnh Chương
+Mã sinh viên :
+2274801040645
+Lớp :
+K67A-HTTT
+Khóa :
+2022-2026
+
+
+
+Hà Nội, Tháng 5 Năm 2026
+LỜI CẢM ƠN
+Trong suốt quá trình học tập ở trường Đại học Lâm Nghiệp, em đã nhận được rất nhiều sự quan tâm và giúp đỡ từ các thầy cô giáo trong trường. Em xin cảm ơn tất cả thầy cô trong trường đã tận tình giúp đỡ em trong lúc học tập. Em xin cảm ơn ban lãnh đạo trường Đại học Lâm Nghiệp và các Khoa, phòng trong trường đã giúp đỡ chúng em trong suốt 4 năm học qua.
+Em xin gửi lời cảm ơn đặc biệt đến các thầy cô thuộc ngành hệ thống thông tin. Các thầy cô đã trực tiếp giúp đỡ chúng em tiếp thu được rất nhiều kiến thức bổ ích trong quá trình học tập tại trường. Các thầy cô trong ngành chính là những người đã đặt nền móng cho những kiến thức hiện giờ của chúng em, giúp chúng em có thể đem những kiến thức này áp dụng ra ngoài cuộc sống. Đặc biệt, em xin bày tỏ lòng biết ơn sâu sắc đến thầy Nguyễn Việt Tiệp, thầy đã giúp em rất nhiều trong học tập cũng như các hoạt động tại trường. Thầy đã giúp em học được nhiều kiến thức. Đối với đồ án tốt nghiệp, thầy đã tận tình hướng dẫn, giúp đỡ em rất nhiều để có thể hoàn thiện được đề tài “Tích hợp ai xây dựng website quản lý và đặt vé xem phim trực tuyến cho rạp chiếu phim độc lập”. Một lần nữa, em xin cảm ơn thầy.
+Do điều kiện thời gian có hạn và kinh nghiệm làm báo cáo chưa có nhiều nên em không thể tránh khỏi những thiếu sót trong lúc trình bày cũng như làm báo cáo, kính mong nhận được những ý kiến đóng góp từ quý thầy cô. 
+Em xin chân thành cảm ơn!
+
+
+Sinh viên thực hiện
+
+NHẬN XÉT CỦA GIẢNG VIÊN HƯỚNG DẪN
+
+
+
+NHẬN XÉT CỦA GIẢNG VIÊN PHẢN BIỆN
+
+CHƯƠNG 1. TỔNG QUAN VỀ VẤN ĐỀ NGHIÊN CỨU
+Tổng quan nghiên cứu và lí do chọn đề tài
+Sự gia tăng mức sống và nhịp độ làm việc của xã hội hiện đại làm thay đổi căn bản hành vi tiêu dùng. Tương tự như sự dịch chuyển của thương mại điện tử, việc khách hàng phải trực tiếp di chuyển đến các quầy vé vật lý để tra cứu lịch chiếu và chờ đợi giao dịch đang dần trở nên lỗi thời. Quy trình truyền thống này gây lãng phí thời gian và làm suy giảm trực tiếp chất lượng trải nghiệm người dùng. Việc triển khai các nền tảng web đa thiết bị giải quyết triệt để điểm nghẽn không gian và thời gian, cho phép khán giả chủ động tra cứu thông tin và hoàn tất giao dịch từ xa một cách nhanh chóng.
+Về phía đơn vị vận hành, số hóa quy trình bán vé là điều kiện tiên quyết để đảm bảo tốc độ xử lý luồng dữ liệu đồng thời, duy trì độ chính xác cao và tối ưu hóa nguồn lực nhân sự. Các thao tác quản lý thủ công không thể đáp ứng được khối lượng giao dịch lớn trong các khung giờ cao điểm. Việc xây dựng một kiến trúc hệ thống ổn định, kết hợp hệ quản trị cơ sở dữ liệu quan hệ mạnh mẽ như PostgreSQL, giúp duy trì tính toàn vẹn thông tin, đặc biệt trong các nghiệp vụ xử lý sơ đồ ghế ngồi theo thời gian thực và tự động hóa khâu đối soát doanh thu.
+Cùng với các lí do trên, qua tìm hiểu đồ án được biết việc ứng dụng mua vé trực tuyến và lựa chọn phim sẽ giúp cho khách hàng giảm bớt được thời gian và công sức đến tận rạp chiếu cũng như phải băn khoăn suy nghĩ về bộ phim muốn xem. 
+Vì thế em chọn thực hiện đề tài “Tích hợp AI xây dựng website quản lý và đặt vé xem phim trực tuyến cho rạp chiếu phim độc lập”.
+Hệ thống được phát triển với định hướng hiện đại hóa quy trình bán vé, giúp người dùng thao tác dễ dàng, tinh gọn. Bản báo cáo đồ án được cấu trúc chi tiết qua các chương nhằm minh họa rõ ràng từ khâu phân tích thiết kế, cấu trúc cơ sở dữ liệu cho đến logic tích hợp module AI, qua đó làm nổi bật toàn diện các phân hệ chức năng của nền tảng đề xuất.
+Tên khóa luận tốt nghiệp
+Đề tài : “Tích hợp AI xây dựng website quản lý và đặt vé xem phim trực tuyến cho rạp chiếu phim độc lập”
+Đối tượng và phạm vi nghiên cứu
+1.3.1 Đối tượng nghiên cứu
+Nghiên cứu này tập trung vào ba đối tượng chính, bao gồm quy trình nghiệp vụ, nền tảng phát triển phần mềm và các công nghệ tích hợp.
+Về quy trình nghiệp vụ, đề tài đi sâu vào hoạt động quản lý và vận hành thực tế tại các rạp chiếu phim. Các quy trình này bao trùm các khâu: quản lý danh mục phim, sắp xếp lịch chiếu, kiểm soát sơ đồ ghế ngồi, quản lý kho ( bắp, nước ) cũng như toàn bộ quy trình từ đặt vé đến thanh toán.
+Về công nghệ phần mềm, đối tượng nghiên cứu là việc ứng dụng Framework Django trên nền tảng ngôn ngữ Python nhằm thiết kế và xây dựng một hệ thống quản lý tập trung.
+Về công nghệ tích hợp, đề tài nghiên cứu giải pháp đưa trí tuệ nhân tạo(AI) – tích hợp Gemini AI API  vào hệ thống nhằm mục đích tự động hóa quá trình hỗ trợ khách hàng, đồng thời triển khai tích hợp cổng thanh toán trực tuyến – tích hợp MoMo Payment API để hoàn thiện quy trình giao dịch của hệ thống thương mại điện tử.
+1.3.2 Phạm vi nghiên cứu
+Về mặt chức năng : Hệ thống được giới hạn trong bốn phân hệ chức năng chính nhằm phục vụ các nhóm đối tượng người dùng khác nhau:
+Phân hệ khách hàng: Cung cấp các tính năng tìm kiếm bộ phim, tra cứu lịch chiếu theo thời gian thực, tương tác đặt vé thông qua sơ đồ chọn ghế trực quan, mua kèm combo dịch vụ và thực hiện thanh toán trực tuyến.
+Phân hệ nhân viên: Tập trung vào giao diện bán vé tại quầy, được thiết kế tối ưu hóa cho các thao tác nhanh gọn, hỗ trợ in hóa đơn và xử lý trực tiếp các giao dịch vật lý.
+Phân hệ quản lý: Cung cấp bộ công cụ theo dõi doanh thu qua biểu đồ trực quan, quản lý phân bổ suất chiếu, thống kê số lượng vé bán ra và xử lý các dữ liệu phản hồi từ khách hàng.
+Hệ thống hỗ trợ AI: Tích hợp phân hệ Chatbot thông minh, thực hiện nhiệm vụ tư vấn phim và giải đáp thắc mắc dựa trên tập dữ liệu thực tế được lưu trữ trong hệ thống.
+Về mặt công nghệ: Các công nghệ và công cụ được lựa chọn để giới hạn triển khai trong đề tài bao gồm:
+Backend: Sử dụng ngôn ngữ lập trình Python kết hợp với Framework Django phiên bản 6.x.
+Frontend: Phát triển bằng HTML5, CSS3, JavaScript và thư viện Chart.js,Ajax. 
+Cơ sở dữ liệu: Toàn bộ dữ liệu của hệ thống được lưu trữ và truy xuất thông qua hệ quản trị cơ sở dữ liệu quan hệ PostgreSQL.
+API bên thứ ba: Hệ thống giao tiếp với bên ngoài thông qua MoMo Payment API  và Google Gemini AI API.
+Công cụ hỗ trợ mạng: Ứng dụng Ngrok để công khai máy chủ cục bộ ra môi trường Internet, phục vụ quá trình tiếp nhận và xử lý Webhook thanh toán từ hệ thống MoMo.
+Về mặt không gian: Mô hình hệ thống của đề tài được thiết kế, nghiên cứu và thử nghiệm triển khai để đáp ứng quy mô hoạt động của một cụm rạp chiếu phim hiện đại, bao gồm nhiều phòng chiếu vật lý và hỗ trợ đa dạng các định dạng công nghệ trình chiếu như 2D, 3D và IMAX.
+Mục tiêu đề tài
+1.4.1 Mục tiêu tổng quát
+Nghiên cứu và phát triển hệ thống phần mềm quản lý, đặt vé xem phim trực tuyến toàn diện dành cho phân khúc rạp chiếu phim độc lập. Ứng dụng nền tảng framework Django kết hợp hệ quản trị cơ sở dữ liệu PostgreSQL nhằm tối ưu hóa quy trình nghiệp vụ lõi. Tích hợp các giao diện lập trình ứng dụng (API) hiện đại để cung cấp giải pháp xử lý đồng bộ thời gian thực, tự động hóa thanh toán và cá nhân hóa trải nghiệm người dùng thông qua hệ thống trí tuệ nhân tạo
+1.4.2 Mục tiêu cụ thể
+Xác định và triển khai các mục tiêu cụ thể theo tiến trình phát triển và phân hệ chức năng như sau:
+Khảo sát và đặc tả yêu cầu hệ thống: Phân tích quy trình vận hành thực tế tại rạp chiếu phim với các chức năng như là: phân phối vé, đối soát doanh thu, chính sách hoàn vé, tích điểm và chuẩn hóa các yêu cầu phi chức năng. Phân định quyền hạn và đặc tả chi tiết các ca sử dụng cho bốn nhóm tác nhân tham gia hệ thống: Khách hàng, Nhân viên bán vé, Ban quản lý và Quản trị viên.
+Thiết kế kiến trúc phần mềm và giao diện người dùng: Xây dựng lược đồ cơ sở dữ liệu quan hệ (ERD) cho các thực thể trọng tâm và thiết kế kiến trúc phần mềm tổng thể theo mô hình MVT (Model - View - Template) của Django. Triển khai luồng giao diện đáp ứng đa nền tảng cho bốn phân hệ độc lập: Web Public, POS System, Manager Dashboard  và Admin Panel.
+Xây dựng và tích hợp công nghệ lõi: Triển khai nền tảng backend bằng Django 6.x kết hợp hệ quản trị cơ sở dữ liệu PostgreSQL và cấu trúc API thông qua Django REST Framework. Ứng dụng công nghệ WebSockets  nhằm đồng bộ trạng thái ghế ngồi theo thời gian thực, ngăn chặn xung đột luồng đặt vé và cấu hình Ngrok để ánh xạ máy chủ cục bộ, tiếp nhận Webhook thanh toán.
+Tích hợp giải pháp thanh toán điện tử và Trí tuệ nhân tạo: Kết nối MoMo Sandbox API để khởi tạo mã QR, xử lý dữ liệu IPN (Instant Payment Notification –Thông báo thanh toán tức thời) và tự động hóa quy trình nghiệp vụ hoàn vé trực tuyến. Xây dựng module Chatbot thông minh thông qua giao tiếp với Google Gemini AI API, phân tích dữ liệu lịch sử để đề xuất danh mục phim được cá nhân hóa theo hành vi người dùng.
+Kiểm thử, thực nghiệm và đánh giá chất lượng: Thực hiện kiểm thử toàn vẹn chéo trên các phân hệ và đánh giá khả năng chịu tải của hệ thống dưới áp lực hàng trăm yêu cầu giao dịch đồng thời,. Kiểm tra mức độ an toàn thông tin, đo lường hiệu năng thuật toán gợi ý AI và tổng hợp số liệu để tinh chỉnh nền tảng trước khi vận hành thực tế.
+Nội dung nghiên cứu
+Nghiên cứu nền tảng công nghệ và kiến trúc hệ thống: Tập trung tìm hiểu ngôn ngữ lập trình Python và framework Django dựa trên mô hình kiến trúc MVT (Model-View-Template), kết hợp với hệ quản trị cơ sở dữ liệu quan hệ PostgreSQL để phục vụ việc lưu trữ dữ liệu tập trung và nhất quán. Đồng thời, nghiên cứu và ứng dụng giao thức truyền tải thời gian thực WebSockets thông qua thư viện Django Channels nhằm giải quyết bài toán cập nhật trạng thái sơ đồ ghế ngồi tức thời, đảm bảo ngăn chặn triệt để các xung đột dữ liệu khi có nhiều người dùng cùng thao tác đặt vé tại một thời điểm.
+Khảo sát và phân tích quy trình nghiệp vụ rạp chiếu phim độc lập: Thực hiện phân tích sâu luồng nghiệp vụ đặc thù bao gồm quy trình phân phối vé, đối soát doanh thu, cơ chế xử lý yêu cầu hoàn tiền và logic phân hạng, tích lũy điểm thưởng cho thành viên. Trên cơ sở đó, thiết lập các mô hình toán học và thuật toán tính giá vé biến thiên dựa trên các tham số về khung giờ cao điểm, định dạng phòng chiếu (2D, 3D, IMAX) và xây dựng bộ quy tắc kiểm soát nhằm loại bỏ tình trạng xung đột lịch chiếu giữa các bộ phim.
+Thiết kế mô hình hệ thống và cơ sở dữ liệu: Xây dựng bộ hồ sơ đặc tả hệ thống thông qua ngôn ngữ mô hình hóa thống nhất (UML) bao gồm biểu đồ Use Case, biểu đồ Tuần tự và biểu đồ Hoạt động để làm rõ luồng xử lý của các chức năng. Thực hiện mô hình hóa cấu trúc lưu trữ bằng lược đồ Thực thể - Mối liên kết (ERD) và xây dựng từ điển dữ liệu chi tiết. Căn cứ vào các đặc tả này, tiến hành thiết kế giao diện người dùng tối ưu cho bốn phân hệ chuyên biệt: phân hệ dành cho khách hàng, hệ thống tại quầy, bảng điều khiển cho ban quản lý và module dành cho quản trị viên.
+Tích hợp dịch vụ thanh toán và Trí tuệ nhân tạo: Nghiên cứu giao thức kết nối và tích hợp cổng thanh toán MoMo API, áp dụng kỹ thuật bảo mật bằng chữ ký số và cấu hình mạng cục bộ thông qua công cụ Ngrok để tiếp nhận các phản hồi Webhook (IPN), từ đó tự động hóa luồng thanh toán và xác nhận hoàn vé. Bên cạnh đó, triển khai xây dựng module Chatbot thông qua Google Gemini API, ứng dụng các thuật toán xử lý ngôn ngữ tự nhiên để phân tích lịch sử giao dịch và thói quen xem phim, từ đó đưa ra các đề xuất danh mục phim được cá nhân hóa cho từng đối tượng khách hàng.
+Đánh giá và kiểm thử hiệu năng phần mềm: Xây dựng và thực nghiệm các kịch bản kiểm thử giới hạn, trọng tâm là kịch bản giả lập xử lý đồng thời hai yêu cầu giữ chỗ trên cùng một vị trí ghế trong cùng một giây để đo lường độ trễ và khả năng chịu tải của hệ thống WebSockets. Tiến hành kiểm tra độ chính xác của luồng vận hành tài chính, đặc biệt là tính năng hoàn trả tiền tự động, đồng thời đánh giá định lượng về độ chính xác của các phản hồi từ AI và tính toàn vẹn của dữ liệu trên các biểu đồ thống kê doanh thu hệ thống.
+Phương pháp nghiên cứu
+1.6.1 Phương pháp thu thập dữ liệu và phân tích nghiệp vụ
+Khảo sát hệ thống thực tế: Tiến hành quan sát và phân tích luồng nghiệp vụ từ các hệ thống rạp chiếu phim quy mô lớn như CGV và Beta Cinemas. Quá trình này tập trung trích xuất các quy trình tiêu chuẩn về đặt vé trực tuyến, cơ chế vận hành sơ đồ ghế ngồi theo thời gian thực và quản lý các danh mục dịch vụ đi kèm như bắp nước. 
+Nghiên cứu tài liệu kỹ thuật: Tổng hợp và phân tích các nguồn tài liệu học thuật trên Internet cùng hệ thống tài liệu hướng dẫn tích hợp từ MoMo Payment API và Google Gemini API. Việc nghiên cứu này nhằm thiết lập cơ sở lý thuyết vững chắc cho công tác lập trình, xử lý API và xây dựng các thuật toán gợi ý thông minh. 
+1.6.2 Phương pháp phát triển phần mềm
+Áp dụng mô hình phát triển linh hoạt Agile: Triển khai dự án dựa trên sự kết hợp giữa phương pháp Scrum và Kanban để tối ưu hóa hiệu suất làm việc. 
+Phát triển lặp và tăng dần: Thực hiện phân rã dự án thành các chu kỳ phát triển ngắn. Hệ thống được xây dựng theo từng phân hệ chức năng riêng biệt từ Quản lý phim, Đặt vé, đến Tích hợp thanh toán và cuối cùng là Tích hợp AI. Cách tiếp cận này giúp kiểm soát chặt chẽ tiến độ thực hiện và linh hoạt điều chỉnh các yêu cầu kỹ thuật phát sinh trong quá trình xây dựng mã nguồn. 
+1.6.3 Phương pháp thực nghiệm và kiểm thử hệ thống
+Thực nghiệm thanh toán trực tuyến: Sử dụng môi trường thử nghiệm của MoMo API kết hợp với công cụ Ngrok để giả lập các luồng giao dịch thực tế. Phương pháp này cho phép kiểm soát quy trình xử lý Webhook (IPN), đảm bảo tính toàn vẹn và độ chính xác của dữ liệu thanh toán trước khi triển khai chính thức. 
+Thực nghiệm tạo câu lệnh: Tiến hành thử nghiệm liên tục và tinh chỉnh các bộ mẫu câu lệnh gửi đến Gemini AI API. Mục tiêu là tối ưu hóa ngữ cảnh đầu vào, giúp mô hình AI phân tích dữ liệu lịch sử người dùng một cách chính xác để đưa ra các đề xuất phim và phản hồi tự nhiên nhất. 
+Kiểm thử lặp lại: Thực hiện kiểm thử chức năng và kiểm thử thực tế xuyên suốt các giai đoạn phát triển. Quá trình này giúp phát hiện sớm các lỗi kỹ thuật, đồng thời tối ưu hóa luồng trải nghiệm người dùng trên giao diện website và đảm bảo tính nhất quán của sơ đồ ghế trong môi trường đa người dùng.
+Ý nghĩa thực tiễn đề tài
+Đối với doanh nghiệp: Đề tài cung cấp một giải pháp chuyển đổi số toàn diện với chi phí đầu tư tối ưu, thay thế hoàn toàn các quy trình quản lý thủ công rời rạc tại các rạp chiếu phim độc lập. Hệ thống tự động hóa chuỗi vận hành từ khâu phân phối vé, kiểm soát sơ đồ phòng chiếu theo thời gian thực nhằm tránh thất thoát, đến việc tổng hợp báo cáo doanh thu trực quan. Việc tích hợp AI Chatbot tạo ra lợi thế cạnh tranh cốt lõi, hỗ trợ doanh nghiệp thấu hiểu hành vi và sở thích người dùng, từ đó xây dựng các chiến lược giữ chân khách hàng hiệu quả hơn.
+Đối với người dùng: Sản phẩm mang lại trải nghiệm số hóa liền mạch và đồng bộ. Khách hàng nhận được giá trị gia tăng thông qua tính năng cá nhân hóa đề xuất phim từ AI, loại bỏ triệt để rủi ro đặt trùng ghế nhờ ứng dụng giao thức WebSockets và thực hiện giao dịch nhanh chóng qua cổng thanh toán MoMo. Song song đó, đội ngũ nhân viên tại quầy được trang bị phân hệ POS chuyên biệt, giúp tối ưu hóa các thao tác nghiệp vụ và giảm thiểu thời gian chờ đợi của khách hàng trong các khung giờ cao điểm.
+Đối với sinh viên thực hiện: Đề tài là minh chứng cho việc ứng dụng thành công các nền tảng công nghệ hiện đại bao gồm Python, Django, PostgreSQL và các giao thức kết nối API tiên tiến như Gemini AI, MoMo vào giải quyết bài toán thương mại điện tử thực tế. Quá trình triển khai giúp củng cố tư duy kiến trúc hệ thống, năng lực quản trị cơ sở dữ liệu và kỹ năng kiểm thử phần mềm chuyên nghiệp. Đây là tiền đề kỹ thuật vững chắc cho lộ trình phát triển sự nghiệp của một kỹ sư phần mềm trong môi trường thực tiễn.
+
+CHƯƠNG 2: CƠ SỞ LÝ THUYẾT
+2.1 Khảo sát bài toán
+Thực tế vận hành tại các rạp chiếu phim độc lập cho thấy phần lớn các đơn vị đã bắt đầu triển khai các nền tảng đặt vé trực tuyến cơ bản hoặc sử dụng các giải pháp phần mềm thuê ngoài để tiếp cận khách hàng. Tuy nhiên, các hệ thống này thường bộc lộ sự thiếu đồng bộ giữa các phân hệ quản lý. Nhiều cơ sở vẫn duy trì cấu trúc dữ liệu phân mảnh, trong đó website đặt vé và hệ thống bán vé tại quầy không được tích hợp sâu vào một quản trị tập trung. Điều này dẫn đến khó khăn trong việc đối soát dữ liệu, đặc biệt là sự chậm trễ trong việc cập nhật trạng thái sơ đồ ghế ngồi giữa môi trường online và offline, gây ra rủi ro tranh chấp dữ liệu trong các khung giờ cao điểm.
+Quy trình nghiệp vụ hiện nay dù đã có yếu tố kỹ thuật số nhưng vẫn đòi hỏi nhiều thao tác can thiệp thủ công. Nhân viên quản trị thường thiết lập lịch chiếu trên các công cụ riêng biệt, sau đó mới đồng bộ lên giao diện người dùng, dẫn đến nguy cơ sai lệch thông tin. Quy trình bán vé tại quầy và các dịch vụ đi kèm dù đã được máy tính hóa nhưng chủ yếu dừng lại ở mức ghi nhận giao dịch, thiếu khả năng liên kết với hồ sơ khách hàng trực tuyến để thực hiện các chương trình ưu đãi linh hoạt. Ngoài ra, khâu soát vé tại một số rạp vẫn dựa trên việc kiểm tra thủ công mã đặt chỗ, chưa tối ưu hóa hoàn toàn thông qua các công cụ quét mã tự động tích hợp trực tiếp với cơ sở dữ liệu hệ thống.
+Hạn chế lớn nhất của các rạp độc lập so với các chuỗi rạp lớn không nằm ở việc thiếu hụt website, mà ở khả năng khai thác dữ liệu để thấu hiểu khách hàng. Việc sử dụng các giải pháp phần mềm phổ thông khiến rạp thiếu công cụ phân tích chuyên sâu để cá nhân hóa trải nghiệm. Khách hàng sau khi hoàn tất giao dịch thường không nhận được các gợi ý phim phù hợp với thị hiếu, làm suy giảm năng lực cạnh tranh và mức độ trung thành của khách hàng đối với thương hiệu.
+Trước thực trạng đó, hệ thống mới được đề xuất xây dựng nhằm chuyển đổi từ các công cụ rời rạc sang một nền tảng quản trị tập trung trên hệ quản trị cơ sở dữ liệu PostgreSQL. Yêu cầu cốt lõi là thiết lập tính đồng bộ thời gian thực thông qua giao thức WebSockets, đảm bảo mọi biến động trên sơ đồ ghế được cập nhật tức thì trên toàn hệ thống. Đặc biệt, việc tích hợp Trí tuệ nhân tạo (AI) qua Google Gemini API đóng vai trò then chốt trong việc phân tích lịch sử hành vi để cung cấp các gợi ý phim cá nhân hóa, giúp rạp chiếu phim độc lập tối ưu hóa quy trình quản lý và tăng cường sự gắn kết với người dùng trên môi trường số.
+Địa điểm khảo sát: Các rạp chiếu phim độc lập quanh khu vực Hà Đông.
+Ban quản lý: Là người điều hành hệ thống, có quyền thiết lập lịch chiếu và kiểm soát mọi hoạt động vận hành, doanh thu của rạp. 
+Kế toán: Quản lý thu chi, đối soát dòng tiền bán vé và kiểm soát tồn kho dịch vụ.
+Nhân viên: Thực hiện tư vấn phim, tích chọn ghế, chốt đơn thanh toán tại quầy và kiểm tra vé của khách trước khi vào phòng chiếu.
+
+Quy trình hoạt động: 
+Khách đến rạp xem lịch chiếu, nhân viên giới thiệu phim, kiểm tra sơ đồ ghế trên máy và tư vấn hướng dẫn khách chọn vị trí, chọn combo bắp nước. 
+Khi khách mua vé, nhân viên tiến hành thu tiền (tiền mặt/quẹt thẻ), in vé cứng và giao cho khách. 
+Bộ phận kế toán cập nhật số lượng vé đã bán, trừ đi số lượng hàng tồn kho bắp nước và tổng kết số tiền thu được từ các kênh vào cuối ngày để báo cáo ban quản lý.
+Thông qua khảo sát thực tế: Việc cập nhật trạng thái ghế ngồi giữa hệ thống trực tuyến và tại quầy thiếu đồng bộ thời gian thực khiến cho khách hàng dễ gây ra lỗi trùng chỗ, mất chỗ. Quy trình xử lý giao dịch thủ công vào giờ cao điểm mất nhiều thời gian, không hiệu quả, chưa thấu hiểu khách hàng và hiệu suất kém.
+2.2 Giải pháp
+Mục tiêu cốt lõi của giải pháp là xây dựng một nền tảng quản lý tập trung và đặt vé trực tuyến linh hoạt, giúp các rạp chiếu phim độc lập nâng cao năng lực cạnh tranh thông qua việc tối ưu hóa quy trình vận hành. Hệ thống được kiến trúc để mang lại trải nghiệm cá nhân hóa, tiện lợi, cho phép khán giả thực hiện toàn bộ quy trình từ tra cứu đến nhận vé điện tử trên môi trường số với độ an toàn và tin cậy cao.
+Các yêu cầu kỹ thuật và chức năng cụ thể được đề xuất triển khai bao gồm:
+Thiết kế giao diện và cá nhân hóa thị giác: Hệ thống áp dụng phong cách thiết kế Glassmorphism hiện đại, tạo chiều sâu bằng hiệu ứng thấu kính và làm mờ lớp nền. Nền tảng được phát triển theo tiêu chuẩn Responsive Design, đảm bảo hiển thị tối ưu trên đa thiết bị. Đồng thời, triển khai để hỗ trợ đa ngôn ngữ cho toàn bộ giao diện và nội dung mô tả phim, đáp ứng nhu cầu của đa dạng đối tượng khách hàng.
+Quản lý danh mục phim và lịch chiếu thời gian thực: Thông tin tác phẩm được tổ chức dữ liệu cấu trúc rõ ràng, phân cụm theo trạng thái "Đang chiếu" và "Sắp chiếu". Hệ thống ứng dụng giao thức WebSockets để quản lý sơ đồ ghế ngồi động cho từng suất chiếu. Trạng thái giữ chỗ được cập nhật tức thời trên mọi thiết bị đầu cuối ngay khi có phát sinh tương tác, đảm bảo tính duy nhất của dữ liệu và ngăn chặn triệt để tình trạng tranh chấp vị trí ghế ngồi.
+Tích hợp AI Chatbot và hệ thống tìm kiếm thông minh: Thay thế các bộ lọc tĩnh bằng trợ lý ảo tích hợp Google Gemini AI API. Module AI có khả năng xử lý ngôn ngữ tự nhiên, phân tích lịch sử giao dịch và hành vi người dùng để thực hiện giao tiếp hai chiều, đưa ra các gợi ý tác phẩm điện ảnh được cá nhân hóa sâu sắc theo thị hiếu riêng biệt của từng tài khoản.
+Quy trình thanh toán và quản lý vé điện tử khép kín: Xây dựng luồng đặt vé liền mạch tích hợp cổng thanh toán trực tuyến MoMo. Hệ thống yêu cầu xác thực người dùng bắt buộc trước khi thực hiện giao dịch để đảm bảo tính an toàn tài chính. Vé điện tử dưới dạng mã QR được khởi tạo tự động và lưu trữ trực tiếp trong kho tài khoản cá nhân, giúp tối ưu hóa công tác kiểm soát vé và tránh thất lạc thông tin.
+Cơ chế bảo mật và xác thực đa lớp: Triển khai cơ chế xác thực kết hợp giữa Session và JSON Web Token (JWT) cho các kết nối API diện rộng. Toàn bộ dữ liệu nhạy cảm của người dùng và thông tin giao dịch được mã hóa trước khi lưu trữ vào hệ quản trị cơ sở dữ liệu PostgreSQL. Đối với các kết nối ngoại vi qua Ngrok, hệ thống thiết lập các lớp bảo vệ Webhook (IPN) bằng kỹ thuật xác thực chữ ký số, đảm bảo chỉ tiếp nhận dữ liệu phản hồi hợp lệ từ phía cổng thanh toán MoMo.
+Xử lý lỗi và cơ chế dự phòng: Thiết lập chiến lược xử lý ngoại lệ chặt chẽ cho các dịch vụ bên thứ ba. Trong trường hợp API MoMo hoặc Gemini không phản hồi, hệ thống tự động kích hoạt cơ chế Retry với chính sách Timeout phù hợp. Đồng thời, phân hệ Fallback UI sẽ được hiển thị để điều hướng người dùng sang các phương thức hỗ trợ khác hoặc thông báo trạng thái dịch vụ, đảm bảo luồng trải nghiệm không bị gián đoạn đột ngột.
+Thống kê và Báo cáo quản trị tập trung: Xây dựng Dashboard quản lý dành riêng cho ban điều hành, tích hợp thư viện Chart.js để trực quan hóa dữ liệu. Hệ thống cung cấp các biểu đồ báo cáo thời gian thực về doanh thu, số lượng vé bán ra theo khung giờ và tỷ lệ hoàn trả vé. Đây là cơ sở dữ liệu quan trọng để rạp phim điều chỉnh kế hoạch kinh doanh và quản lý dòng tiền chính xác.
+Quy trình kiểm thử và khả năng mở rộng: Áp dụng mô hình Containerization với Docker để đóng gói ứng dụng, giúp hệ thống dễ dàng triển khai và mở rộng quy mô trên các môi trường hạ tầng khác nhau. Hệ thống được thực nghiệm kiểm thử tải cho phân hệ WebSockets để đảm bảo khả năng xử lý đồng thời lượng lớn kết nối trong các khung giờ cao điểm.
+2.3 Công nghệ sử dụng
+2.3.1 Giới thiệu về ngôn ngữ lập trình
+- Backend: Ngôn ngữ lập trình Python
+
+Hình 2.1: Ngôn ngữ lập trình Python
+Python là ngôn ngữ lập trình hướng đối tượng, cấp cao, mạnh mẽ, được tạo ra bởi Guido van Rossum. Nó dễ dàng để tìm hiểu và nổi lên như một trong những ngôn ngữ lập trình nhập môn tốt nhất cho người lần đầu tiếp xúc với ngôn ngữ lập trình. Python có cấu trúc dữ liệu cấp cao mạnh mẽ và cách tiếp cận đơn giản nhưng hiệu quả đối với lập trình hướng đối tượng. Cú pháp lệnh của Python là điểm cộng vô cùng lớn vì sự rõ ràng, dễ hiểu và cách gõ linh động làm cho nó nhanh chóng trở thành một ngôn ngữ lý tưởng để viết script và phát triển ứng dụng trong nhiều lĩnh vực, ở hầu hết các nền tảng.
+
+Hình 2.2: Bảng đáng giá mức độ phổ biến của Python
+Ưu điểm của Python: 
+Tối ưu hóa khả năng đọc hiểu và học tập: Cú pháp của Python được thiết kế tinh gọn, giảm thiểu độ phức tạp so với các ngôn ngữ bậc cao như C hay C++. Đặc tính này cho phép lập trình viên tập trung vào việc xây dựng logic thuật toán thay vì xử lý các cấu trúc ngữ pháp rườm rà.
+Giảm thiểu chi phí bảo trì phần mềm: Nhờ cấu trúc mã nguồn đồng nhất và rõ ràng, quy trình bảo trì, nâng cấp ứng dụng được đơn giản hóa, từ đó cắt giảm đáng kể các chi phí vận hành và nhân sự liên quan.
+Hạn chế rủi ro từ lỗi phân mảnh bộ nhớ: Cơ chế thực thi của Python ngăn ngừa các lỗi mã nguồn dẫn đến tình trạng lỗi phân đoạn trong bộ nhớ, góp phần bảo vệ tính toàn vẹn và gia tăng độ ổn định của hệ thống.
+Tính ứng dụng đa lĩnh vực: Python sở hữu nền tảng kỹ thuật linh hoạt, đáp ứng các yêu cầu chuyên sâu và được ứng dụng rộng rãi trong các nghiên cứu của kỹ sư, nhà khoa học cũng như chuyên gia toán học.
+Cơ chế quản lý bộ nhớ tự động: Python tích hợp trình quản lý bộ nhớ nội tại hoạt động trên một vùng nhớ vùng kín. Hệ thống này tự động cấp phát và kiểm soát tài nguyên cho toàn bộ các đối tượng và cấu trúc dữ liệu, giúp tự động hóa quá trình tối ưu tài nguyên phần cứng.
+Khả năng triển khai và kiểm thử linh hoạt: Ngôn ngữ hỗ trợ thực thi nhanh chóng thông qua các đoạn mã ngắn gọn, thường được định nghĩa là ngôn ngữ "sẵn sàng thực thi". Sự hỗ trợ từ hệ sinh thái giúp đẩy nhanh tiến độ phát triển, đồng thời tạo điều kiện thuận lợi cho các quy trình kiểm thử mã nguồn.
+Hỗ trợ lập trình bất đồng bộ: Python cho phép xử lý các tác vụ bất đồng bộ thông qua một vòng lặp sự kiện đơn lẻ. Kiến trúc này hỗ trợ duy trì mã nguồn hiệu quả, phân bổ tác vụ theo các chu kỳ thời gian ngắn và hạn chế tối đa các rủi ro kỹ thuật như hiện tượng khóa bế tắc.
+Khả năng tương tác và tích hợp đa ngôn ngữ: Thông qua các công cụ và thư viện mở rộng như Cython, Jython, Python có khả năng kết nối trực tiếp với các ngôn ngữ khác (C, C++, Java). Đặc tính này hỗ trợ phát triển các hệ thống đa nền tảng, cho phép tận dụng các chức năng đặc thù từ các hệ sinh thái ngôn ngữ ngoại vi.
+Đáp ứng tiêu chuẩn Tích hợp Ứng dụng Doanh nghiệp: Python cung cấp các công cụ kiểm soát quy trình đáng tin cậy, xử lý hiệu quả các định dạng dữ liệu và giao thức mạng internet. Hệ thống hỗ trợ phân tích các ngôn ngữ đánh dấu như XML, thực thi độc lập nền tảng qua mã byte và đóng vai trò như một ngôn ngữ kịch bản  toàn diện trong môi trường doanh nghiệp.
+Nhược điểm của Python: 
+Tốc độ thực thi hạn chế: Do bản chất là ngôn ngữ thông dịch, Python không tối ưu về mặt tốc độ xử lý khi so sánh với các ngôn ngữ biên dịch trực tiếp như C, C++ hoặc Java.
+Tiêu hao tài nguyên bộ nhớ cao: Các cấu trúc dữ liệu nội tại của Python yêu cầu cấp phát dung lượng bộ nhớ lớn, làm giảm tính khả thi khi triển khai trên các hệ thống hoặc thiết bị có tài nguyên phần cứng hạn chế.
+Thiếu tính tương thích với môi trường di động và phần mềm trò chơi: Hiệu suất xử lý thấp và mức tiêu thụ bộ nhớ cao khiến Python không đáp ứng được các yêu cầu kỹ thuật khắt khe của lĩnh vực phát triển ứng dụng di động và vi mạch đồ họa trò chơi.
+Gây trở ngại trong việc chuyển đổi ngôn ngữ: Sự tối giản trong cú pháp của Python có thể tạo ra sự phụ thuộc, làm giảm khả năng thích nghi của lập trình viên khi yêu cầu dự án buộc phải chuyển đổi sang các ngôn ngữ có cấu trúc và quy tắc tĩnh phức tạp hơn.
+Khả năng phát hiện lỗi tĩnh kém: Do cơ chế thông dịch bỏ qua bước biên dịch toàn bộ mã nguồn, các lỗi cú pháp hoặc logic thường không được cảnh báo sớm mà chỉ phát sinh tại thời điểm thực thi.
+Hạn chế trong giao tiếp cơ sở dữ liệu: Lớp giao tiếp cơ sở dữ liệu của Python được đánh giá thiếu hoàn thiện và có độ trễ bảo mật cao hơn khi đối chiếu với các tiêu chuẩn công nghiệp phổ biến như JDBC hay ODBC.
+Giới hạn trong cấu trúc thiết kế: Bản thân ngôn ngữ tồn tại các yếu tố thiết kế cốt lõi có thể gây cản trở kỹ thuật, hạn chế khả năng mở rộng kiến trúc trong một số dự án phần mềm đặc thù.
+Phức tạp hóa quy trình kiểm thử phần mềm: Tính chất thực thi động của ngôn ngữ gây khó khăn cho việc phân tích và kiểm thử mã nguồn tĩnh, đòi hỏi hệ thống kịch bản kiểm thử thời gian chạy phải được thiết kế chặt chẽ để đảm bảo độ tin cậy của ứng dụng.
+- Frontend: Bộ ba ngôn ngữ HTML, CSS và JavaScript:
+
+Hình 2.4: Ngôn ngữ HTML, CSS và JavaScript
+1. HTML
+HTML là từ viết tắt của cụm từ HyperText Markup Language trong tiếng Anh và được hiểu là một loại ngôn ngữ đánh dấu siêu văn bản trong tiếng Việt. HTML cho phép người dùng sử dụng ngôn ngữ lập trình này để xây dựng và cấu trúc lại các thành phần trong Website vì trên một Website có thể sẽ chứa nhiều trang và mỗi trang được quy ra là một tài liệu HTML.
+2. CSS
+CSS là viết tắt của Cascading Style Sheets, nó là một ngôn ngữ được sử dụng để tìm và định dạng lại các phần tử được tạo ra bởi các ngôn ngữ đánh dấu. Nói ngắn gọn hơn là ngôn ngữ tạo phong cách cho trang web. Bạn có thể hiểu đơn giản rằng, nếu HTML đóng vai trò định dạng các phần tử trên website như việc tạo ra các đoạn văn bản, các tiêu đề, bảng,…thì CSS sẽ giúp chúng ta có thể thêm style vào các phần tử HTML đó như đổi bố cục, màu sắc trang, đổi màu chữ, font chữ, thay đổi cấu trúc…
+3. JavaScript
+JavaScript là ngôn ngữ lập trình được nhà phát triển sử dụng để tạo trang web tương tác. Từ làm mới bảng tin trên trang mạng xã hội đến hiển thị hình ảnh động và bản đồ tương tác, các chức năng của JavaScript có thể cải thiện trải nghiệm người dùng của trang web. Là ngôn ngữ kịch bản phía máy khách, JavaScript là một trong những công nghệ cốt lõi của World Wide Web. Ví dụ: khi duyệt internet, bất cứ khi nào bạn thấy quảng cáo quay vòng dạng hình ảnh, menu thả xuống nhấp để hiển thị hoặc màu sắc phần tử thay đổi động trên trang web cũng chính là lúc bạn thấy các hiệu ứng của JavaScript.
+2.3.2 Giới thiệu về Django (Framework)
+
+Hình 2.3: Django
+Django là một web framework được xây dựng bằng ngôn ngữ lập trình Python, nổi tiếng với khả năng phát triển website an toàn, dễ bảo trì một cách nhanh chóng và hiệu quả. Được đặt theo tên của nghệ sĩ guitar jazz Django Reinhardt và xây dựng bởi các nhà phát triển có kinh nghiệm, Django là một công cụ tiện lợi có khả năng xử lý hầu hết những phần phức tạp của việc phát triển web. Miễn phí, cộng với mã nguồn mở, cộng đồng người dùng sôi động và tích cực, lượng tài liệu hướng dẫn khổng lồ, Django khẳng định vị thế của mình như một công cụ đắc lực cho bất kỳ ai muốn xây dựng website mạnh mẽ, an toàn và dễ dàng quản lý.
+Django cung cấp nhiều chức năng mạnh mẽ giúp đơn giản hóa quá trình phát triển web, bao gồm một số chức năng nổi bật.
+- Hỗ trợ phát triển ứng dụng web toàn diện thông qua việc quản lý URL, xử lý HTTP, cung cấp hệ thống template, model, view, form,…; hỗ trợ xác thực và phân quyền, quản trị nội dung (CMS), đa ngôn ngữ, đa nền tảng .
+- Tăng tốc độ phát triển web: cung cấp nhiều tính năng tích hợp sẵn, hỗ trợ tái sử dụng mã, mã nguồn mở, có thể dễ dàng mở rộng, phát triển website phức tạp.
+- Đảm bảo bảo mật và hiệu suất.
+- Hỗ trợ truy cập cơ sở dữ liệu đa dạng.
+- Hỗ trợ tích hợp với nhiều thư viện bên thứ ba.
+Ưu điểm:
+Dễ học và sử dụng: Django có cú pháp đơn giản, dễ hiểu và gần gũi với ngôn ngữ tự nhiên. Do đó, người mới bắt đầu có thể dễ dàng tiếp cận và học lập trình web với Django.
+Cộng đồng lớn và tài liệu phong phú: Django có cộng đồng người dùng và nhà phát triển lớn trên toàn thế giới. Điều này giúp bạn dễ dàng tìm kiếm sự trợ giúp và giải đáp thắc mắc khi gặp vấn đề trong quá trình phát triển. Ngoài ra, Django còn có hệ thống tài liệu hướng dẫn chi tiết và đầy đủ, giúp bạn học hỏi và sử dụng framework một cách hiệu quả.
+Bảo mật cao: Django được thiết kế với nhiều tính năng bảo mật giúp bảo vệ ứng dụng web của bạn khỏi các cuộc tấn công mạng. Django hỗ trợ xác thực người dùng, mã hóa dữ liệu, quản lý phiên và nhiều tính năng bảo mật khác.
+Khả năng mở rộng tốt: Django được xây dựng với kiến trúc linh hoạt và có thể mở rộng tốt. Điều này giúp bạn dễ dàng phát triển ứng dụng web lớn và phức tạp với Django.
+Hỗ trợ đa nền tảng: Django có thể hoạt động trên nhiều hệ điều hành và máy chủ khác nhau, bao gồm Windows, Linux và macOS.
+Hỗ trợ đa ngôn ngữ: Django hỗ trợ nhiều ngôn ngữ lập trình khác nhau, bao gồm Python, JavaScript và HTML.
+Cung cấp nhiều tính năng tích hợp sẵn: Django đi kèm với nhiều tính năng tích hợp sẵn như hệ thống quản trị nội dung (CMS), hệ thống quản lý URL, hệ thống xác thực và phân quyền, v.v. Điều này giúp bạn tiết kiệm thời gian và công sức trong quá trình phát triển ứng dụng web
+Nhược điểm: 
+Có thể chậm hơn so với một số framework khác: Django là một framework tương đối nặng và có thể chậm hơn so với một số framework khác như Flask. Tuy nhiên, sự khác biệt về tốc độ này thường chỉ đáng kể đối với các ứng dụng web có lưu lượng truy cập cao
+Có thể khó học đối với người mới bắt đầu: Mặc dù Django có cú pháp đơn giản nhưng để sử dụng thành thạo framework này, bạn cần có kiến thức về Python và lập trình web.
+Có thể gặp lỗi khi sử dụng với một số thư viện bên thứ ba: Django có thể gặp lỗi khi sử dụng với một số thư viện bên thứ ba không được hỗ trợ chính thức. 
+Cộng đồng người dùng ở Việt Nam còn nhỏ: So với các framework khác như Laravel, cộng đồng người dùng Django ở Việt Nam còn tương đối nhỏ. Điều này có thể khiến bạn gặp khó khăn khi tìm kiếm sự trợ giúp bằng tiếng Việt.
+2.3.3 Giới thiệu về PostgreSQL (Hệ quản trị dữ liệu)
+
+Hình 2.5 : PostgreSQL
+PostgreSQL là một cơ sở dữ liệu quan hệ mã nguồn mở tiên tiến, dành cho doanh nghiệp, hỗ trợ cả truy vấn SQL (quan hệ) và JSON (phi quan hệ). Đây là một hệ thống quản lý cơ sở dữ liệu có độ ổn định cao, được hỗ trợ bởi hơn 20 năm phát triển cộng đồng. Cách tiếp cận toàn diện và hợp tác này đã góp phần tạo nên tính bền vững, toàn vẹn và chính xác cao của nó. PostgreSQL được sử dụng làm kho dữ liệu chính cho nhiều ứng dụng web, di động, địa lý và phân tích.
+Ưu điểm: 
+Dễ sử dụng: PostgreSQL cung cấp một cú pháp SQL trực quan và dễ hiểu, giúp người dùng dễ dàng tạo, truy vấn và quản lý cơ sở dữ liệu một cách hiệu quả.
+Hỗ trợ cho ứng dụng web động: PostgreSQL hoạt động tốt với môi trường LAMP (Linux, Apache, MySQL, PHP/Python/Perl), cho phép chạy các trang web và ứng dụng web động một cách linh hoạt và có hiệu suất cao.
+Khả năng lưu trữ nhật ký và khôi phục: PostgreSQL sử dụng ghi nhật ký ghi trước (WAL) để lưu trữ các thay đổi dữ liệu, giúp đảm bảo tính toàn vẹn và khả năng khôi phục dữ liệu khi có lỗi xảy ra.
+Mã nguồn mở miễn phí: PostgreSQL được phát triển dưới giấy phép nguồn mở, cho phép người dùng sửa đổi, tùy chỉnh và triển khai theo nhu cầu của họ mà không phải trả phí cho bản quyền phần mềm.
+Đối tượng hóa dữ liệu: PostgreSQL hỗ trợ đối tượng hóa dữ liệu, cho phép lưu trữ và truy vấn các đối tượng phức tạp như bảng, quan hệ, hình học, mảng và JSON.
+Cộng đồng hỗ trợ đông đảo: PostgreSQL có một cộng đồng người dùng và nhà phát triển rộng lớn, với nhiều kinh nghiệm và kiến thức. Điều này đảm bảo rằng người dùng có sự hỗ trợ và tài liệu phong phú khi gặp vấn đề hoặc cần tư vấn.
+Giảm thiểu công việc bảo trì: PostgreSQL được thiết kế để giảm thiểu công việc bảo trì hệ thống. Nó cung cấp các tính năng như sao lưu và khôi phục dễ dàng, cơ chế tự động tăng cường để quản lý không gian lưu trữ, cùng nhiều công cụ hỗ trợ quản lý hiệu suất và tối ưu hóa.
+Nhược điểm: 
+Quản lý không thuộc về một tổ chức cụ thể: PostgreSQL không thuộc quyền quản lý của bất kỳ tổ chức nào, điều này có thể gây khó khăn cho người dùng khi muốn tiếp cận với đầy đủ tính năng và tài liệu hỗ trợ.
+Tập trung vào khả năng tương thích: PostgreSQL tập trung vào khả năng tương thích chuẩn SQL, điều này có thể dẫn đến việc thực hiện các thay đổi để cải thiện hiệu suất, yêu cầu nhiều công việc hơn so với MySQL.
+Hỗ trợ ứng dụng nguồn mở hạn chế: Một số ứng dụng nguồn mở không hỗ trợ PostgreSQL mặc dù hỗ trợ MySQL. Điều này có thể gây khó khăn cho việc tích hợp và triển khai các ứng dụng sử dụng PostgreSQL.
+Hiệu suất chậm hơn so với MySQL: Mặc dù PostgreSQL là một hệ quản trị cơ sở dữ liệu mạnh mẽ, tuy nhiên, trong một số trường hợp, hiệu suất của nó có thể chậm hơn so với MySQL, đặc biệt là khi xử lý các tác vụ có tính toán phức tạp.
+So sánh giữa MySQL và PostgreSQL
+
+Hình 2.6: So sánh giữa MySQL và PostgreSQL
+Điểm giống nhau:
+Hệ quản trị cơ sở dữ liệu quan hệ: Cả MySQL và PostgreSQL đều là hệ quản trị cơ sở dữ liệu quan hệ, hỗ trợ lưu trữ dữ liệu có cấu trúc và các truy vấn phức tạp.
+Tuân thủ SQL: Cả hai đều tuân thủ các tiêu chuẩn SQL, cho phép sử dụng cú pháp và các thao tác truy vấn tương tự.
+Đảm bảo tính nhất quán: Cả MySQL và PostgreSQL đều hỗ trợ ACID, đảm bảo các giao dịch đáng tin cậy và tuân thủ ACID (Atomicity – Consistency – Isolation – Durability).
+Mã nguồn mở: Cả hai hệ quản trị cơ sở dữ liệu đều là mã nguồn mở, cho phép người dùng truy cập miễn phí và chỉnh sửa mã nguồn.
+Hỗ trợ JSON: Cả MySQL và PostgreSQL đều hỗ trợ dữ liệu dạng JSON, cho phép lưu trữ và truy vấn dữ liệu JSON một cách hiệu quả.
+Hỗ trợ đa ngôn ngữ: MySQL và PostgreSQL đều hỗ trợ nhiều ngôn ngữ lập trình thông qua các thư viện, ORM và giao diện lập trình ứng dụng (API).
+Khả năng mở rộng: Cả hai đều có khả năng mở rộng tốt, phù hợp với nhiều loại ứng dụng từ nhỏ đến lớn.
+Hỗ trợ đa nền tảng: Cả hai RDBMS này đều hỗ trợ đa nền tảng, bao gồm các hệ điều hành như Windows, Linux, macOS và các hệ thống Unix.
+Tính năng bảo mật dữ liệu: Cả hai đều cung cấp những tính năng về bảo mật dữ liệu, như mã hóa SSL/TLS, phân quyền người dùng và xác thực hai yếu tố.
+Sao lưu và phục hồi dữ liệu: Cả MySQL và PostgreSQL đều cung cấp tính năng sao lưu và phục hồi dữ liệu, giúp đảm bảo an toàn dữ liệu và khả năng phục hồi sau sự cố.
+Cộng đồng hỗ trợ mạnh mẽ: MySQL và PostgreSQL đều có cộng đồng người dùng và phát triển mạnh mẽ, cung cấp nhiều tài liệu và hỗ trợ kỹ thuật.
+Điểm khác nhau:
+Danh mục
+MySQL
+PostgreSQL
+Công nghệ cơ sở dữ liệu
+MySQL đơn thuần là một hệ thống quản lý cơ sở dữ liệu quan hệ.
+PostgreSQL là một hệ thống quản lý cơ sở dữ liệu quan hệ đối tượng.
+Tính năng
+MySQL hỗ trợ số ít các tính năng cơ sở dữ liệu như chế độ xem, điều kiện kích hoạt và quy trình.
+PostgreSQL hỗ trợ hầu hết các tính năng cơ sở dữ liệu nâng cao như chế độ xem cụ thể hóa, điều kiện kích hoạt INSTEAD OF và quy trình được lưu trữ bằng nhiều ngôn ngữ.
+Loại dữ liệu
+MySQL hỗ trợ các loại dữ liệu số, ký tự, ngày và giờ, không gian và JSON.
+PostgreSQL hỗ trợ tất cả các loại dữ liệu MySQL cùng với các loại dữ liệu hình học, liệt kê, địa chỉ mạng, mảng, phạm vi, XML, hstore và kết hợp.
+Tuân thủ ACID
+MySQL chỉ tuân thủ ACID với công cụ lưu trữ InnoDB và NDB Cluster.
+PostgreSQL luôn tuân thủ ACID. 
+Chỉ mục
+MySQL hỗ trợ chỉ mục B-tree và R-tree.
+PostgreSQL hỗ trợ nhiều loại chỉ mục như chỉ mục biểu thức, chỉ mục một phần và chỉ mục băm cùng với dạng cây.
+Hiệu năng
+MySQL có hiệu năng cao hơn đối với các thao tác đọc thường xuyên.
+PostgreSQL có hiệu năng cao hơn đối với các thao tác ghi thường xuyên.
+Hỗ trợ người mới bắt đầu
+MySQL dễ hơn khi bắt đầu sử dụng. MySQL có một bộ công cụ đa dạng hơn cho người dùng không chuyên về kỹ thuật.
+PostgreSQL phức tạp hơn khi bắt đầu sử dụng. PostgreSQL có một bộ công cụ hạn chế cho người dùng không chuyên về kỹ thuật. 
+Bảng 2. : Bảng so sánh giữa MySQL và PostgreSQL
+Lí do chọn PostgreSQL:
+Kiến trúc quan hệ đối tượng: Cung cấp khả năng mở rộng kiểu dữ liệu và cấu trúc bảng, đáp ứng các mô hình dữ liệu phức tạp tốt hơn MySQL.
+Công cụ xử lý dữ liệu nội tại: Tích hợp Materialized Views, Triggers và Stored Procedures, cho phép chuyển giao và thực thi logic nghiệp vụ trực tiếp tại tầng cơ sở dữ liệu.
+Lưu trữ dữ liệu phi cấu trúc: Hỗ trợ gốc các định dạng mảng, JSONB và ENUM, tương thích hoàn toàn với cấu trúc dữ liệu từ API ngoại vi và ma trận sơ đồ ghế.
+Toàn vẹn giao dịch: Mặc định tuân thủ nghiêm ngặt chuẩn ACID, bảo đảm an toàn dữ liệu tuyệt đối và ngăn chặn xung đột trong các luồng đặt vé đồng thời.
+Hệ thống chỉ mục nâng cao: Áp dụng các kỹ thuật chỉ mục phân mảnh, tối ưu hóa tốc độ đối với các truy vấn tìm kiếm và lọc dữ liệu tần suất cao.
+Thông lượng ghi: Kiến trúc phân bổ bộ nhớ tối ưu cho các thao tác ghi liên tục, đáp ứng yêu cầu cập nhật trạng thái ghế và thanh toán theo thời gian thực.
+2.3.4 Giới thiệu các thư viện được sử dụng và API tích hợp
+Google Gemini AI API (google-genai 2.0.1): Cung cấp giao diện lập trình ứng dụng kết nối trực tiếp với mô hình ngôn ngữ lớn của Google. Module này phân tích lịch sử giao dịch và thói quen xem phim để vận hành hệ thống Chatbot AI, hỗ trợ tự động tư vấn và gợi ý tác phẩm điện ảnh cá nhân hóa.
+MoMo Sandbox API & Ngrok: Cổng thanh toán MoMo Sandbox cung cấp môi trường giả lập an toàn để kiểm thử giao dịch trực tuyến. Công cụ Ngrok tạo đường truyền an toàn, công khai máy chủ cục bộ ra internet để tiếp nhận phản hồi Webhook (IPN), tự động hóa quy trình xác nhận thanh toán.
+Các thư viện Django bổ trợ:
+Django Allauth: Xử lý xác thực, đăng ký và hỗ trợ cơ chế đăng nhập một chạm qua tài khoản Google dựa trên giao thức OAuth2.
+Django Jazzmin: Tùy biến giao diện mặc định của trang quản trị thành thiết kế hiện đại, chuyên nghiệp.
+Django CORS Headers: Quản lý cấu hình chia sẻ tài nguyên chéo nguồn, bảo mật luồng giao tiếp dữ liệu API.
+
+CHƯƠNG 3: PHÂN TÍCH THIẾT KẾ HỆ THỐNG
+3.1 Phân tích thiết kế hệ thống
+3.1.1 Khảo sát hiện trạng và xây dựng hệ thống
+Sau khi khảo sát, em đã nắm bắt được các thông tin:
+Quản lý tài khoản: Mỗi khách hàng được quản lý các thông tin sau: họ tên, email, số điện thoại, hạng thành viên, điểm tích lũy.
+Quản lý phim: Tên phim, mô tả, poster, ảnh nền, trailer, tên đạo diễn, danh sách diễn viên, giới hạn độ tuổi, ngày khởi chiếu, thời lượng, thể loại, điểm đánh giá trung bình, trạng thái phim.
+Quản lý thể loại: Tên thể loại phim.
+Quản lý phòng chiếu và ghế: Tên phòng, tổng số ghế, cấu hình sơ đồ ghế, loại ghế.
+Quản lý suất chiếu: Phim chiếu, phòng chiếu, giờ bắt đầu, định dạng chiếu (2D, 3D, IMAX), hình thức phụ đề, giá vé cơ bản.
+Quản lý dịch vụ: Tên sản phẩm, combo, đơn giá, mô tả, hình ảnh.
+Quản lý khuyến mãi: Mã giảm giá, phần trăm giảm, thời gian bắt đầu, thời gian kết thúc.
+Quản lý đặt vé: Danh sách đặt vé, danh sách vé đã thanh toán, danh sách vé đã hủy, danh sách yêu cầu hoàn vé, trạng thái check-in, mã QR vé điện tử.
+Quản lý đánh giá phim: Người dùng đánh giá, phim được đánh giá, số sao (1–5), nội dung bình luận, thời gian đánh giá.
+3.1.2 Phân tích thiết kế hệ thống
+Quá trình phân tích hệ thống đặt vé xem phim được tiến hành dựa trên phương pháp phân tích hướng chức năng phối hợp với mô hình hóa hướng đối tượng. Hệ thống áp dụng kiến trúc Model-View-Template (MVT) nhằm đảm bảo tính độc lập, an toàn và khả năng mở rộng của các module cấu thành. Trên cơ sở khảo sát nghiệp vụ thực tế, cấu trúc hệ thống được phân định thành bốn phân hệ chức năng chuyên biệt, tương ứng với phạm vi quyền hạn của từng nhóm tác nhân xác định:
+Phân hệ Khách hàng: Cung cấp giao diện công khai phục vụ tra cứu thông tin phim, đặt vé thời gian thực, tích hợp AI Chatbot tư vấn và xử lý thanh toán trực tuyến qua cổng API.
+Phân hệ Nhân viên quầy: Tối ưu hóa cho các thao tác nghiệp vụ bán vé trực tiếp tại quầy giao dịch và kiểm soát check-in vào cửa thông qua cơ chế quét mã QR định danh.
+Phân hệ Quản lý: Hỗ trợ hoạt động giám sát các chỉ số kinh doanh KPI theo thời gian thực, phân bổ điều phối lịch chiếu rạp và tiếp nhận phê duyệt xử lý yêu cầu hoàn vé.
+Phân hệ Quản trị viên: Đảm nhiệm quyền hạn cấu hình toàn bộ dữ liệu nền tảng về phim, phòng chiếu, phân quyền tài khoản người dùng và thiết lập ma trận giá vé hệ thống.
+Toàn bộ các phân hệ chức năng vận hành tập trung trên nền tảng hệ quản trị cơ sở dữ liệu quan hệ PostgreSQL, thiết lập chu trình lưu trữ và xử lý thông tin khép kín, đồng bộ.
+
+Hình 3.1: Sơ đồ chức năng hệ thống
+3.1.3 Sơ đồ phân cấp chức năng của khách hàng
+
+Hình 3.2: Sơ đô phân cấp chức năng của khách hàng
+3.1.4 Sơ đồ phân cấp chức năng của nhân viên
+
+Hình 3.3: Sơ đồ phân cấp chức năng của nhân viên
+3.1.5 Sơ đồ phân cấp chức năng của quản lý
+
+Hình 3.4: Sơ đồ phân cấp chức năng của quản lý
+3.1.6 Sơ đồ phân cấp chức năng của Admin
+
+Hình 3.5: Sơ đồ phân cấp chức năng của admin
+
+Hình 3.6: Quản lý tài khoản và phân quyền
+
+Hình 3.7: Quản lý danh mục
+
+Hình 3.8: Quản lý khuyến mãi
+
+Hình 3.9: Quản lý thông tin phim
+
+Hình 3.10: Quản lý phòng và ghế
+
+Hình 3.11: Quản lý lịch chiếu
+
+Hình 3.12: Quản lý bảng giá vé 
+3.1.7 Quy trình của các nghiệp vụ chính
+
+
+
+
+
+Quy trình đăng ký, đăng nhập
+
+Hình 3.13: Quy trình đăng ký, đăng nhập
+Quy trình tìm kiếm và xem lịch chiếu
+
+Hình 3.14: Quy trình tìm kiếm và xem lịch chiếu
+Quy trình đặt vé trực tuyến
+
+Hình 3.15: Quy trình đặt vế trực tuyến của khách hàng
+Quy trình đặt vé trực tiếp
+
+Hình 3.16: Quy trình đặt vé trực tiếp
+Quy trình kiểm và soát vé
+
+Hình 3.17: Quy trình kiểm và soát vé
+Quy trình sắp xếp lịch chiếu
+
+Hình 3.18: Quy trình sắp xếp lịch chiếu 
+Quy trình hủy và hoàn vé
+
+Hình 3.18: Quy trình hủy và hoàn vé
+Quy trình tích lũy điểm thành viên
+
+Hình 3.19: Quy trình tích điểm của khách hàng
+Quy trình tương tác với ChatBot
+
+Hình 3.20: Quy trình tương tác với ChatBot
+3.2 Xác định tác nhân và ca sử dụng
+3.2.1 Danh sách các Actor 
+Bảng 3.1: Danh sách các Actor
+STT
+Tên Actor
+Ý nghĩa
+1
+Khách hàng vãng lai
+Người dùng truy cập hệ thống nhưng chưa đăng nhập. Người dùng này chỉ có quyền tra cứu các dữ liệu công khai. Khi thực hiện các nghiệp vụ yêu cầu tài khoản như đặt vé, hệ thống sẽ thông báo và điều hướng sang trang đăng nhập.
+2
+Khách hàng
+Người dùng đã xác thực tài khoản hợp lệ. Người dùng có thể đặt vé, theo dõi lịch sử đặt vé, xử lý logic cộng điểm hạng thành viên và kết nối an toàn với các cổng thanh toán trực tuyến.
+3
+Nhân viên
+Người phụ trách bán vé trực tiếp, được cấp tài khoản thuộc nhóm quyền nhân viên. Sau khi đăng nhập, hệ thống tự động chuyển hướng vào giao diện bán hàng.
+4
+Quản lý
+Người dùng này có tác dụng quản lý nhân viên, doanh thu. Giao diện của tác nhân này được tích hợp các biểu đồ trực quan để phân tích doanh thu. Mọi chức năng duyệt hoàn vé hay quản lý nhân sự đều được ràng buộc bởi cấp quản lý.
+5
+Quản trị viên
+Người quản trị viên có chức năng với toàn quyền của hệ thống. Thông qua bảng điều khiển trung tâm, quản trị viên có quyền can thiệp trực tiếp vào mọi bảng dữ liệu gốc, cấu hình phân quyền cho các tài khoản khác và thực thi các thao tác thêm, sửa, xóa bản ghi hàng loạt.
+3.2.2 Danh sách các chức năng
+Bảng 3.2: Danh sách các chức năng của hệ thống
+STT
+Tên chức năng
+Mô tả
+Actor
+1
+Xem trang chủ
+Hiển thị danh mục phim nổi bật, đang chiếu, sắp chiếu. Người dùng chưa đăng nhập sẽ thấy danh sách phim mua nhiều nhất thay vì gợi ý cá nhân.
+Khách hàng, Khách vãng lai
+2
+Tìm kiếm phim
+Tìm nhanh các bộ phim dựa trên từ khóa về tên, đạo diễn hoặc diễn viên
+Khách hàng, Khách vãng lai
+33
+Lọc phim
+Bộ lọc danh sách phim theo lịch phát hành (đang chiếu, sắp chiếu) hoặc theo nhãn thể loại.
+Khách hàng, Khách vãng lai
+4
+Xem chi tiết phim
+Hiển thị hồ sơ đầy đủ của một bộ phim bao gồm tóm tắt nội dung, đoạn giới thiệu và lịch chiếu trong ngày. 
+Khách hàng, Khách vãng lai
+5
+Tra cứu lịch chiếu phim
+Hiển thị toàn bộ lịch chiếu hiện có của rạp và cho phép người dùng lọc xem theo từng ngày.
+Khách hàng, Khách vãng lai
+6
+Xem danh sách phòng chiếu
+Hiển thị danh sách các phòng chiếu hiện có của hệ thống rạp cùng với sức chứa cụ thể của từng phòng.
+Khách hàng, Khách vãng lai
+7
+Liên hệ
+Biểu mẫu tiếp nhận và gửi thông tin phản hồi, thắc mắc của người dùng về cho ban quản trị. 
+Khách hàng, Khách vãng lai
+8
+Đăng ký tài khoản
+Biểu mẫu tạo tài khoản mới, hệ thống tự động khởi tạo hồ sơ cá nhân đi kèm thông qua cơ chế phát tín hiệu nội bộ
+Khách hàng
+9
+Đăng nhập tài khoản
+Xác thực tài khoản và tự động điều hướng người dùng về đúng giao diện phân hệ theo vai trò tương ứng.
+Khách hàng, Nhân viên, Quản lý rạp, Quản trị viên
+10
+Đăng xuất
+Hủy phiên làm việc hiện tại, xóa trạng thái đăng nhập và đưa người dùng quay lại trang chủ công khai.
+Khách hàng, Nhân viên, Quản lý rạp, Quản trị viên
+11
+Cập nhật hồ sơ cá nhân
+Cho phép xem và chỉnh sửa thông tin liên lạc; theo dõi điểm tích lũy và mức hạng thành viên hiện tại.
+Khách hàng, Quản trị viên
+12
+Quản lý phim yêu thích
+Nơi lưu trữ và hiển thị danh sách các bộ phim đã được người dùng đánh dấu quan tâm trước đó
+Khách hàng
+13
+Gợi ý phim cá nhân hóa
+Thuật toán phân tích thói quen và lịch sử mua vé để tự động đề xuất danh sách phim phù hợp với từng tài khoản.
+Khách hàng
+14
+Đặt vé nhanh
+Phím tắt để đưa khách hàng tới thẳng bước đặt chỗ với suất chiếu gần nhất
+Khách hàng
+15
+Chọn ghế ngồi
+Giao diện sơ đồ phòng chiếu ảo, hiển thị rõ vị trí ghế trống/đã đặt và tự động cập nhật giá tiền theo loại ghế chọn.
+Khách hàng, Nhân viên
+16
+Tự động tính giá vé
+Công thức tự động nhân hệ số để tính giá vé cuối cùng: loại ghế × định dạng phòng chiếu × phụ phí
+Khách hàng
+17
+Đặt kèm dịch vụ ăn uống
+Chọn mua các gói đồ ăn, nước uống đi kèm đơn hàng đặt vé với số lượng tùy chỉnh
+Khách hàng
+18
+Áp dụng khuyến mãi
+Ô nhập mã giảm giá, hệ thống kiểm tra tính hợp lệ để trừ tiền trực tiếp vào tổng hóa đơn
+Khách hàng
+19
+Thanh toán qua ví điện tử
+Khởi tạo mã quét và xử lý luồng phản hồi tự động từ đối tác để chốt đơn ngay khi khách chuyển khoản thành công.
+Khách hàng
+20
+Đặt chỗ
+Ghi nhận đơn hàng giữ chỗ tạm thời và sinh mã đặt vé để khách hàng đến trả tiền trực tiếp tại quầy.
+Khách hàng
+21
+Trả vé điện tử
+Tự động sinh mã vạch ma trận của vé và gửi thư điện tử xác nhận đơn hàng về cho khách
+Khách hàng
+22
+Tra cứu lịch sử đặt vé
+Liệt kê danh sách các đơn hàng trực tuyến kèm trạng thái thanh toán và cung cấp lại mã quét của vé.
+Khách hàng
+23
+Đánh giá phim
+Đánh giá phim hay hay không dựa theo số sao và kèm bình luận, tự động cập nhật lại điểm trung bình của bộ phim.
+Khách hàng
+24
+Đánh dấu phim yêu thích
+Thêm một hình trái tim ở góc trái mỗi bộ phim để đề cử phim đó được yêu thích và lưu về hồ sơ cá nhân
+Khách hàng
+25
+Trò chuyện với chat bot
+Khung hội thoại tích hợp mô hình trí tuệ nhân tạo để giải đáp nhanh thông tin lịch chiếu hoặc tư vấn chọn phim.
+Khách hàng
+26
+Truy cập màn hình quầy
+Giao diện tổng quan hiển thị danh sách các suất chiếu trong ngày, tự động cập nhật liên tục cho nhân viên bán vé.
+Nhân viên quầy
+27
+Bán vé - Chọn ghế
+Nhân viên chọn suất chiếu và thao tác chọn vị trí ghế trên sơ đồ theo yêu cầu trực tiếp của khách tại quầy.
+Nhân viên quầy
+28
+Bán vé - Thêm dịch vụ
+Nhân viên bổ sung các mặt hàng bắp, nước vào đơn hàng vé đang xử lý cho khách.
+Nhân viên quầy
+29
+Bán vé - Chốt đơn
+Ghi nhận tiền mặt hoặc quét mã chuyển khoản tại quầy, khóa trạng thái đơn 
+Nhân viên quầy
+30
+Kiểm tra mã vé
+Quét mã trên vé của khách để kiểm tra tính hợp lệ và cập nhật trạng thái vé thành "đã soát vé" trên hệ thống. 
+Nhân viên quầy
+31
+Định danh khách hàng
+Tìm kiếm nhanh tài khoản khách qua số điện thoại hoặc thư điện tử để thực hiện tích điểm khi khách mua trực tiếp.
+Nhân viên quầy
+32
+Điểm danh ca làm
+Hiển thị ca làm để nhân viên đánh dấu và điểm danh ca làm
+Nhân viên quầy
+33
+Bảng thống kê tổng quát
+Hiển thị các chỉ số kinh doanh như số vé đã bán, doanh thu, … dưới dạng biểu đồ trực quan theo thời gian thực.
+Quản lý
+34
+Xử lý yêu cầu hoàn tiền
+Danh sách quản lý các đơn hàng khách xin hủy, quản lý thực hiện bấm lệnh chấp thuận hoặc từ chối hoàn tiền.
+Quản lý
+35
+Quản lý nhân sự
+Danh sách theo dõi thông tin, phân công ca trực và quản lý lịch làm việc của nhân viên thuộc chi nhánh phụ trách.
+Quản lý
+36
+Quản lý phim
+Chức năng thêm, sửa hoặc xóa thông tin cơ bản của các bộ phim
+Quản trị viên
+37
+Quản lý danh mục thể loại
+Chức năng cấu hình, thêm mới hoặc chỉnh sửa các nhãn phân loại thể loại phim phục vụ tìm kiếm
+Quản trị viên
+38
+Quản lý sơ đồ phòng chiếu
+Chỉnh sửa và thiết lập cấu trúc phòng chiếu cho riêng từng thể loại phòng
+Quản trị viên
+39
+Quản lý ghế ngồi
+Gán thuộc tính phân loại (ghế thường, ghế cao cấp, ghế đôi) cho từng vị trí trên sơ đồ phòng chiếu
+Quản trị viên
+40
+Quản lý lịch chiếu
+Chỉnh sửa thời gian chiếu của phim, tự động xóa các phim nếu bị trùng lịch phát sóng với từng phòng
+Quản trị viên
+41
+Quản lý kho dịch vụ
+Chức năng thêm, sửa, xóa thông tin định giá và danh mục các sản phẩm đồ ăn, thức uống cung cấp tại quầy rạp.
+Quản trị viên
+42
+Quản lý mã khuyến mãi
+Tạo các mã giảm giá, thiết lập thời hạn áp dụng và tỷ lệ phần trăm khấu trừ tiền đơn hàng
+Quản trị viên
+43
+Quản lý đơn hàng
+Truy cập trực tiếp bảng dữ liệu đặt vé để thay đổi trạng thái đơn thủ công khi xảy ra lỗi
+Quản trị viên
+44
+Quản lý và kiểm duyệt nội dung bình luận
+Công cụ rà soát, ẩn hoặc xóa bỏ các đánh giá phim do người dùng gửi lên nếu vi phạm tiêu chuẩn dữ liệu
+Quản trị viên
+45
+Quản trị định danh tài khoản
+Thao tác thêm mới, cập nhật thông tin mật khẩu hoặc thực hiện khóa tài khoản đối với toàn bộ người dùng
+Quản trị viên
+46
+Quản lý chức vụ
+Gán vai trò phân quyền cho tài khoản, hỗ trợ tính năng cập nhật quyền hàng loạt để tối ưu thao tác quản trị.
+Quản trị viên
+47
+Quản lý chức năng của từng chức vụ
+Ràng buộc tài khoản nhân viên và quản lý vào một cơ sở vật lý nhất định, giới hạn vùng dữ liệu được phép thao tác
+Quản trị viên
+48
+Quản lý dữ liệu người dùng
+Theo dõi danh sách phim yêu thích ngầm của các tài khoản để đánh giá tính hiệu quả của mô hình gợi ý
+Quản trị viên
+
+3.3 Biểu đồ và đặc tả Use Case
+3.3.1 Biểu đồ UseCase tổng quát
+
+Hình 3.21: Biểu đồ Usecase tổng quát
+3.3.2 Biểu đồ UseCase phân rã theo từng Actor
+Biểu đồ UseCase của khách hàng
+
+Hình 3.22: Biểu đồ UC khách hàng
+
+Biểu đồ UseCase của nhân viên
+Biểu đồ UseCase của quản lý
+Biểu đồ UseCase của quản trị viên

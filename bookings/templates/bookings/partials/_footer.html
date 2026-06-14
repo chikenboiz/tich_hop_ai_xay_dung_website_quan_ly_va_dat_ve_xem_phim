@@ -1,65 +1,56 @@
 <footer>
-    <div class="footer-grid">
+    <div class="footer-grid" style="grid-template-columns: 2fr 1fr 1fr 1fr; max-width: 1228px; margin: 0 auto; padding: 0 2rem; display: grid; gap: 40px; box-sizing: border-box; width: 100%;">
         <!-- Brand column -->
         <div class="footer-brand">
-            <div class="footer-logo">CINEMA<span style="font-weight:300; opacity:0.6;">PRO</span></div>
-            <p>Trải nghiệm điện ảnh đỉnh cao với hệ thống âm thanh Dolby Atmos và màn hình 4K Ultra HD. Đặt vé dễ dàng, nhanh chóng.</p>
-            <div class="footer-address">
-                <i class="fas fa-map-marker-alt" style="color: var(--primary); margin-top: 2px;"></i>
-                <span>Trường Đại học Lâm nghiệp, QL21, Xuân Mai, Hà Nội</span>
-            </div>
-            <div class="footer-address" style="margin-top: 6px;">
-                <i class="fas fa-phone" style="color: var(--primary);"></i>
-                <span>1900 1234</span>
-            </div>
-            <div class="footer-address" style="margin-top: 6px;">
-                <i class="fas fa-envelope" style="color: var(--primary);"></i>
-                <span>support@cinemapro.vn</span>
+            <div class="footer-logo-custom">ChickenCinema</div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.7; max-width: 320px; margin-bottom: 20px;">
+                Trải nghiệm điện ảnh đỉnh cao với hệ thống âm thanh Dolby Atmos và màn hình 4K Ultra HD. Đặt vé dễ dàng, nhanh chóng.
+            </p>
+            <div class="footer-social-custom">
+                <a href="#" class="social-circle-btn" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+                <a href="#" class="social-circle-btn" title="Instagram"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="social-circle-btn" title="YouTube"><i class="fab fa-youtube"></i></a>
             </div>
         </div>
 
-        <!-- Quick links -->
+        <!-- CÔNG TY -->
         <div class="footer-col">
-            <h4>Liên kết nhanh</h4>
-            <ul>
-                <li><a href="{% url 'home' %}"><i class="fas fa-chevron-right" style="font-size:0.65rem; margin-right:6px; color:var(--primary);"></i>Trang chủ</a></li>
-                <li><a href="{% url 'showtimes' %}"><i class="fas fa-chevron-right" style="font-size:0.65rem; margin-right:6px; color:var(--primary);"></i>Lịch chiếu</a></li>
-                <li><a href="{% url 'theaters' %}"><i class="fas fa-chevron-right" style="font-size:0.65rem; margin-right:6px; color:var(--primary);"></i>Hệ thống rạp</a></li>
-                {% if user.is_authenticated %}
-                <li><a href="{% url 'my_bookings' %}"><i class="fas fa-chevron-right" style="font-size:0.65rem; margin-right:6px; color:var(--primary);"></i>Vé của tôi</a></li>
-                {% else %}
-                <li><a href="{% url 'login' %}"><i class="fas fa-chevron-right" style="font-size:0.65rem; margin-right:6px; color:var(--primary);"></i>Đăng nhập</a></li>
-                <li><a href="{% url 'register' %}"><i class="fas fa-chevron-right" style="font-size:0.65rem; margin-right:6px; color:var(--primary);"></i>Đăng ký</a></li>
-                {% endif %}
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.5px;">CÔNG TY</h4>
+            <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px;">
+                <li><a href="{% url 'home' %}" style="color: var(--text-muted); transition: color 0.2s;">Về chúng tôi</a></li>
+                <li><a href="#" style="color: var(--text-muted); transition: color 0.2s;">Nhượng quyền</a></li>
+                <li><a href="{% url 'contact' %}" style="color: var(--text-muted); transition: color 0.2s;">Tin tức</a></li>
             </ul>
         </div>
 
-        <!-- Social -->
+        <!-- HỖ TRỢ -->
         <div class="footer-col">
-            <h4>Theo dõi chúng tôi</h4>
-            <div class="footer-social">
-                <a href="#" class="social-icon" title="Facebook"><i class="fab fa-facebook-f"></i></a>
-                <a href="#" class="social-icon" title="Instagram"><i class="fab fa-instagram"></i></a>
-                <a href="#" class="social-icon" title="YouTube"><i class="fab fa-youtube"></i></a>
-                <a href="#" class="social-icon" title="TikTok"><i class="fab fa-tiktok"></i></a>
-            </div>
-            <div style="margin-top: 24px;">
-                <h4 style="margin-bottom: 10px;">Giờ hoạt động</h4>
-                <p style="color: var(--text-muted); font-size: 0.85rem; line-height: 1.8; margin:0;">
-                    Thứ 2 – Thứ 6: 8:00 – 23:30<br>
-                    Thứ 7 – Chủ nhật: 7:00 – 00:00
-                </p>
-            </div>
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.5px;">HỖ TRỢ</h4>
+            <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px;">
+                <li><a href="{% url 'contact' %}" style="color: var(--text-muted); transition: color 0.2s;">Liên hệ</a></li>
+                <li><a href="{% url 'contact' %}" style="color: var(--text-muted); transition: color 0.2s;">Câu hỏi</a></li>
+                <li><a href="#" style="color: var(--text-muted); transition: color 0.2s;">Điều khoản</a></li>
+            </ul>
+        </div>
+
+        <!-- PHIM -->
+        <div class="footer-col">
+            <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 0.5px;">PHIM</h4>
+            <ul style="list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px;">
+                <li><a href="{% url 'home' %}?type=now_showing" style="color: var(--text-muted); transition: color 0.2s;">Đang chiếu</a></li>
+                <li><a href="{% url 'home' %}?type=coming_soon" style="color: var(--text-muted); transition: color 0.2s;">Sắp chiếu</a></li>
+                <li><a href="{% url 'showtimes' %}" style="color: var(--text-muted); transition: color 0.2s;">Lịch chiếu</a></li>
+            </ul>
         </div>
     </div>
 
-    <div class="footer-bottom">
-        <span>© 2025 CinemaPro. All rights reserved.</span>
-        <div class="footer-bottom-links">
-            <a href="#">Về chúng tôi</a>
-            <a href="#">Điều khoản</a>
-            <a href="#">Bảo mật</a>
-            <a href="#">Liên hệ</a>
+    <div class="footer-bottom-wrapper" style="max-width: 1228px; margin: 0 auto; padding: 0 2rem; box-sizing: border-box; width: 100%;">
+        <div class="footer-bottom" style="margin-top: 50px; border-top: 1px solid rgba(255,255,255,0.06); padding: 24px 0; display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; color: var(--text-muted);">
+            <span>© 2026 ChickenCinema. Experience the Premium Cinematic Journey.</span>
+            <div class="footer-bottom-links" style="display: flex; gap: 24px;">
+                <a href="#" style="color: var(--text-muted); transition: color 0.2s;">Điều khoản</a>
+                <a href="#" style="color: var(--text-muted); transition: color 0.2s;">Bảo mật</a>
+            </div>
         </div>
     </div>
 </footer>

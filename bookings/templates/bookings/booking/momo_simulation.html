@@ -5,11 +5,14 @@
 <style>
     :root {
         --momo-pink: #a50064;
-        --momo-pink-soft: rgba(165, 0, 100, 0.1);
+        --momo-pink-soft: rgba(165, 0, 100, 0.05);
+        --momo-pink-hover: #8c0054;
+        --napas-blue: #005baa;
+        --napas-orange: #f47920;
     }
 
     .momo-wrapper {
-        background: linear-gradient(135deg, #1e0012 0%, #3d0025 100%);
+        background: linear-gradient(135deg, #12000a 0%, #290019 100%);
         min-height: calc(100vh - 70px);
         display: flex;
         justify-content: center;
@@ -18,36 +21,37 @@
     }
 
     .momo-card {
-        background: white;
-        color: #333;
+        background: #ffffff;
+        color: #333333;
         width: 100%;
-        max-width: 420px;
+        max-width: 480px;
         border-radius: 24px;
         overflow: hidden;
-        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-        animation: fadeIn 0.6s var(--ease);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+        animation: cardFadeIn 0.5s cubic-bezier(0.25, 0.8, 0.25, 1);
+        font-family: 'Be Vietnam Pro', sans-serif;
     }
 
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(20px); }
+    @keyframes cardFadeIn {
+        from { opacity: 0; transform: translateY(30px); }
         to { opacity: 1; transform: translateY(0); }
     }
 
     .momo-header {
         background: var(--momo-pink);
         color: white;
-        padding: 30px 20px;
+        padding: 24px 20px;
         text-align: center;
         position: relative;
     }
 
     .momo-logo {
-        width: 70px;
-        height: 70px;
+        width: 60px;
+        height: 60px;
         background: white;
-        border-radius: 18px;
-        padding: 10px;
-        margin: 0 auto 15px;
+        border-radius: 16px;
+        padding: 8px;
+        margin: 0 auto 12px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -56,35 +60,78 @@
 
     .momo-header h2 {
         margin: 0;
-        font-size: 1.4rem;
+        font-size: 1.3rem;
         font-weight: 800;
         letter-spacing: -0.5px;
+        text-transform: uppercase;
+    }
+
+    .momo-header p {
+        margin: 4px 0 0;
+        opacity: 0.85;
+        font-size: 0.8rem;
+    }
+
+    /* Tabs styling */
+    .payment-tabs {
+        display: flex;
+        border-bottom: 1px solid #e0e0e0;
+        background: #f8f9fa;
+    }
+
+    .tab-btn {
+        flex: 1;
+        background: none;
+        border: none;
+        padding: 15px 10px;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: #666;
+        cursor: pointer;
+        transition: all 0.3s;
+        border-bottom: 3px solid transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .tab-btn:hover {
+        color: var(--momo-pink);
+        background: rgba(165, 0, 100, 0.02);
+    }
+
+    .tab-btn.active {
+        color: var(--momo-pink);
+        border-bottom-color: var(--momo-pink);
+        background: white;
     }
 
     .momo-body {
-        padding: 30px;
+        padding: 24px;
+        position: relative;
     }
 
     .order-summary {
-        background: #f8f9fa;
-        padding: 20px;
+        background: #fdf6fa;
+        padding: 15px 20px;
         border-radius: 16px;
-        border: 1px dashed #ddd;
-        margin-bottom: 25px;
+        border: 1px dashed rgba(165, 0, 100, 0.2);
+        margin-bottom: 20px;
     }
 
     .summary-row {
         display: flex;
         justify-content: space-between;
-        margin-bottom: 8px;
-        font-size: 0.9rem;
-        color: #666;
+        margin-bottom: 6px;
+        font-size: 0.85rem;
+        color: #555;
     }
 
     .total-amount {
-        margin-top: 12px;
-        padding-top: 12px;
-        border-top: 1px solid #eee;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(165, 0, 100, 0.1);
         display: flex;
         justify-content: space-between;
         align-items: center;
@@ -92,120 +139,932 @@
 
     .total-val {
         color: var(--momo-pink);
-        font-size: 1.5rem;
-        font-weight: 900;
+        font-size: 1.35rem;
+        font-weight: 800;
     }
 
+    /* QR Code Section */
     .qr-section {
         text-align: center;
-        margin-bottom: 30px;
+        padding: 15px 0;
+        animation: fadeIn 0.4s ease;
     }
 
     .qr-container {
         display: inline-block;
-        padding: 15px;
+        padding: 12px;
         background: white;
-        border-radius: 12px;
-        border: 2px solid #eee;
-        margin-bottom: 15px;
-        transition: all 0.3s;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        margin-bottom: 12px;
+        transition: transform 0.3s;
     }
 
     .qr-container:hover {
-        border-color: var(--momo-pink);
-        transform: scale(1.02);
+        transform: scale(1.03);
     }
 
+    /* ATM Card Section */
+    .atm-section {
+        animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Saigonbank Card Graphic */
+    .card-preview-container {
+        perspective: 1000px;
+        margin-bottom: 20px;
+    }
+
+    .saigonbank-card {
+        width: 100%;
+        height: 195px;
+        background: linear-gradient(135deg, #e30a78 0%, #a2005a 50%, #6f003a 100%);
+        border-radius: 16px;
+        padding: 20px;
+        color: white;
+        position: relative;
+        box-shadow: 0 10px 25px rgba(165, 0, 100, 0.3);
+        box-sizing: border-box;
+        overflow: hidden;
+    }
+
+    /* Decorative patterns on card */
+    .saigonbank-card::after {
+        content: '';
+        position: absolute;
+        width: 150px;
+        height: 150px;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        top: -50px;
+        right: -30px;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .card-chip {
+        width: 38px;
+        height: 28px;
+        background: linear-gradient(135deg, #ffe066 0%, #f5b041 100%);
+        border-radius: 6px;
+        position: absolute;
+        top: 65px;
+        left: 20px;
+        box-shadow: inset 0 1px 3px rgba(0,0,0,0.2);
+    }
+
+    .card-header-logo {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .bank-logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .bank-symbol {
+        width: 28px;
+        height: 28px;
+        background: #005baa;
+        border-radius: 50%;
+        border: 2px solid white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+    }
+
+    .bank-name {
+        font-weight: 800;
+        font-size: 0.95rem;
+        letter-spacing: 0.3px;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .card-number-display {
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 1.25rem;
+        font-weight: bold;
+        letter-spacing: 2.5px;
+        margin: 40px 0 10px 0;
+        text-shadow: 1px 2px 3px rgba(0,0,0,0.4);
+        word-spacing: 3px;
+    }
+
+    .card-details-display {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+    }
+
+    .card-holder-display {
+        text-transform: uppercase;
+        font-size: 0.85rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .card-date-label {
+        font-size: 0.5rem;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.7);
+        display: block;
+        margin-bottom: 2px;
+    }
+
+    .card-date-display {
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 0.85rem;
+        font-weight: bold;
+    }
+
+    .napas-logo-display {
+        font-style: italic;
+        font-weight: 900;
+        font-size: 0.95rem;
+        color: white;
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+
+    .napas-arrow {
+        color: #f47920;
+        font-weight: 900;
+    }
+
+    /* Form Fields styling */
+    .form-group {
+        margin-bottom: 14px;
+        text-align: left;
+    }
+
+    .form-group label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #666;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px 14px;
+        border: 1.5px solid #dcdcdc;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        box-sizing: border-box;
+        transition: all 0.25s;
+        color: #333;
+        font-weight: 500;
+    }
+
+    .form-control:focus {
+        border-color: var(--momo-pink);
+        outline: none;
+        box-shadow: 0 0 8px rgba(165, 0, 100, 0.15);
+        background: #fdfbfd;
+    }
+
+    .form-row {
+        display: flex;
+        gap: 12px;
+    }
+
+    /* Simulated reCAPTCHA v2 */
+    .recaptcha-widget {
+        background: #f9f9f9;
+        border: 1px solid #d3d3d3;
+        border-radius: 4px;
+        padding: 10px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin: 20px 0;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.03);
+    }
+
+    .recaptcha-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .recaptcha-checkbox-container {
+        width: 28px;
+        height: 28px;
+        position: relative;
+    }
+
+    .recaptcha-checkbox {
+        width: 24px;
+        height: 24px;
+        border: 2px solid #c1c1c1;
+        border-radius: 2px;
+        background: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        transition: border-color 0.2s;
+    }
+
+    .recaptcha-checkbox:hover {
+        border-color: #b2b2b2;
+    }
+
+    .recaptcha-checkbox i {
+        color: #00a85a;
+        font-size: 14px;
+        display: none;
+    }
+
+    .recaptcha-spinner {
+        width: 14px;
+        height: 14px;
+        border: 2px solid #4285f4;
+        border-top-color: transparent;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        display: none;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+
+    .recaptcha-label {
+        font-size: 0.8rem;
+        color: #333;
+        font-weight: 500;
+        user-select: none;
+    }
+
+    .recaptcha-right {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .recaptcha-logo {
+        width: 26px;
+        height: 26px;
+        margin-bottom: 2px;
+    }
+
+    .recaptcha-policy {
+        font-size: 0.55rem;
+        color: #555;
+    }
+
+    .recaptcha-policy a {
+        color: #555;
+        text-decoration: none;
+    }
+
+    .recaptcha-policy a:hover {
+        text-decoration: underline;
+    }
+
+    /* OTP Screen Styling */
+    .otp-section {
+        animation: fadeIn 0.4s ease;
+        text-align: center;
+    }
+
+    .otp-icon {
+        font-size: 2.8rem;
+        color: var(--momo-pink);
+        margin-bottom: 12px;
+    }
+
+    .otp-section h3 {
+        margin: 0 0 10px;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: #222;
+    }
+
+    .otp-section p {
+        font-size: 0.85rem;
+        color: #666;
+        line-height: 1.5;
+        margin-bottom: 24px;
+    }
+
+    .otp-inputs {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .otp-digit {
+        width: 45px;
+        height: 48px;
+        border: 2px solid #dcdcdc;
+        border-radius: 8px;
+        font-size: 1.4rem;
+        font-weight: 700;
+        text-align: center;
+        color: #333;
+        transition: all 0.2s;
+    }
+
+    .otp-digit:focus {
+        border-color: var(--momo-pink);
+        box-shadow: 0 0 8px rgba(165, 0, 100, 0.15);
+        outline: none;
+        background: #fdfbfd;
+    }
+
+    .otp-timer-text {
+        font-size: 0.85rem;
+        color: #666;
+        margin-bottom: 25px;
+    }
+
+    .otp-timer-text strong {
+        color: var(--momo-pink);
+    }
+
+    /* Buttons styling */
     .btn-momo-pay {
         display: block;
         width: 100%;
         background: var(--momo-pink);
         color: white;
         border: none;
-        padding: 16px;
-        border-radius: var(--radius-pill, 50px);
-        font-size: 1.1rem;
+        padding: 14px;
+        border-radius: 50px;
+        font-size: 1rem;
         font-weight: 800;
         cursor: pointer;
-        transition: all 0.3s var(--ease);
-        box-shadow: 0 8px 25px rgba(165, 0, 100, 0.4);
+        transition: all 0.3s;
+        box-shadow: 0 6px 20px rgba(165, 0, 100, 0.3);
         margin-bottom: 12px;
     }
 
     .btn-momo-pay:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 35px rgba(165, 0, 100, 0.55);
+        background: var(--momo-pink-hover);
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(165, 0, 100, 0.45);
     }
 
     .btn-momo-cancel {
-        display: block;
-        width: 100%;
+        display: inline-block;
         background: transparent;
-        color: #777;
+        color: #666;
         border: none;
-        padding: 10px;
-        font-size: 0.9rem;
+        padding: 10px 20px;
+        font-size: 0.85rem;
         font-weight: 600;
         cursor: pointer;
         text-decoration: underline;
+        transition: color 0.2s;
+    }
+
+    .btn-momo-cancel:hover {
+        color: #333;
     }
 
     .error-msg {
         background: #fff0f0;
         color: #d32f2f;
-        padding: 20px;
-        border-radius: 12px;
+        padding: 12px;
+        border-radius: 10px;
+        font-size: 0.82rem;
+        font-weight: 500;
         text-align: center;
+        margin-bottom: 15px;
+        border: 1px solid rgba(211, 47, 47, 0.15);
+        display: none;
+    }
+
+    /* Quick helper tools on development */
+    .demo-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        background: rgba(165,0,100,0.1);
+        color: var(--momo-pink);
+        border-radius: 50px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        margin-bottom: 10px;
     }
 </style>
 
 <div class="momo-wrapper">
     <div class="momo-card">
+        <!-- HEADER -->
         <div class="momo-header">
             <div class="momo-logo">
-                <img src="https://upload.wikimedia.org/wikipedia/vi/f/fe/MoMo_Logo.png" alt="MoMo" style="width: 100%;">
+                <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%;">
+                    <rect width="200" height="200" rx="36" fill="#a50064"/>
+                    <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle"
+                          font-family="Arial Black,Arial,sans-serif" font-weight="900"
+                          font-size="68" fill="white" letter-spacing="-2">M</text>
+                    <text x="50%" y="83%" dominant-baseline="middle" text-anchor="middle"
+                          font-family="Arial,sans-serif" font-weight="700"
+                          font-size="28" fill="white" letter-spacing="4">MoMo</text>
+                </svg>
             </div>
             <h2>CỔNG THANH TOÁN MOMO</h2>
-            <p style="margin: 5px 0 0; opacity: 0.8; font-size: 0.85rem;">Trình giả lập CinemaPro</p>
+            <p>Trình giả lập tích hợp thẻ ATM nội địa & OTP</p>
         </div>
 
-        <div class="momo-body">
-            {% if booking_id %}
-            <div class="order-summary">
-                <div class="summary-row">
-                    <span>Nhà cung cấp</span>
-                    <span style="font-weight: 600;">CinemaPro Cinema</span>
-                </div>
-                <div class="summary-row">
-                    <span>Mô tả</span>
-                    <span style="font-weight: 600; text-align: right;">{{ order_info }}</span>
-                </div>
-                <div class="total-amount">
-                    <span style="font-weight: 700;">TỔNG THANH TOÁN</span>
-                    <span class="total-val">{{ amount|floatformat:0 }} đ</span>
-                </div>
+        {% if booking_id %}
+            <!-- TABS -->
+            <div class="payment-tabs" id="payment-tabs-bar">
+                <button type="button" class="tab-btn active" onclick="switchTab('momo')">
+                    <i class="fas fa-qrcode"></i> Ví MoMo (QR)
+                </button>
+                <button type="button" class="tab-btn" onclick="switchTab('atm')">
+                    <i class="fas fa-credit-card"></i> Thẻ ATM / Napas
+                </button>
             </div>
 
-            <div class="qr-section">
-                <div class="qr-container">
-                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ qr_data }}" alt="QR MoMo">
+            <div class="momo-body">
+                <!-- ORDER SUMMARY (Shared) -->
+                <div class="order-summary">
+                    <div class="summary-row">
+                        <span>Nhà cung cấp:</span>
+                        <span style="font-weight: 700;">ChickenCinema</span>
+                    </div>
+                    <div class="summary-row">
+                        <span>Nội dung:</span>
+                        <span style="font-weight: 600; text-align: right;">{{ order_info }}</span>
+                    </div>
+                    <div class="total-amount">
+                        <span style="font-weight: 700; color: #444;">TỔNG THANH TOÁN:</span>
+                        <span class="total-val">{{ amount|floatformat:0 }} đ</span>
+                    </div>
                 </div>
-                <p style="font-size: 0.85rem; color: #888;">Quét mã bằng ứng dụng <strong>Ví MoMo</strong> để trải nghiệm</p>
-            </div>
 
-            <form action="{% url 'booking_success' booking_id %}" method="get">
-                <button type="submit" class="btn-momo-pay">XÁC NHẬN THANH TOÁN</button>
-            </form>
-            <a href="{% url 'home' %}" class="btn-momo-cancel">Hủy bỏ giao dịch</a>
-            {% else %}
-            <div class="error-msg">
-                <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 10px;"></i>
-                <h4 style="margin: 0 0 10px;">Thiếu dữ liệu đơn hàng</h4>
-                <p style="font-size: 0.85rem; margin: 0;">Vui lòng quay lại quy trình đặt vé và thử lại.</p>
-                <a href="{% url 'home' %}" class="btn-momo-pay" style="display: block; margin-top: 20px; text-decoration: none; text-align: center;">VỀ TRANG CHỦ</a>
+                <!-- ERROR MESSAGE DISPLAY -->
+                <div class="error-msg" id="error-message-box">Lỗi dữ liệu. Vui lòng kiểm tra lại!</div>
+
+                <!-- 1. WALLET (QR CODE) TAB CONTENT -->
+                <div id="tab-momo-content" class="qr-section">
+                    <div class="qr-container">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data={{ qr_data }}" alt="QR MoMo">
+                    </div>
+                    <p style="font-size: 0.85rem; color: #666; margin: 0 0 20px 0; line-height: 1.5;">
+                        Quét mã QR bằng ứng dụng <strong>Ví MoMo</strong><br>hoặc bấm nút dưới đây để giả lập thanh toán nhanh.
+                    </p>
+                    <form action="{% url 'booking_success' booking_id %}" method="get">
+                        <button type="submit" class="btn-momo-pay">XÁC NHẬN QUA VÍ MOMO</button>
+                    </form>
+                    <a href="{% url 'home' %}" class="btn-momo-cancel">Hủy bỏ giao dịch</a>
+                </div>
+
+                <!-- 2. ATM CARD TAB CONTENT -->
+                <div id="tab-atm-content" class="atm-section" style="display: none;">
+                    <span class="demo-badge">Môi trường giả lập thẻ Saigonbank</span>
+
+                    <!-- Saigonbank virtual card preview -->
+                    <div class="card-preview-container">
+                        <div class="saigonbank-card">
+                            <div class="card-header-logo">
+                                <div class="bank-logo">
+                                    <div class="bank-symbol">
+                                        <svg viewBox="0 0 100 100" width="100%" height="100%">
+                                            <circle cx="50" cy="50" r="48" fill="#005baa"/>
+                                            <polygon points="50,15 80,45 65,45 65,70 35,70 35,45 20,45" fill="white"/>
+                                            <circle cx="50" cy="80" r="6" fill="white"/>
+                                        </svg>
+                                    </div>
+                                    <span class="bank-name">Saigonbank</span>
+                                </div>
+                                <span style="font-weight: 800; font-size: 0.75rem; opacity: 0.9;">ATM CARD</span>
+                            </div>
+                            <div class="card-chip"></div>
+                            <div class="card-number-display" id="preview-card-number">9704 0000 0000 0018</div>
+                            <div class="card-details-display">
+                                <div>
+                                    <span class="card-date-label">VALID FROM</span>
+                                    <span class="card-date-display" id="preview-card-date">03/07</span>
+                                </div>
+                                <div class="card-holder-display" id="preview-card-name">NGUYEN VAN A</div>
+                                <div class="napas-logo-display">
+                                    napas<span class="napas-arrow">»</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Input fields form -->
+                    <div id="atm-card-fields">
+                        <div class="form-group">
+                            <label for="atm-card-number">Số thẻ ATM (Napas)</label>
+                            <input type="text" id="atm-card-number" class="form-control" placeholder="9704 0000 0000 0018" maxlength="19" autocomplete="off">
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group" style="flex: 1;">
+                                <label for="atm-card-date">Ngày phát hành</label>
+                                <input type="text" id="atm-card-date" class="form-control" placeholder="03/07" maxlength="5" autocomplete="off">
+                            </div>
+                            <div class="form-group" style="flex: 1.5;">
+                                <label for="atm-card-phone">Số điện thoại thẻ</label>
+                                <input type="text" id="atm-card-phone" class="form-control" placeholder="0901234567" maxlength="11" autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="atm-card-name">Tên chủ thẻ (Không dấu)</label>
+                            <input type="text" id="atm-card-name" class="form-control" placeholder="NGUYEN VAN A" autocomplete="off">
+                        </div>
+
+                        <!-- Simulated reCAPTCHA v2 -->
+                        <div class="recaptcha-widget">
+                            <div class="recaptcha-left">
+                                <div class="recaptcha-checkbox-container">
+                                    <div class="recaptcha-checkbox" id="captcha-checkbox">
+                                        <i class="fas fa-check" id="captcha-check-icon"></i>
+                                        <div class="recaptcha-spinner" id="captcha-spinner"></div>
+                                    </div>
+                                </div>
+                                <span class="recaptcha-label" id="captcha-label-text">Tôi không phải là người máy</span>
+                            </div>
+                            <div class="recaptcha-right">
+                                <img src="https://www.gstatic.com/recaptcha/api2/logo_48.png" alt="reCAPTCHA" class="recaptcha-logo">
+                                <div class="recaptcha-policy">
+                                    <a href="https://policies.google.com/privacy" target="_blank">Bảo mật</a> - 
+                                    <a href="https://policies.google.com/terms" target="_blank">Điều khoản</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-momo-pay" onclick="submitAtmCardForm()">THANH TOÁN</button>
+                        <div style="text-align: center;">
+                            <a href="{% url 'home' %}" class="btn-momo-cancel">Hủy bỏ giao dịch</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. OTP SCREEN TAB CONTENT -->
+                <div id="tab-otp-content" class="otp-section" style="display: none;">
+                    <div class="otp-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3>Xác thực mã OTP</h3>
+                    <p>
+                        Mã xác thực OTP giao dịch đã được gửi đến số điện thoại <strong id="otp-display-phone">090123***</strong>.<br>
+                        Nhập mã xác thực để hoàn tất thủ tục thanh toán.<br>
+                        <span style="display:inline-block; margin-top:8px; font-weight:700; color:#3b82f6; background: rgba(59,130,246,0.1); padding: 4px 10px; border-radius:6px; font-size:0.75rem;">
+                            💡 Mã OTP giả lập để kiểm thử: <strong>123456</strong>
+                        </span>
+                    </p>
+
+                    <!-- Six OTP digit input boxes -->
+                    <div class="otp-inputs">
+                        <input type="text" class="otp-digit" maxlength="1" id="otp-1" autocomplete="off" inputmode="numeric">
+                        <input type="text" class="otp-digit" maxlength="1" id="otp-2" autocomplete="off" inputmode="numeric">
+                        <input type="text" class="otp-digit" maxlength="1" id="otp-3" autocomplete="off" inputmode="numeric">
+                        <input type="text" class="otp-digit" maxlength="1" id="otp-4" autocomplete="off" inputmode="numeric">
+                        <input type="text" class="otp-digit" maxlength="1" id="otp-5" autocomplete="off" inputmode="numeric">
+                        <input type="text" class="otp-digit" maxlength="1" id="otp-6" autocomplete="off" inputmode="numeric">
+                    </div>
+
+                    <div class="otp-timer-text">
+                        Hiệu lực mã xác thực còn lại: <strong id="otp-timer">02:00</strong>
+                    </div>
+
+                    <form action="{% url 'booking_success' booking_id %}" method="get" id="otp-success-form">
+                        <button type="button" class="btn-momo-pay" onclick="verifyOtpCode()">XÁC NHẬN THANH TOÁN</button>
+                    </form>
+                    <button type="button" class="btn-momo-cancel" onclick="resendOtpCode()">Gửi lại mã OTP</button>
+                </div>
             </div>
-            {% endif %}
-        </div>
+        {% else %}
+            <!-- ERROR STATE -->
+            <div class="momo-body">
+                <div class="error-msg" style="display: block;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 10px; display: block;"></i>
+                    <h4 style="margin: 0 0 10px;">Thiếu dữ liệu đơn hàng</h4>
+                    <p style="font-size: 0.85rem; margin: 0; line-height: 1.5;">Vui lòng quay lại quy trình đặt vé và thử lại.</p>
+                </div>
+                <a href="{% url 'home' %}" class="btn-momo-pay" style="display: block; margin-top: 20px; text-decoration: none; text-align: center; line-height: 24px;">VỀ TRANG CHỦ</a>
+            </div>
+        {% endif %}
     </div>
 </div>
+
+<script>
+    // Tab switching logic
+    function switchTab(tab) {
+        const momoTab = document.getElementById('tab-momo-content');
+        const atmTab = document.getElementById('tab-atm-content');
+        const otpTab = document.getElementById('tab-otp-content');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const errorBox = document.getElementById('error-message-box');
+        
+        errorBox.style.display = 'none';
+
+        if (tab === 'momo') {
+            momoTab.style.display = 'block';
+            atmTab.style.display = 'none';
+            otpTab.style.display = 'none';
+            tabBtns[0].classList.add('active');
+            tabBtns[1].classList.remove('active');
+            document.getElementById('payment-tabs-bar').style.display = 'flex';
+        } else if (tab === 'atm') {
+            momoTab.style.display = 'none';
+            atmTab.style.display = 'block';
+            otpTab.style.display = 'none';
+            tabBtns[0].classList.remove('active');
+            tabBtns[1].classList.add('active');
+            document.getElementById('payment-tabs-bar').style.display = 'flex';
+        }
+    }
+
+    // Auto-formattings and Real-time virtual card updates
+    document.addEventListener('DOMContentLoaded', () => {
+        const cardNumInput = document.getElementById('atm-card-number');
+        const cardDateInput = document.getElementById('atm-card-date');
+        const cardPhoneInput = document.getElementById('atm-card-phone');
+        const cardNameInput = document.getElementById('atm-card-name');
+
+        const previewNum = document.getElementById('preview-card-number');
+        const previewDate = document.getElementById('preview-card-date');
+        const previewName = document.getElementById('preview-card-name');
+
+        if (cardNumInput) {
+            // Auto format card number: 9704 0000 0000 0018
+            cardNumInput.addEventListener('input', (e) => {
+                let value = e.target.value.replace(/\D/g, '');
+                let formatted = '';
+                for (let i = 0; i < value.length; i++) {
+                    if (i > 0 && i % 4 === 0) formatted += ' ';
+                    formatted += value[i];
+                }
+                e.target.value = formatted;
+                
+                // Update preview
+                let previewVal = formatted;
+                while (previewVal.replace(/\s/g, '').length < 16) {
+                    let currentLen = previewVal.replace(/\s/g, '').length;
+                    if (currentLen > 0 && currentLen % 4 === 0 && previewVal[previewVal.length - 1] !== ' ') {
+                        previewVal += ' ';
+                    }
+                    previewVal += '•';
+                }
+                previewNum.innerText = previewVal;
+            });
+        }
+
+        if (cardDateInput) {
+            // Auto format date: MM/YY
+            cardDateInput.addEventListener('input', (e) => {
+                let value = e.target.value.replace(/\D/g, '');
+                if (value.length > 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                }
+                e.target.value = value;
+                
+                // Update preview
+                let previewVal = value;
+                if (previewVal.length === 0) previewVal = 'MM/YY';
+                else if (previewVal.length === 1) previewVal += 'M/YY';
+                else if (previewVal.length === 2) previewVal += '/YY';
+                else if (previewVal.length === 3) previewVal += 'Y';
+                previewDate.innerText = previewVal;
+            });
+        }
+
+        if (cardNameInput) {
+            // Force uppercase without accents, and update preview
+            cardNameInput.addEventListener('input', (e) => {
+                let cleanValue = removeVietnameseTones(e.target.value).toUpperCase();
+                e.target.value = cleanValue;
+                previewName.innerText = cleanValue || 'NGUYEN VAN A';
+            });
+        }
+
+        if (cardPhoneInput) {
+            // Only numbers for phone number
+            cardPhoneInput.addEventListener('input', (e) => {
+                e.target.value = e.target.value.replace(/\D/g, '');
+            });
+        }
+
+        // Setup Simulated reCAPTCHA checkbox click listener
+        const captchaCheckbox = document.getElementById('captcha-checkbox');
+        if (captchaCheckbox) {
+            captchaCheckbox.addEventListener('click', triggerCaptcha);
+        }
+
+        // Setup OTP Digits Navigation
+        const digits = document.querySelectorAll('.otp-digit');
+        digits.forEach((digit, index) => {
+            digit.addEventListener('input', (e) => {
+                // Keep only numeric
+                e.target.value = e.target.value.replace(/\D/g, '');
+                if (e.target.value.length === 1 && index < 5) {
+                    digits[index + 1].focus();
+                }
+            });
+
+            digit.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && e.target.value.length === 0 && index > 0) {
+                    digits[index - 1].focus();
+                }
+            });
+        });
+    });
+
+    // Helper: Remove Vietnamese accents
+    function removeVietnameseTones(str) {
+        str = str.replace(/à|á|ạ|ả|ã|â|ầ|ấ|ậ|ẩ|ẫ|ă|ằ|ắ|ặ|ẳ|ẵ/g,"a"); 
+        str = str.replace(/è|é|ẹ|ẻ|ẽ|ê|ề|ế|ệ|ể|ễ/g,"e"); 
+        str = str.replace(/ì|í|ị|ỉ|ĩ/g,"i"); 
+        str = str.replace(/ò|ó|ọ|ỏ|õ|ô|ồ|ố|ộ|ổ|ỗ|ơ|ờ|ớ|ợ|ở|ỡ/g,"o"); 
+        str = str.replace(/ù|ú|ụ|ủ|ũ|ư|ừ|ứ|ự|ử|ữ/g,"u"); 
+        str = str.replace(/ỳ|ý|ỵ|ỷ|ỹ/g,"y"); 
+        str = str.replace(/đ/g,"d");
+        str = str.replace(/À|Á|Ạ|Ả|Ã|Â|Ầ|Ấ|Ậ|Ẩ|Ẫ|Ă|Ằ|Ắ|Ặ|Ẳ|Ẵ/g, "A");
+        str = str.replace(/È|É|Ẹ|Ẻ|Ẽ|Ê|Ề|Ế|Ệ|Ể|Ễ/g, "E");
+        str = str.replace(/Ì|Í|Ị|R|Ĩ/g, "I");
+        str = str.replace(/Ò|Ó|Ọ|Ỏ|Õ|Ô|Ồ|Ố|Ộ|Ổ|Ỗ|Ơ|Ờ|Ớ|Ợ|Ở|Ỡ/g, "O");
+        str = str.replace(/Ù|Ú|Ụ|Ủ|Ũ|Ư|Ừ|Ứ|Ự|Ử|Ữ/g, "U");
+        str = str.replace(/Ỳ|Ý|Ỵ|Ỷ|Ỹ/g, "Y");
+        str = str.replace(/Đ/g, "D");
+        // Remove duplicate spaces and punctuation
+        str = str.replace(/[^A-Za-z0-9 ]/g, '');
+        return str;
+    }
+
+    // Simulated reCAPTCHA mechanism
+    let isCaptchaChecked = false;
+    let isCaptchaLoading = false;
+
+    function triggerCaptcha() {
+        if (isCaptchaChecked || isCaptchaLoading) return;
+
+        const checkIcon = document.getElementById('captcha-check-icon');
+        const spinner = document.getElementById('captcha-spinner');
+        const checkbox = document.getElementById('captcha-checkbox');
+        const labelText = document.getElementById('captcha-label-text');
+
+        isCaptchaLoading = true;
+        checkbox.style.borderColor = '#4285f4';
+        spinner.style.display = 'block';
+        checkIcon.style.display = 'none';
+
+        // Simulate 1.2s verification time
+        setTimeout(() => {
+            spinner.style.display = 'none';
+            checkIcon.style.display = 'block';
+            checkbox.style.borderColor = '#00a85a';
+            labelText.style.color = '#00a85a';
+            isCaptchaChecked = true;
+            isCaptchaLoading = false;
+        }, 1200);
+    }
+
+    // Submit Card Form -> OTP Verification screen transition
+    function submitAtmCardForm() {
+        const cardNum = document.getElementById('atm-card-number').value.replace(/\s/g, '');
+        const cardDate = document.getElementById('atm-card-date').value;
+        const cardPhone = document.getElementById('atm-card-phone').value;
+        const cardName = document.getElementById('atm-card-name').value;
+        const errorBox = document.getElementById('error-message-box');
+
+        errorBox.style.display = 'none';
+
+        // Validation
+        if (cardNum.length < 16) {
+            showError("Số thẻ ATM phải đủ 16 số! Hãy sử dụng thẻ Saigonbank: 9704 0000 0000 0018.");
+            return;
+        }
+        if (!cardNum.startsWith("9704")) {
+            showError("Số thẻ ATM nội địa Việt Nam (Napas) phải bắt đầu bằng đầu số 9704!");
+            return;
+        }
+        if (!/^\d{2}\/\d{2}$/.test(cardDate)) {
+            showError("Ngày phát hành không đúng định dạng MM/YY (ví dụ: 03/07).");
+            return;
+        }
+        if (cardPhone.length < 10 || cardPhone.length > 11) {
+            showError("Số điện thoại không hợp lệ (phải từ 10 - 11 chữ số).");
+            return;
+        }
+        if (cardName.trim().length === 0) {
+            showError("Vui lòng điền tên chủ thẻ in trên thẻ.");
+            return;
+        }
+        if (!isCaptchaChecked) {
+            showError("Vui lòng tích vào ô xác thực reCAPTCHA trước khi nhấn thanh toán.");
+            return;
+        }
+
+        // Switch to OTP section
+        document.getElementById('tab-atm-content').style.display = 'none';
+        document.getElementById('payment-tabs-bar').style.display = 'none';
+        
+        // Mask phone number: 0901234567 -> 090123***
+        let maskedPhone = cardPhone.substring(0, 6) + '***';
+        document.getElementById('otp-display-phone').innerText = maskedPhone;
+
+        document.getElementById('tab-otp-content').style.display = 'block';
+
+        // Start Countdown Timer
+        startOtpCountdown();
+    }
+
+    function showError(message) {
+        const errorBox = document.getElementById('error-message-box');
+        errorBox.innerText = message;
+        errorBox.style.display = 'block';
+        window.scrollTo({ top: errorBox.offsetTop - 100, behavior: 'smooth' });
+    }
+
+    // Countdown Timer logic
+    let otpInterval;
+    let timerSeconds = 120;
+
+    function startOtpCountdown() {
+        clearInterval(otpInterval);
+        timerSeconds = 120;
+        const timerDisplay = document.getElementById('otp-timer');
+        
+        function updateDisplay() {
+            let mins = Math.floor(timerSeconds / 60);
+            let secs = timerSeconds % 60;
+            timerDisplay.innerText = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+        
+        updateDisplay();
+        
+        otpInterval = setInterval(() => {
+            timerSeconds--;
+            updateDisplay();
+            if (timerSeconds <= 0) {
+                clearInterval(otpInterval);
+                timerDisplay.innerText = "Hết hạn";
+                alert("Mã OTP đã hết hiệu lực. Vui lòng bấm 'Gửi lại mã OTP' để nhận mã mới.");
+            }
+        }, 1000);
+    }
+
+    // Resend OTP logic
+    function resendOtpCode() {
+        startOtpCountdown();
+        // Clear inputs
+        for (let i = 1; i <= 6; i++) {
+            document.getElementById(`otp-${i}`).value = '';
+        }
+        document.getElementById('otp-1').focus();
+        alert("Một mã OTP mới đã được gửi thành công (Mã để nhập vẫn là 123456).");
+    }
+
+    // Verify OTP code entered by the user
+    function verifyOtpCode() {
+        let code = '';
+        for (let i = 1; i <= 6; i++) {
+            code += document.getElementById(`otp-${i}`).value;
+        }
+
+        const errorBox = document.getElementById('error-message-box');
+        errorBox.style.display = 'none';
+
+        if (timerSeconds <= 0) {
+            showError("Mã OTP đã hết hạn! Vui lòng bấm nút Gửi lại mã OTP.");
+            return;
+        }
+
+        if (code.length < 6) {
+            showError("Vui lòng nhập đầy đủ mã OTP gồm 6 chữ số.");
+            return;
+        }
+
+        // In this simulation, we accept "123456" as correct code
+        if (code === '123456') {
+            clearInterval(otpInterval);
+            alert("Thanh toán thành công! Hệ thống đang lưu trữ thông tin đặt vé của bạn...");
+            document.getElementById('otp-success-form').submit();
+        } else {
+            showError("Mã OTP không đúng! Vui lòng nhập đúng mã kiểm thử là 123456.");
+            // Clear inputs and focus first
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById(`otp-${i}`).value = '';
+            }
+            document.getElementById('otp-1').focus();
+        }
+    }
+</script>
 {% endblock %}

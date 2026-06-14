@@ -46,12 +46,14 @@ ROLE_CHOICES = [
 class UserProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
     phone_number = models.CharField(max_length=20, blank=True, null=True)
+    age = models.IntegerField(default=18, null=True, blank=True, help_text="Tuổi khách hàng để xác thực")
     points = models.IntegerField(default=0)
     membership_tier = models.CharField(max_length=20, choices=MEMBERSHIP_TIERS, default='STANDARD')
     
     # New fields for role and management
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='customer')
     cinema_location = models.CharField(max_length=150, blank=True, null=True, help_text="Tên hoặc địa chỉ rạp quản lý")
+    avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
     
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
@@ -100,6 +102,16 @@ class Review(models.Model):
     rating = models.IntegerField(choices=[(i, str(i)) for i in range(1, 6)])
     comment = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
+    admin_reply = models.TextField(blank=True, null=True, verbose_name="Phản hồi từ Admin")
+    replied_at = models.DateTimeField(blank=True, null=True, verbose_name="Thời gian phản hồi")
+
+    def save(self, *args, **kwargs):
+        if self.admin_reply:
+            if not self.replied_at:
+                self.replied_at = timezone.now()
+        else:
+            self.replied_at = None
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.user.username} - {self.movie.title}"
@@ -255,9 +267,32 @@ class Booking(models.Model):
     qr_code = models.ImageField(upload_to='qrcodes/', blank=True, null=True)
     is_checked_in = models.BooleanField(default=False)
     checked_in_at = models.DateTimeField(null=True, blank=True)
+    email_sent = models.BooleanField(default=False, help_text="Đã gửi email xác nhận vé chưa")
+    refund_reason = models.TextField(blank=True, null=True)
 
     def __str__(self):
         return f"{self.user.username} - {self.showtime}"
+
+    @property
+    def is_expired(self):
+        """Kiểm tra xem suất chiếu đã kết thúc hay chưa."""
+        if not self.showtime:
+            return False
+        from django.utils import timezone
+        movie_duration = self.showtime.movie.duration or 120
+        showtime_end = self.showtime.start_time + timezone.timedelta(minutes=movie_duration)
+        return timezone.now() > showtime_end
+
+    @property
+    def is_late(self):
+        """Kiểm tra xem suất chiếu đã bắt đầu nhưng chưa kết thúc hay chưa (khách đi trễ)."""
+        if not self.showtime:
+            return False
+        from django.utils import timezone
+        movie_duration = self.showtime.movie.duration or 120
+        showtime_start = self.showtime.start_time
+        showtime_end = showtime_start + timezone.timedelta(minutes=movie_duration)
+        return showtime_start < timezone.now() <= showtime_end
 
 class BookingService(models.Model):
     booking = models.ForeignKey(Booking, on_delete=models.CASCADE)
@@ -281,3 +316,81 @@ class Favorite(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.movie.title}"
+
+# 9. Phân ca trực nhân viên POS
+class StaffShift(models.Model):
+    SHIFT_CHOICES = [
+        ('MORNING', 'Ca Sáng (07:00 - 12:00)'),
+        ('AFTERNOON', 'Ca Chiều (12:00 - 18:00)'),
+        ('EVENING', 'Ca Tối (18:00 - 24:00)'),
+    ]
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='shifts')
+    date = models.DateField()
+    shift_type = models.CharField(max_length=20, choices=SHIFT_CHOICES)
+    is_overtime = models.BooleanField(default=False)
+    is_night_shift = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    objects = models.Manager()
+
+    class Meta:
+        unique_together = ('user', 'date', 'shift_type')
+        ordering = ['date', 'shift_type']
+
+    def __str__(self):
+        return f"{self.user.username} | {self.date} | {self.shift_type}"
+
+# 9.5. Điểm danh nhân viên POS
+class StaffAttendance(models.Model):
+    STATUS_CHOICES = [
+        ('ON_TIME', 'Đúng giờ'),
+        ('LATE', 'Đi muộn'),
+        ('EARLY_LEAVE', 'Về sớm'),
+        ('COMPLETED', 'Hoàn thành ca'),
+        ('EXCUSED', 'Xin phép'),
+        ('ABSENT', 'Vắng mặt'),
+    ]
+    
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='attendances')
+    shift = models.ForeignKey(StaffShift, on_delete=models.SET_NULL, null=True, blank=True, related_name='attendance')
+    date = models.DateField()
+    check_in_time = models.DateTimeField(null=True, blank=True)
+    check_out_time = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='ON_TIME')
+    note = models.TextField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    objects = models.Manager()
+
+    class Meta:
+        unique_together = ('user', 'date', 'shift')
+        ordering = ['-date', '-check_in_time']
+
+    def __str__(self):
+        return f"{self.user.username} | {self.date} | {self.get_status_display()}"
+
+
+# 10. Thông báo nội bộ
+class Notification(models.Model):
+    LEVEL_CHOICES = [
+        ('normal', 'Thông thường'),
+        ('important', 'Quan trọng'),
+        ('urgent', 'Khẩn cấp'),
+    ]
+    TARGET_CHOICES = [
+        ('ALL', 'Toàn bộ nhân viên'),
+        ('MORNING', 'Chỉ Ca Sáng'),
+        ('AFTERNOON', 'Chỉ Ca Chiều'),
+        ('EVENING', 'Chỉ Ca Tối'),
+    ]
+    title = models.CharField(max_length=200)
+    content = models.TextField()
+    level = models.CharField(max_length=20, choices=LEVEL_CHOICES, default='normal')
+    target = models.CharField(max_length=20, choices=TARGET_CHOICES, default='ALL')
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name='sent_notifications')
+    created_at = models.DateTimeField(auto_now_add=True)
+    objects = models.Manager()
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.title} | {self.level} | {self.created_at}"

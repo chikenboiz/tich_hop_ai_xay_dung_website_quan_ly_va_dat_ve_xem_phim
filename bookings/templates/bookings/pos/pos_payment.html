@@ -117,6 +117,14 @@
         @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
+        @media print {
+            body * { visibility: hidden; }
+            #success-screen, #success-screen * { visibility: visible; }
+            #success-screen { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: white !important; color: black !important; display: flex !important; flex-direction: column; align-items: center; justify-content: center; }
+            .success-actions, .success-icon, .success-title, .success-subtitle, .email-option { display: none !important; }
+            .ticket-receipt { box-shadow: none !important; border: none !important; margin: 0 auto; background: white !important; }
+            .ticket-receipt::before, .ticket-receipt::after { display: none !important; }
+        }
     </style>
 </head>
 <body>
@@ -222,21 +230,24 @@
             <!-- TAB: TRANSFER -->
             <div id="pay-transfer" class="pay-tab">
                 <div class="qr-container">
-                    <div class="qr-code">
-                        <!-- Giả lập QR VietQR -->
-                        <img src="https://api.vietqr.io/image/970436-1029384756-qEw6A5w.jpg?accountName=CINEMAPRO&amount={{ total|floatformat:0 }}&addInfo=TT%20VÉ%20{{ showtime.id }}" alt="QR" style="width: 100%;">
+                    <div class="qr-code" style="display: flex; align-items: center; justify-content: center; background: white; padding: 10px; border-radius: 16px; width: 250px; height: 250px;">
+                        {% if momo_qr_url %}
+                            <img src="{{ momo_qr_url }}" alt="MoMo QR" style="width: 100%; height: 100%; object-fit: contain;">
+                        {% else %}
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data={{ momo_pay_url|urlencode }}" alt="MoMo QR" style="width: 100%; height: 100%; object-fit: contain;">
+                        {% endif %}
                     </div>
-                    <div class="qr-info">
-                        <strong style="color: white; font-size: 1.4rem;">Ngân hàng Vietcombank</strong><br>
-                        <span style="color: var(--text-muted);">STK:</span> <span style="color: var(--accent-orange); font-weight: bold; letter-spacing: 2px;">1029384756</span><br>
-                        <span style="color: var(--text-muted);">Tên:</span> RẠP CHIẾU PHIM CINEMAPRO<br>
+                    <div class="qr-info" style="margin-top: 15px;">
+                        <strong style="color: #d82d8b; font-size: 1.4rem;">Cổng thanh toán điện tử MoMo</strong><br>
+                        <span style="color: var(--text-muted);">Đơn hàng:</span> <span style="color: var(--accent-orange); font-weight: bold; letter-spacing: 1px;">#{{ booking.booking_code|default:booking.id }}</span><br>
+                        <span style="color: var(--text-muted);">Nội dung:</span> Thanh toán vé ChickenCinema<br>
                         <span style="color: var(--text-muted);">Số tiền:</span> <strong>{{ total|vn_currency }}VNĐ</strong>
                     </div>
                     <div class="spinner"></div>
-                    <div style="color: var(--text-muted); font-style: italic;">Đang chờ nhận tiền tự động...</div>
+                    <div style="color: var(--text-muted); font-style: italic;">Đang chờ nhận tiền từ ví MoMo...</div>
                 </div>
                 <div class="bottom-action">
-                    <button class="btn-pay" style="background: var(--bg-card); color: var(--primary-blue); border: 2px solid var(--primary-blue);" onclick="confirmPayment('Chuyển khoản')">XÁC NHẬN THỦ CÔNG</button>
+                    <button class="btn-pay" style="background: var(--bg-card); color: var(--primary-blue); border: 2px solid var(--primary-blue);" onclick="confirmPayment('Chuyển khoản (MoMo)')">XÁC NHẬN THỦ CÔNG</button>
                 </div>
             </div>
 
@@ -258,7 +269,7 @@
     <div class="success-overlay" id="success-screen">
         <i class="fas fa-check-circle success-icon"></i>
         <div class="success-title">Thanh toán thành công!</div>
-        <div class="success-subtitle">Booking ID: <strong style="color: white; letter-spacing: 2px;" id="success-booking-id">#CINEMA-{{ showtime.id }}</strong></div>
+        <div class="success-subtitle">Booking ID: <strong style="color: white; letter-spacing: 2px;" id="success-booking-id">#CINEMA-{{ showtime.id|stringformat:'d' }}</strong></div>
 
         <div class="ticket-receipt">
             <div class="receipt-header">
@@ -279,13 +290,13 @@
         </div>
 
         <div class="success-actions">
-            <button class="btn-print" onclick="alert('Đang in vé cứng...')"><i class="fas fa-print"></i> In vé cứng</button>
+            <button class="btn-print" onclick="window.print()"><i class="fas fa-print"></i> In vé cứng</button>
             <button class="btn-new" data-url="{% url 'pos_home' %}" onclick="window.location.href=this.dataset.url"><i class="fas fa-plus"></i> Giao dịch mới</button>
         </div>
     </div>
 
     <script>
-        const TOTAL_AMOUNT = parseInt('{{ total|stringformat:\'f\'|default:\'0\' }}');
+        const TOTAL_AMOUNT = parseInt('{{ total|stringformat:"f"|default:"0" }}');
 
         function switchMethod(methodId, btn) {
             document.querySelectorAll('.method-btn').forEach(b => b.classList.remove('active'));
@@ -296,13 +307,49 @@
         }
 
         function confirmPayment(method) {
-            // Trong thực tế sẽ gọi API POST để lưu Booking
-            // Ở đây ta giả lập thành công và hiện màn hình xác nhận
-            document.getElementById('success-screen').classList.add('active');
-            
-            // Generate QR Code dynamically
-            const qrPlaceholder = document.getElementById('receipt-qr-code');
-            qrPlaceholder.innerHTML = `<img src="https://chart.googleapis.com/chart?chs=150x150&cht=qr&chl=CINEMA-{{ showtime.id }}" alt="QR Code" style="width: 100%; height: 100%; object-fit: contain;">`;
+            const activeTab = document.querySelector('.pay-tab.active');
+            const payBtn = activeTab ? activeTab.querySelector('.btn-pay') : null;
+            if (payBtn) {
+                payBtn.disabled = true;
+                payBtn.innerText = 'ĐANG XỬ LÝ...';
+            }
+
+            fetch("{% url 'pos_payment' showtime.id %}", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRFToken": "{{ csrf_token }}"
+                },
+                body: JSON.stringify({
+                    action: 'confirm',
+                    payment_method: method
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Update QR and Booking Code on screen
+                    document.getElementById('success-booking-id').innerText = '#' + data.booking_code;
+                    const qrPlaceholder = document.getElementById('receipt-qr-code');
+                    qrPlaceholder.innerHTML = `<img src="${data.qr_url}" alt="QR Code" style="width: 150px; height: 150px; object-fit: contain;">`;
+                    
+                    // Show success screen
+                    document.getElementById('success-screen').classList.add('active');
+                } else {
+                    alert("Lỗi thanh toán: " + data.message);
+                    if (payBtn) {
+                        payBtn.disabled = false;
+                        payBtn.innerText = 'THANH TOÁN XONG';
+                    }
+                }
+            })
+            .catch(err => {
+                alert("Lỗi kết nối: " + err);
+                if (payBtn) {
+                    payBtn.disabled = false;
+                    payBtn.innerText = 'THANH TOÁN XONG';
+                }
+            });
         }
 
         function calcChange() {
@@ -318,6 +365,33 @@
                 document.getElementById('cash-change').innerText = '0VNĐ';
             }
         }
+
+        let pollingInterval = null;
+        function startPolling() {
+            if (pollingInterval) clearInterval(pollingInterval);
+            
+            const bookingId = '{{ booking.id }}';
+            if (!bookingId) return;
+            
+            pollingInterval = setInterval(() => {
+                const transferTab = document.getElementById('pay-transfer');
+                if (transferTab && transferTab.classList.contains('active')) {
+                    fetch(`/booking/momo/status/${bookingId}/`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.is_confirmed) {
+                            clearInterval(pollingInterval);
+                            confirmPayment('Chuyển khoản (MoMo)');
+                        }
+                    })
+                    .catch(err => console.error("Polling error:", err));
+                }
+            }, 2000);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            startPolling();
+        });
     </script>
 </body>
 </html>

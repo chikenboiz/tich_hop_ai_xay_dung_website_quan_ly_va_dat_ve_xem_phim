@@ -175,7 +175,7 @@
                 <div class="combo-grid">
                     {% for service in services %}
                     <div class="combo-card" data-category="{{ service.category }}">
-                        <img src="{% if service.image %}{{ service.image.url }}{% else %}https://media.istockphoto.com/id/1152737667/vi/vec-to/h%E1%BB%99p-b%E1%BA%AFp-rang-b%C6%A1-s%E1%BB%8Dc-%C4%91%E1%BB%8F-v%C3%A0-tr%E1%BA%AFng-l%E1%BB%9Bn-c%E1%BB%A7a-phim-thi%E1%BA%BFt-k%E1%BA%BF-ph%E1%BA%B3ng.jpg?s=612x612&w=0&k=20&c=p-bZfN90i9oR6a661s2c-Vb47a9d0n3cZzY45y3m84Q={% endif %}" alt="{{ service.name }}" class="combo-img" style="cursor: pointer;" onclick="document.getElementById('control-{{ service.id }}').querySelector('.inc-btn').click()">
+                        <img src="{% if service.image %}{{ service.image.url }}{% else %}{% if service.category == 'BAP' %}{% static 'bookings/images/popcorn.png' %}{% elif service.category == 'NUOC' %}{% static 'bookings/images/drink.png' %}{% else %}{% static 'bookings/images/combo.png' %}{% endif %}{% endif %}" alt="{{ service.name }}" class="combo-img" style="cursor: pointer;" onclick="document.getElementById('control-{{ service.id }}').querySelector('.inc-btn').click()">
                         <div class="combo-details">
                             <div class="combo-name">{{ service.name }}</div>
                             <div class="combo-desc">{{ service.description|default:"Combo thơm ngon" }}</div>
